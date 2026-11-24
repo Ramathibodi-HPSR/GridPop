@@ -1,10 +1,16 @@
-"""Step 3: random-forest density weights (the WorldPop method, Stevens et al. 2015).
+"""Step 3: random-forest weights (after WorldPop's method, Stevens et al. 2015).
 
-For each year, a random forest learns log population density per settled km2
-from tambon means of the covariates, using DOPA registered population by
-tambon (the finest complete count). It then predicts density for every
-settled cell; density x cell area is the cell's weight. Step 4 spreads NHSO
-counts over cells in proportion to these weights within each control unit.
+For each year, a random forest learns the log of a rate from tambon means of
+the covariates, using DOPA registered population by tambon (the finest
+complete count). The rate is people per building (TARGET), chosen over people
+per settled km2 and per m2 of footprint by the hold-out test in 05_validate.py.
+The forest then predicts the rate for every settled cell; rate x the cell's
+building count is the cell's weight. Step 4 spreads NHSO counts over cells in
+proportion to these weights within each control unit.
+
+R2 in rf_<year>.json is for the log rate, so it is not comparable across
+targets: most of the variation in people is carried by the building count
+itself. Compare targets with V3 in 05_validate.py.
 
 Tambons in Bangkok districts where DOPA counts new khwaeng that the boundary
 layer lacks are left out of training (their counts and polygons differ).
@@ -26,7 +32,7 @@ from config import INTERIM, SEED
 
 N_TREES = 500
 # Production target, chosen by the hold-out test in 05_validate.py (V3)
-TARGET = "density"
+TARGET = "per_building"
 
 
 def cell_area(settled, tambons):

@@ -6,8 +6,9 @@ Layers per year, each a count per settled cell:
          proportion to the step-3 weights
   stp    STP registrants, the same way
   other  every other right: the province count, spread within the province.
-         Nong Khai (43) and Bueng Kan (38) are one unit, because hospitals in
-         Bueng Kan still carry Nong Khai's code in the registry
+         Nong Khai (43) and Bueng Kan (38) are one unit, because a hospital in
+         Bueng Kan (Bueng Kan was split from Nong Khai in 2011) still carries
+         Nong Khai's code in the registry
   dopa   DOPA registered population, spread within each tambon (within the
          district where DOPA counts khwaeng the boundary layer lacks): the
          same method applied to the civil registry, for comparison

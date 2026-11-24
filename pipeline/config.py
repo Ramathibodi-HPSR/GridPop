@@ -34,6 +34,11 @@ DUC_SHP = RAW / "covariates" / "DUC" / "DUC.shp"
 PIB_COUNT = RAW / "covariates" / "PIB_COUNT.tif"
 PIB_AREA = RAW / "covariates" / "PIB_TOTALAREA.tif"
 WORLDPOP_2020 = PC_GIS / "Dashboard" / "Data" / "tha_ppp_2020_UNadj_constrained.tif"
+# WorldPop Global2 R2025A, constrained 100 m, scaled to UN WPP 2024 (1 January of each year)
+WORLDPOP_R2025A = {y: RAW / "worldpop" / f"tha_pop_{y}_CN_100m_R2025A_v1.tif" for y in (2020, 2025)}
+# 2025 Population and Housing Census (NSO), 1 April 2025, persons by province of
+# usual residence, typed from Table 1 of the preliminary report (see census/README)
+CENSUS_2025 = RAW / "census" / "census_2025_province.csv"
 # OpenStreetMap roads from the Geofabrik extract, parsed by PC-Map scripts/v2/16_road_graph.py
 ROAD_NODES = PC_MAP / "data" / "interim" / "v2" / "road_nodes.parquet"
 ROAD_EDGES = PC_MAP / "data" / "interim" / "v2" / "road_edges.parquet"

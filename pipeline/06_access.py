@@ -10,18 +10,23 @@ under three population layers:
 Facility rules follow PC-Map (decisions D1-D3 of 20 Nov 2026): the 2026
 registry, units open to the public, class Z left out.
 
-Output: output/validation/access.csv and access_by_province.csv
+A fourth layer, WorldPop rescaled to GridPop's province totals, splits the
+gap into a between-province part and a within-province (placement) part.
+
+Output: output/validation/access.csv, access_by_province.csv and
+access_curves.csv (share within each distance, 0.1 to 10 km)
 """
 import numpy as np
 import pandas as pd
 import rasterio
 from scipy.spatial import cKDTree
 
-from config import EARTH_RADIUS_M, FACILITIES, GRID_TIF, INTERIM, OUT
+from config import EARTH_RADIUS_M, FACILITIES, GRID_TIF, INTERIM, OUT, WORLDPOP_R2025A
 import importlib
 
 v = importlib.import_module("05_validate")
 RADII_KM = [1, 2, 5]
+CURVE_KM = np.round(np.arange(0, 10.05, 0.1), 1)
 
 
 def unit_xyz(lon, lat):
@@ -46,29 +51,47 @@ def main():
     lon = T.c + (cells % shape[1] + 0.5) * T.a
     lat = T.f + (cells // shape[1] + 0.5) * T.e
     prov = tambons.province.reindex(settled.idx.to_numpy()).to_numpy()
-    wp_cell, wp_val = v.worldpop_on_grid(shape, T)
-    wlon = T.c + (wp_cell % shape[1] + 0.5) * T.a
-    wlat = T.f + (wp_cell // shape[1] + 0.5) * T.e
-    wprov = tambons.province.reindex(tidx_flat[wp_cell]).fillna("NA").to_numpy()
+    def wp_layer(path):
+        c_, v_ = v.worldpop_on_grid(shape, T, path)
+        lo = T.c + (c_ % shape[1] + 0.5) * T.a
+        la = T.f + (c_ // shape[1] + 0.5) * T.e
+        pv = tambons.province.reindex(tidx_flat[c_]).fillna("NA").to_numpy()
+        return lo, la, v_, pv
+
+    wps = {"worldpop_2020": wp_layer(v.WORLDPOP_2020)}
+    if WORLDPOP_R2025A[2025].exists():
+        wps["worldpop_2025"] = wp_layer(WORLDPOP_R2025A[2025])
 
     f = pd.read_csv(FACILITIES, low_memory=False)
     f = f[(f.in_2026 == True) & (f.public_access == True) & (f.class_z_2026 != True) & f.lon.notna()]
     nets = {"class_P": f[f.type_2026 == "P"], "all_types": f[f.type_2026.notna()]}
 
-    rows, prov_rows = [], []
+    rows, prov_rows, curves = [], [], []
     for net, ff in nets.items():
         tree = cKDTree(unit_xyz(ff.lon.to_numpy(), ff.lat.to_numpy()))
         d_cell = nearest_km(tree, lon, lat)
-        d_wp = nearest_km(tree, wlon, wlat)
-        layers = {"worldpop_2020": (d_wp, wp_val, wprov),
-                  "gridpop_all_2024": (d_cell, (a.uc + a.stp + a.other).to_numpy(), prov),
-                  "gridpop_uc_2024": (d_cell, a.uc.to_numpy(), prov)}
+        all_pop = (a.uc + a.stp + a.other).to_numpy()
+        layers = {}
+        for wname, (wlon, wlat, wval, wprov) in wps.items():
+            d_wp = nearest_km(tree, wlon, wlat)
+            # WorldPop rescaled to GridPop's province totals: keeps WorldPop's placement
+            # within provinces, so the gap to it from WorldPop is the between-province part
+            scale = pd.Series(all_pop).groupby(prov).sum() / pd.Series(wval).groupby(wprov).sum()
+            layers[wname] = (d_wp, wval, wprov)
+            layers[f"{wname}_at_gridpop_province_totals"] = (d_wp, wval * scale.reindex(wprov).fillna(0).to_numpy(), wprov)
+        layers["gridpop_all_2024"] = (d_cell, all_pop, prov)
+        layers["gridpop_uc_2024"] = (d_cell, a.uc.to_numpy(), prov)
+        rpath = INTERIM / "resident_2025.parquet"
+        if rpath.exists():
+            layers["gridpop_resident_2025"] = (d_cell, pd.read_parquet(rpath).resident.to_numpy(), prov)
         for name, (d, pop, pv) in layers.items():
             r = {"network": net, "units": len(ff), "layer": name, "pop": round(float(pop.sum()))}
             for km in RADII_KM:
                 r[f"within_{km}km_pct"] = round(float(100 * pop[d <= km].sum() / pop.sum()), 2)
             r["mean_km"] = round(float((pop * d).sum() / pop.sum()), 3)
             rows.append(r)
+            h = np.histogram(d, bins=CURVE_KM, weights=pop)[0].cumsum() / pop.sum() * 100
+            curves.append(pd.DataFrame({"network": net, "layer": name, "km": CURVE_KM[1:], "within_pct": h}))
             g = pd.DataFrame({"prov": pv, "pop": pop, "in2": pop * (d <= 2), "in5": pop * (d <= 5)}).groupby("prov").sum()
             g["within_2km_pct"] = 100 * g.in2 / g["pop"]
             g["within_5km_pct"] = 100 * g.in5 / g["pop"]
@@ -77,6 +100,7 @@ def main():
     out = pd.DataFrame(rows)
     out.to_csv(OUT / "validation" / "access.csv", index=False)
     pd.concat(prov_rows).to_csv(OUT / "validation" / "access_by_province.csv", index=False)
+    pd.concat(curves).to_csv(OUT / "validation" / "access_curves.csv", index=False)
     print(out.to_string())
 
 

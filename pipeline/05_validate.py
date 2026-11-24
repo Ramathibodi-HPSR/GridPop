@@ -1,8 +1,8 @@
 """Step 5: how the registry grid compares with DOPA, WorldPop and the census.
 
-V1  province totals: NHSO grid, DOPA, WorldPop 2020 and, when the file
-    data/gridded_pop/census_2020_province.csv exists (columns province, pop),
-    the 2020 census
+V1  province totals: NHSO grid, DOPA and WorldPop against the 2025 census
+    (1 April 2025; there was no 2020 census), for the December 2024 registries
+    and WorldPop R2025A for 2025, when those files are present
 V2  unit-anchored registrants (UC + STP) per control zone against DOPA
 V3  hold-out test of the disaggregation: district totals spread to tambons,
     compared with DOPA tambon counts, for several weightings
@@ -18,7 +18,7 @@ import pandas as pd
 import rasterio
 from sklearn.model_selection import GroupKFold
 
-from config import BANGKOK, GRID_TIF, INTERIM, OUT, RAW, SEED, WORLDPOP_2020
+from config import BANGKOK, CENSUS_2025, GRID_TIF, INTERIM, OUT, SEED, WORLDPOP_2020, WORLDPOP_R2025A
 import importlib
 
 w3 = importlib.import_module("03_weights")
@@ -26,9 +26,9 @@ VAL = OUT / "validation"
 BLOCK = 10  # 10 x 10 cells of 3" = 30" (~0.9 km)
 
 
-def worldpop_on_grid(shape, T):
-    """WorldPop 2020 counts summed onto this grid's cells (by cell centre)."""
-    with rasterio.open(WORLDPOP_2020) as src:
+def worldpop_on_grid(shape, T, path=WORLDPOP_2020):
+    """WorldPop counts summed onto this grid's cells (by cell centre)."""
+    with rasterio.open(path) as src:
         a = src.read(1)
         wt = src.transform
         nod = src.nodata
@@ -55,6 +55,7 @@ def errors(pred, obs):
     return {
         "n": int(len(obs)),
         "MAE": round(float(np.abs(e).mean()), 1),
+        "MAPE": round(float(100 * np.mean(np.abs(e) / np.maximum(obs, 1))), 2),
         "RMSE": round(float(np.sqrt((e ** 2).mean())), 1),
         "pct_RMSE": round(float(100 * np.sqrt((e ** 2).mean()) / obs.mean()), 2),
         "median_APE": round(float(100 * np.median(np.abs(e) / np.maximum(obs, 1))), 2),
@@ -83,52 +84,62 @@ def main():
     area = w3.cell_area(settled, tambons)
     summary = {}
 
-    # WorldPop 2020 by tambon and on the grid
-    wp_cell, wp_val = worldpop_on_grid(shape, T)
-    wp_tidx = tidx_flat[wp_cell]
-    wp_tam = pd.Series(wp_val).groupby(by_idx.tambon.reindex(wp_tidx).fillna("outside").to_numpy()).sum()
-    summary["worldpop_2020_total"] = round(float(wp_val.sum()))
-    summary["worldpop_2020_outside_tambons"] = round(float(wp_tam.get("outside", 0)))
-    wp_tam = wp_tam.drop("outside", errors="ignore")
+    # WorldPop by tambon and on the grid: 2020 (the file PC-Map uses) for the
+    # 2020 registries, R2025A 2025 (1 January 2025) for the December 2024 ones
+    wp_files = {2020: WORLDPOP_2020, 2024: WORLDPOP_R2025A[2025]}
+    wp = {}
+    for year, path in wp_files.items():
+        if not path.exists():
+            continue
+        cell_, val_ = worldpop_on_grid(shape, T, path)
+        tam_ = pd.Series(val_).groupby(by_idx.tambon.reindex(tidx_flat[cell_]).fillna("outside").to_numpy()).sum()
+        summary[f"worldpop_{path.stem}_total"] = round(float(val_.sum()))
+        summary[f"worldpop_{path.stem}_outside_tambons"] = round(float(tam_.get("outside", 0)))
+        wp[year] = (cell_, val_, tam_.drop("outside", errors="ignore"))
+    wp_cell, wp_val, wp_tam = wp[2020]
 
     for year in (2020, 2024):
         a = pd.read_parquet(INTERIM / f"alloc_{year}.parquet")
         a["nhso"] = a.uc + a.stp + a.other
         t = a.groupby(tam_of_cell)[["nhso", "uc", "stp", "other", "dopa"]].sum()
         t.index.name = "tambon"
-        if year == 2020:
-            t["worldpop"] = wp_tam.reindex(t.index).fillna(0)
+        if year in wp:
+            t["worldpop"] = wp[year][2].reindex(t.index).fillna(0)
         t.to_csv(VAL / f"tambon_{year}.csv")
         levels = {"province": t.index.str[:2], "district": t.index.str[:4], "tambon": t.index}
 
         # V1 province totals
         p = t.groupby(levels["province"]).sum()
-        cpath = RAW / "census_2020_province.csv"
-        if year == 2020 and cpath.exists():
-            census = pd.read_csv(cpath, dtype={"province": str}).set_index("province")["pop"]
+        if year == 2024 and CENSUS_2025.exists():
+            census = pd.read_csv(CENSUS_2025, dtype={"province": str}).set_index("province")["pop"]
             p["census"] = census.reindex(p.index)
         p.to_csv(VAL / f"province_{year}.csv")
         if "census" in p:
             v1 = {}
-            for src in ["nhso", "dopa", "worldpop"]:
+            for src in [c for c in ["nhso", "dopa", "worldpop"] if c in p]:
                 v1[src] = errors(p[src].to_numpy(), p.census.to_numpy())
                 v1[src + "_shares"] = errors((p[src] / p[src].sum() * p.census.sum()).to_numpy(), p.census.to_numpy())
             summary[f"V1_{year}"] = v1
 
         # V4 dissimilarity at each level (and 1 km for 2020 against WorldPop)
-        pairs = [("nhso", "dopa")] + ([("nhso", "worldpop"), ("dopa", "worldpop")] if year == 2020 else [])
+        pairs = [("nhso", "dopa")] + ([("nhso", "worldpop"), ("dopa", "worldpop")] if year in wp else [])
+        if "census" in p:
+            pairs += [(x, "census") for x in ["nhso", "dopa", "worldpop"] if x in p]
         v4 = {}
         for name, key in levels.items():
-            g = t.groupby(key).sum()
-            v4[name] = {f"{x}_vs_{y}": round(float(dissimilarity(g[x], g[y])), 4) for x, y in pairs}
+            g = p if name == "province" else t.groupby(key).sum()
+            v4[name] = {f"{x}_vs_{y}": round(float(dissimilarity(g[x], g[y])), 4) for x, y in pairs
+                        if y in g and x in g}
         blk = (cells // shape[1] // BLOCK) * (shape[1] // BLOCK + 1) + (cells % shape[1]) // BLOCK
         b = a.groupby(blk)[["nhso", "dopa"]].sum()
-        if year == 2020:
-            wb = (wp_cell // shape[1] // BLOCK) * (shape[1] // BLOCK + 1) + (wp_cell % shape[1]) // BLOCK
-            b = b.join(pd.Series(wp_val).groupby(wb).sum().rename("worldpop"), how="outer").fillna(0)
-        v4["1km"] = {f"{x}_vs_{y}": round(float(dissimilarity(b[x], b[y])), 4) for x, y in pairs}
+        if year in wp:
+            wc, wv = wp[year][0], wp[year][1]
+            wb = (wc // shape[1] // BLOCK) * (shape[1] // BLOCK + 1) + (wc % shape[1]) // BLOCK
+            b = b.join(pd.Series(wv).groupby(wb).sum().rename("worldpop"), how="outer").fillna(0)
+        grid_pairs = [(x, y) for x, y in pairs if y != "census"]
+        v4["1km"] = {f"{x}_vs_{y}": round(float(dissimilarity(b[x], b[y])), 4) for x, y in grid_pairs}
         v4["1km_log_corr"] = {f"{x}_vs_{y}": round(float(np.corrcoef(np.log1p(b[x]), np.log1p(b[y]))[0, 1]), 4)
-                              for x, y in pairs}
+                              for x, y in grid_pairs}
         summary[f"V4_{year}"] = v4
 
         # V2 unit-anchored registrants per zone against DOPA in the zone
@@ -195,6 +206,12 @@ def main():
     wsum = wt.groupby(wt.index.str[:4]).transform("sum")
     methods["worldpop_2020"] = wt / wsum.replace(0, np.nan) * dist_tot.reindex(obs.index.str[:4]).to_numpy()
 
+    if WORLDPOP_R2025A[2020].exists():
+        c2, v2_ = worldpop_on_grid(shape, T, WORLDPOP_R2025A[2020])
+        wt2 = pd.Series(v2_).groupby(by_idx.tambon.reindex(tidx_flat[c2]).fillna("outside").to_numpy()).sum()
+        wt2 = wt2.reindex(obs.index).fillna(0)
+        ws2 = wt2.groupby(wt2.index.str[:4]).transform("sum")
+        methods["worldpop_r2025a_2020"] = wt2 / ws2.replace(0, np.nan) * dist_tot.reindex(obs.index.str[:4]).to_numpy()
     v3 = {k: errors(np.nan_to_num(v.to_numpy()), obs.to_numpy()) for k, v in methods.items()}
     bkk = obs.index.str[:2] == BANGKOK
     v3_bkk = {k: errors(np.nan_to_num(v.to_numpy()[bkk]), obs.to_numpy()[bkk]) for k, v in methods.items()}

@@ -1,7 +1,7 @@
 
 # GridPop
 
-A 100 m gridded population of Thailand's Universal Coverage Scheme (UC) members. NHSO's registered UC population per unit and subdistrict is spread over the grid by a dasymetric model with built-up, night-light, road and urbanisation covariates. A second notebook adjusts WorldPop 2020 by the UC share instead.
+A 100 m gridded population of Thailand built from the NHSO beneficiary registry: every right in the main grid, and a separate layer for the Universal Coverage Scheme (UC). Registry counts are spread over the grid by a random-forest dasymetric model with building, road and urbanisation covariates, and compared with the DOPA civil registry, WorldPop and the 2020 census. The 2025 notebooks (UC only) are kept for the record.
 
 Health Policy and Systems Research (HPSR) Unit, Faculty of Medicine Ramathibodi Hospital, Mahidol University.
 
@@ -11,10 +11,31 @@ Split out of `Ramathibodi-HPSR/oneID` on 2026-11-24, from the local working copy
 
 GridPop sits upstream of PC-Map (`Ramathibodi-HPSR/thailand-primary-care`). PC-Map v2 still uses WorldPop 2020 for its population layer.
 
+## Pipeline (since 2026-11-25)
+
+The notebooks no longer run as they are (several inputs are gone), and they spread one national UC total without keeping area totals. The scripts in `pipeline/` replace them and build the grid for every NHSO right, with a separate UC layer:
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r pipeline/requirements.txt
+cd pipeline
+../.venv/bin/python 01_units.py      # grid, tambon raster, registry tables (~40 s)
+../.venv/bin/python 02_covariates.py # covariates on settled cells (~1 min)
+../.venv/bin/python 03_weights.py    # random-forest weights, 2020 and 2024 (~1.5 min)
+../.venv/bin/python 04_allocate.py   # NHSO counts spread within control units (~1.5 min)
+../.venv/bin/python 05_validate.py   # comparisons and hold-out test (~10 min)
+../.venv/bin/python 06_access.py     # PC-Map access under each population layer
+```
+
+- **Grid:** 3 arc-seconds (about 90 m), the grid of WorldPop's building rasters; only cells with at least one Google building hold people.
+- **Control units:** UCS, WEL and STP registrants by the district of their main unit (Bangkok as one zone); every other right by province (Nong Khai and Bueng Kan together, because Bueng Kan units still carry Nong Khai's code).
+- **Weights:** a random forest trained on DOPA registered population by tambon (Stevens et al. 2015), from building, road and urbanisation covariates.
+- **Outputs** (`output/`, not in git): `gridpop_<year>_all.tif`, `gridpop_<year>_uc.tif`, `dopa_dasy_<year>.tif` and `validation/`.
+
 ## Contents
 
 | Path | What it is |
 |---|---|
+| `pipeline/` | The pipeline above |
 | `gridded.ipynb` | Builds the 100 m covariate stack (cells 4–7), then fits the dasymetric model for UC population |
 | `gridded_adjWorldPop.ipynb` | Variant: makes `UC_PERCENT_100m.tif` and scales WorldPop 2020 by it |
 | `scripts/dasymetric.py` | Population models: random forest (`model_poprf`), linear (`model_poplr`), Bayesian (`model_pop_bayesian`, PyMC) |
@@ -46,7 +67,9 @@ Since 2026-11-24 the inputs that cannot be downloaded again live on the Mac mini
 | `hosmap.csv` (2025-09-12), `hosmap_gis.csv` (2025-09-18) | NHSO unit registry snapshot. `hosmap_gis` has missing coordinates filled by Google geocoding in oneID `gis.ipynb` | NHSO. Later snapshots are in PC-Map (Git LFS) |
 | `tha_adm.zip` | OCHA/RTSD boundaries, release 2022-01-21 (375,766,584 bytes) | HDX `cod-ab-tha`. HDX republished the set in Jan 2026 as `tha_admin_boundaries.shp.zip`, so this exact file may no longer be downloadable |
 | `tha_adm/tha_admbnda_adm3_rtsd_20250628.*` | Edited tambon layer. PC-Map v2 uses the same name | Derived ❓ edits not recorded |
-| `covariates/ROAD/`, `covariates/DUC/`, `covariates/PIB_COUNT.tif`, `covariates/PIB_TOTALAREA.tif` | Road lines, degree of urbanisation, building count and area | ❓ not recorded |
+| `covariates/PIB_COUNT.tif`, `covariates/PIB_TOTALAREA.tif` | Building count and footprint area per 3" cell | WorldPop gridded building patterns v1.1 (Feb 2024) from Google Open Buildings, pixel-intersected (PIB) method; read from the files' own metadata on 2026-11-25 |
+| `covariates/DUC/` | GADM 4.1 tambons with the share of each GHSL Degree of Urbanisation class (urban centre to very low density rural) | GHSL Degree of Urbanisation ❓ who computed the shares |
+| `covariates/ROAD/` | 2.84 million road lines, no attributes, no CRS | ❓ not recorded. The pipeline uses OSM roads from PC-Map instead |
 | `covariates/GRIDDED_POP.tif`, `covariates/UC_PERCENT_100m.tif` | Model outputs, 2025-06-28 | This repo |
 
 ### Download again when needed

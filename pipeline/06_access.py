@@ -21,7 +21,7 @@ import pandas as pd
 import rasterio
 from scipy.spatial import cKDTree
 
-from config import EARTH_RADIUS_M, FACILITIES, GRID_TIF, INTERIM, OUT, WORLDPOP_R2025A
+from config import CENSUS_2025, EARTH_RADIUS_M, FACILITIES, GRID_TIF, INTERIM, OUT, WORLDPOP_R2025A
 import importlib
 
 v = importlib.import_module("05_validate")
@@ -47,6 +47,7 @@ def main():
     tambons = pd.read_parquet(INTERIM / "tambons.parquet").set_index("idx")
     settled = pd.read_parquet(INTERIM / "settled.parquet")
     a = pd.read_parquet(INTERIM / "alloc_2024.parquet")
+    cov_bcount = pd.read_parquet(INTERIM / "covariates.parquet", columns=["bcount"]).bcount.to_numpy()
     cells = settled.cell.to_numpy()
     lon = T.c + (cells % shape[1] + 0.5) * T.a
     lat = T.f + (cells // shape[1] + 0.5) * T.e
@@ -79,6 +80,14 @@ def main():
             scale = pd.Series(all_pop).groupby(prov).sum() / pd.Series(wval).groupby(wprov).sum()
             layers[wname] = (d_wp, wval, wprov)
             layers[f"{wname}_at_gridpop_province_totals"] = (d_wp, wval * scale.reindex(wprov).fillna(0).to_numpy(), wprov)
+        # The same at census province totals (Heimdall H34): WorldPop's placement, and
+        # building counts alone (no house-register pattern), each scaled to the census
+        census = pd.read_csv(CENSUS_2025, dtype={"province": str}).set_index("province")["pop"]
+        for wname, (wlon, wlat, wval, wprov) in wps.items():
+            sc = census / pd.Series(wval).groupby(wprov).sum()
+            layers[f"{wname}_at_census_province_totals"] = (nearest_km(tree, wlon, wlat), wval * sc.reindex(wprov).fillna(0).to_numpy(), wprov)
+        bc = cov_bcount
+        layers["building_count_at_census_province_totals"] = (d_cell, bc * (census / pd.Series(bc).groupby(prov).sum()).reindex(prov).to_numpy(), prov)
         layers["gridpop_all_2024"] = (d_cell, all_pop, prov)
         layers["gridpop_uc_2024"] = (d_cell, a.uc.to_numpy(), prov)
         rpath = INTERIM / "resident_2025.parquet"

@@ -151,7 +151,7 @@ def main():
     fig, axes = plt.subplots(1, 2, figsize=(6.6, 5.6))
     for ax, g, lim, title, lab in [
             (axes[0], zg, 30, "(a) Insurance register against house register",
-             "UCS and STP registrants per DOPA resident,\n% above or below the province"),
+             "UCS and STP registrants per person in the house register,\n% above or below the province"),
             (axes[1], gg, 60, "(b) Residents against registrants",
              "2025 census against NHSO registry,\n% difference by province")]:
         norm = TwoSlopeNorm(vmin=-lim, vcenter=0, vmax=lim)
@@ -170,7 +170,7 @@ def main():
     c = pd.read_csv(VAL / "access_curves.csv")
     c = c[c.network == "class_P"]
     fig, ax = plt.subplots(figsize=(6.0, 3.2))
-    for layer, col, ls, lab in [("worldpop_2020", GRAY, ":", "WorldPop 2020 (current PC-Map layer)"),
+    for layer, col, ls, lab in [("worldpop_2020", GRAY, ":", "WorldPop 2020 (layer of the national access map)"),
                                 ("worldpop_2025", ORANGE, "--", "WorldPop 2025"),
                                 ("gridpop_all_2024", BLUE, "-", "Registry layer, December 2024"),
                                 ("gridpop_resident_2025", AQUA, "-.", "Census-adjusted layer, April 2025")]:

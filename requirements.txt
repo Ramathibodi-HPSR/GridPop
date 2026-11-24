@@ -1,0 +1,17 @@
+# Copied from oneID scripts/requirements.txt (2026-11-24), trimmed to what GridPop imports
+numpy
+pandas
+geopandas
+rasterio
+shapely
+scipy
+scikit-learn
+matplotlib
+seaborn
+tqdm
+ipython
+openpyxl
+tabulate
+# Bayesian variant in scripts/dasymetric.py (model_pop_bayesian)
+pymc
+arviz

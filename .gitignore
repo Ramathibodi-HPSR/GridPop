@@ -1,0 +1,15 @@
+/.DS_Store
+.DS_Store
+/.venv
+__pycache__/
+.ipynb_checkpoints/
+# Inputs and outputs stay out of git (see README, "Data")
+data/
+output/
+private/
+*.tif
+*.shp
+*.shx
+*.dbf
+*.zip
+/*.csv

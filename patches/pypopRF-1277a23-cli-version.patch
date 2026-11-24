@@ -1,0 +1,22 @@
+diff --git a/src/pypoprf/cli/main.py b/src/pypoprf/cli/main.py
+index fac3460..0be7391 100644
+--- a/src/pypoprf/cli/main.py
++++ b/src/pypoprf/cli/main.py
+@@ -1,7 +1,7 @@
+ # src/pypoprf/cli/main.py
+ import click
+ import pandas as pd
+-from pypoprf import __version__
++# from pypoprf import __version__
+ from pathlib import Path
+ 
+ from pypoprf.utils.config_utils import create_config_template
+@@ -15,7 +15,7 @@ from ..utils.raster import remask_layer
+ logger = get_logger()
+ 
+ @click.group(name='pypoprf')
+-@click.version_option(version=__version__, prog_name='pypoprf')
++@click.version_option(version='1.0', prog_name='pypoprf')
+ @click.pass_context
+ def cli(ctx):
+     """

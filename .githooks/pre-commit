@@ -1,0 +1,4 @@
+#!/bin/sh
+# Blocks a commit that would add individual-level data. Enable once per clone with:
+#   git config core.hooksPath .githooks
+exec python3 scripts/check_repo_safety.py --staged

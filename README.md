@@ -144,9 +144,10 @@ python3 -m http.server 8817 --bind 127.0.0.1 --directory docs   # preview at htt
   display rule for model estimates, not the safeguard. Province totals are the smallest areas with exact registry sums.
 - The page reads nothing from `data/`. The build reads no NHSO input; it reads the pipeline's `output/` and one public
   file under `data/`, the WorldPop 2025 raster (`data/gridded_pop/worldpop/`), and writes only its file name.
-- Before anything from GridPop goes public: the notebooks' saved outputs (NHSO counts by district) must be cleared and
-  the history rewritten before the first push, and each Zenodo file needs its own privacy review (no STP or other-rights
-  column below the province, no unplaced breakdown).
+- Before anything from GridPop goes public: each Zenodo file gets its own review. NHSO publishes registry counts by
+  right and main contracting unit for every province itself (UC Info, https://ucinfo.nhso.go.th/ucinfo, report 04), and
+  Percy ruled on 25 Nov 2026 that releasing the grid raises no MOU problem. The notebooks' saved outputs (counts by
+  district, the same public figures) can stay; clearing them before the first push is a tidiness choice for Percy.
 - `--bundle-only` runs the checks that need only `docs/` (for CI, where `output/` does not exist). The privacy value
   guard and the recomputation from `output/` run only in the full check, so run the full check on the Mac that holds
   `output/` before every publication.

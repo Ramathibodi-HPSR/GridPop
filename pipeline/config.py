@@ -24,9 +24,17 @@ HPSR = Path(os.environ.get("HPSR_DIR", ROOT.parent))
 PC_GIS = HPSR / "PC_GIS"
 PC_MAP = HPSR / "PC_MAP"
 
-NHSO = {2020: RAW / "nhso_pop_2020.csv", 2024: RAW / "nhso_pop_2024.csv"}
+# NHSO registry snapshots. Since 25 Nov 2026 (Percy) the 2020 grid uses December
+# 2020, the month of the house register count (31 Dec 2020): the rows with
+# month_no 202012 of HRH's data/pop/nhso/pop.csv. The June 2020 file
+# (nhso_pop_2020.csv) is kept. nhso_pop_2024.csv equals that file's 202412 rows.
+NHSO = {2020: RAW / "nhso_pop_202012.csv", 2024: RAW / "nhso_pop_2024.csv"}
 DOPA = {2020: RAW / "dopa_pop_2020.csv", 2024: RAW / "dopa_pop_2024.csv"}
-HOSMAP = RAW / "hosmap_gis.csv"
+# NHSO facility list of 20 Nov 2026, copied from PC-Map (data/raw/, archived in
+# PC-Map's Zenodo release, DOI 10.5281/zenodo.24533162). It replaced the
+# September 2025 hosmap_gis.csv on 25 Nov 2026 (Percy). Units are placed by catm6,
+# their tambon code, so by district; the coordinates are carried but not used.
+HOSMAP = RAW / "hosmap_2026-11-20.csv"
 ADM3_SHP = RAW / "tha_adm" / "tha_admbnda_adm3_rtsd_20250628.shp"
 DUC_SHP = RAW / "covariates" / "DUC" / "DUC.shp"
 # WorldPop gridded building patterns v1.1 (Feb 2024), from Google Open Buildings,

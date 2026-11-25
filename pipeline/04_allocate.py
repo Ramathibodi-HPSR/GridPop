@@ -6,9 +6,13 @@ Layers per year, each a count per settled cell:
          proportion to the step-3 weights
   stp    STP registrants, the same way
   other  every other right: the province count, spread within the province.
-         Nong Khai (43) and Bueng Kan (38) are one unit, because a hospital in
-         Bueng Kan (Bueng Kan was split from Nong Khai in 2011) still carries
-         Nong Khai's code in the registry
+         Each province is its own unit. Until 25 Nov 2026 Nong Khai (43) and
+         Bueng Kan (38) were merged, because a Bueng Kan hospital still carries
+         Nong Khai's code. Percy dropped the merge: that code only affects UCS
+         and STP registrants, who are placed by the unit's own district, while
+         the other rights carry a correct province code (civil servants, for
+         example, have no main unit, and their province follows the house
+         registration)
   dopa   DOPA registered population, spread within each tambon (within the
          district where DOPA counts khwaeng the boundary layer lacks): the
          same method applied to the civil registry, for comparison
@@ -32,8 +36,6 @@ import pandas as pd
 import rasterio
 
 from config import BANGKOK, GRID_TIF, INTERIM, OUT
-
-MERGED_PROVINCES = {"38": "38+43", "43": "38+43"}
 
 
 def spread(total_by_unit, unit_of_cell, w):
@@ -71,7 +73,6 @@ def main(years=(2020, 2024)):
     tam_of_cell = tambons.tambon.reindex(settled.idx.to_numpy()).to_numpy()
     dist_of_cell = tambons.district.reindex(settled.idx.to_numpy()).to_numpy()
     prov_of_cell = tambons.province.reindex(settled.idx.to_numpy()).to_numpy()
-    pctl_of_cell = pd.Series(prov_of_cell).replace(MERGED_PROVINCES).to_numpy()
 
     for year in years:
         w = np.load(INTERIM / f"weights_{year}.npy")
@@ -95,8 +96,7 @@ def main(years=(2020, 2024)):
         other = prov[(prov.group == "OTHER") & (prov.province != "NA")].set_index("province").m
         unplaced["OTHER"] = int(prov[(prov.group == "OTHER") & (prov.province == "NA")].m.sum())
         other = other.add(to_prov, fill_value=0)
-        other = other.groupby(other.index.map(lambda p: MERGED_PROVINCES.get(p, p))).sum()
-        layers["other"] = spread(other, pctl_of_cell, w)
+        layers["other"] = spread(other, prov_of_cell, w)
 
         dopa = dopa_all[dopa_all.year == year]
         bad = set(dopa.loc[~dopa.in_polygons & (dopa["pop"] > 0), "tambon"].str[:4])

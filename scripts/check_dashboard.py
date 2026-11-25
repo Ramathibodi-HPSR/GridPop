@@ -10,7 +10,8 @@ The checks, after scripts/check_deck.mjs (Dionysus decks):
      (summary.json, access.csv), the fact rounds to it;
   3. every number on the page sits in a fact span whose text is that fact,
      formatted, or in a short list of fixed wordings (units, years, licence);
-     a number typed by hand fails; bar lengths match their facts;
+     a number typed by hand fails; bar lengths and dot positions match their facts
+     and lie on their chart's scale; each chart's axis labels name its scale's ends;
   4. the province table (provinces.json and .csv) matches the sources;
   5. each 1 km layer unpacks to the counts the build recorded and, recomputed
      from its source raster, to the same cells; no cell shows a count under 10;
@@ -76,6 +77,11 @@ def expected_facts():
     e["factor_bangkok"] = float(rf.loc[rf.code == "10", "census"].iloc[0] / rf.loc[rf.code == "10", "registered"].iloc[0])
     ratio = rf.census / rf.registered
     e["factor_min"], e["factor_max"] = float(ratio.min()), float(ratio.max())
+    # the provinces at each end, by code, named from the boundary file the build copies
+    geo = json.loads((ROOT / "dashboard" / "provinces.geojson").read_text())
+    names = {f["properties"]["ADM1_PCODE"][2:]: f["properties"]["ADM1_EN"] for f in geo["features"]}
+    e["factor_min_province"] = names[rf.code[ratio.idxmin()]]
+    e["factor_max_province"] = names[rf.code[ratio.idxmax()]]
     sm = json.loads((VAL / "summary.json").read_text())
     e["wp2020_placed"] = sm["worldpop_tha_ppp_2020_UNadj_constrained_total"]
     e["wp2025_placed"] = sm["worldpop_tha_pop_2025_CN_100m_R2025A_v1_total"]
@@ -161,6 +167,9 @@ def check_facts():
             fail(f"fact {k} has no independent recomputation in this checker")
         elif k not in facts:
             fail(f"fact {k} is recomputed here but missing from facts.json")
+        elif isinstance(e[k], str) or isinstance(facts[k], str):
+            if facts[k] != e[k]:
+                fail(f"fact {k}: facts.json {facts[k]!r}, sources give {e[k]!r}")
         elif not close(facts[k], e[k]):
             fail(f"fact {k}: facts.json {facts[k]!r}, sources give {e[k]!r}")
     for k, v in pipeline_rounded(sm, acc).items():
@@ -201,9 +210,14 @@ ALLOWED = [
 
 
 class Page(HTMLParser):
+    """Collects the fact spans, the loose text, and each chart (<ul class="bars|dots">) with its
+    bars (data-bar, 0..data-max), dots and guide lines (data-dot, data-guide, data-min..data-max)
+    and axis labels (<span data-scale="N" data-unit="%">, filled by the build)."""
+
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.stack, self.spans, self.text, self.bars, self.skip = [], [], [], [], 0
+        self.stack, self.spans, self.text, self.bars, self.dots, self.skip = [], [], [], [], [], 0
+        self.charts, self.chart, self.stray_scales = [], None, []
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -214,26 +228,43 @@ class Page(HTMLParser):
                 self.text.append(a[k])
         if tag == "meta" and a.get("name") == "description":
             self.text.append(a.get("content", ""))
+        if tag == "ul" and {"bars", "dots"} & set(a.get("class", "").split()):
+            self.chart = {"bars": [], "dots": [], "scales": []}
+            self.charts.append(self.chart)
         if "data-bar" in a:
-            self.bars.append((a["data-bar"], float(a["data-max"]), a.get("style", "")))
+            rec = (a["data-bar"], float(a["data-max"]), a.get("style", ""))
+            self.bars.append(rec)
+            if self.chart is not None:
+                self.chart["bars"].append(rec)
+        for attr, var in (("data-dot", "--x"), ("data-guide", "--g")):
+            if attr in a:
+                rec = (a[attr], float(a["data-min"]), float(a["data-max"]), var, a.get("style", ""))
+                self.dots.append(rec)
+                if self.chart is not None:
+                    self.chart["dots"].append(rec)
         if tag in ("br", "meta", "link", "input", "img"):
             return
-        self.stack.append((tag, a.get("data-f"), a.get("data-fmt"), []))
+        scale = (float(a["data-scale"]), a.get("data-unit", "")) if "data-scale" in a else None
+        self.stack.append((tag, a.get("data-f"), a.get("data-fmt"), [], scale))
 
     def handle_endtag(self, tag):
         if tag in ("script", "style"):
             self.skip -= 1
         while self.stack:
-            t, key, kind, buf = self.stack.pop()
+            t, key, kind, buf, scale = self.stack.pop()
             if key:
                 self.spans.append((key, kind, "".join(buf)))
+            if scale:
+                (self.chart["scales"] if self.chart is not None else self.stray_scales).append((*scale, "".join(buf)))
             if t == tag:
                 break
+        if tag == "ul":
+            self.chart = None
 
     def handle_data(self, data):
         if self.skip:
             return
-        inside = next((s for s in reversed(self.stack) if s[1]), None)
+        inside = next((s for s in reversed(self.stack) if s[1] or s[4]), None)
         if inside:
             inside[3].append(data)
         else:
@@ -250,8 +281,41 @@ def check_page():
             fail(f"page: {key} shows {text!r}, the fact formats as {fmt(facts[key], kind)!r}")
     for key, mx, style in page.bars:
         m = re.search(r"--w:([\d.]+)%", style)
+        if not 0 <= facts[key] <= mx:
+            fail(f"page: bar {key} = {facts[key]} lies outside its scale 0-{mx:g}")
         if not m or abs(float(m.group(1)) - 100 * facts[key] / mx) > 0.006:
             fail(f"page: bar {key} has {style!r}, expected {100 * facts[key] / mx:.2f}%")
+    for key, lo, hi, var, style in page.dots:
+        m = re.search(re.escape(var) + r":([\d.]+)%", style)
+        want = 100 * (facts[key] - lo) / (hi - lo)
+        if not lo <= facts[key] <= hi:
+            fail(f"page: {key} = {facts[key]} lies outside its axis {lo:g}-{hi:g}")
+        if not m or abs(float(m.group(1)) - want) > 0.006:
+            fail(f"page: dot {key} has {style!r}, expected {var}:{want:.2f}%")
+    # Axis labels are design constants, not data: each must equal an end of its own chart's scale,
+    # every mark in a chart must share that scale, and the scale's ends must be labelled
+    # (a bar chart's top; a dot chart's both ends, since its axis need not start at zero).
+    labels = 0
+    for i, ch in enumerate(page.charts, 1):
+        los = ({0.0} if ch["bars"] else set()) | {lo for _, lo, _, _, _ in ch["dots"]}
+        his = {mx for _, mx, _ in ch["bars"]} | {hi for _, _, hi, _, _ in ch["dots"]}
+        if len(los) != 1 or len(his) != 1:
+            fail(f"page: chart {i} mixes scales: from {sorted(los)} to {sorted(his)}")
+            continue
+        lo, hi = los.pop(), his.pop()
+        want = {hi} | ({lo} if lo != 0 else set())
+        got = set()
+        for val, unit, text in ch["scales"]:
+            labels += 1
+            if text != f"{val:g}{unit}":
+                fail(f"page: chart {i} axis label {text!r} does not read data-scale {val:g}{unit}")
+            if val not in (lo, hi):
+                fail(f"page: chart {i} axis label {text!r} is not an end of its scale {lo:g}-{hi:g}")
+            got.add(val)
+        if got != want:
+            fail(f"page: chart {i} labels {sorted(got)}, its scale's ends are {sorted(want)}")
+    for val, unit, text in page.stray_scales:
+        fail(f"page: axis label {text!r} sits outside any chart")
     loose = 0
     for chunk in page.text:
         masked = chunk
@@ -261,7 +325,8 @@ def check_page():
             loose += 1
             ctx = chunk.strip().replace("\n", " ")[:90]
             fail(f"page: number {m.group(0)!r} is not in a fact span or a fixed wording: “{ctx}”")
-    print(f"page: {len(page.spans)} fact spans and {len(page.bars)} bars match facts.json; {loose} loose numbers")
+    print(f"page: {len(page.spans)} fact spans, {len(page.bars)} bars and {len(page.dots)} dots match facts.json; "
+          f"{labels} axis labels on {len(page.charts)} charts match their scales; {loose} loose numbers")
 
 
 # ---------------------------------------------------------------- 4: province table
@@ -362,7 +427,7 @@ def check_grid():
 
 # ---------------------------------------------------------------- 6: files
 
-EXPECTED = {"index.html", "app.js", "style.css", "covariates.md", "bundle/facts.json", "bundle/provinces.json",
+EXPECTED = {"index.html", "app.js", "style.css", "bundle/facts.json", "bundle/provinces.json",
             "bundle/provinces.csv", "bundle/provinces.geojson", "bundle/grid/meta.json", "bundle/grid/province.u8.gz"} | \
            {f"bundle/grid/{k}.u16.gz" for k in ("reg2020", "reg2024", "ucs2020", "ucs2024", "cen2025", "wp2020", "wp2025")}
 
@@ -378,6 +443,35 @@ def check_files():
         for word in ("nhso_pop", "gridded_pop", "data/interim", "/Users/"):
             if word in t:
                 fail(f"docs/{f} mentions {word!r}")
+    # Privacy guard (Heimdall L2, 25 Nov 2026): STP, the other-rights pool and the people left
+    # unplaced must never appear on their own, or a small count falls out by subtraction
+    banned = {"stp", "other", "unplaced", "moved_to_province_pool"}
+
+    def keys(o):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                yield k
+                yield from keys(v)
+        elif isinstance(o, list):
+            for v in o:
+                yield from keys(v)
+    for f in ("bundle/facts.json", "bundle/provinces.json", "bundle/grid/meta.json"):
+        hit = banned & {k.lower() for k in keys(json.loads((DOCS / f).read_text()))}
+        if hit:
+            fail(f"docs/{f} has keys {sorted(hit)}")
+    head = (DOCS / "bundle" / "provinces.csv").read_text().splitlines()[0].lower().split(",")
+    if banned & set(head):
+        fail(f"docs/bundle/provinces.csv has columns {sorted(banned & set(head))}")
+    if not BUNDLE_ONLY:
+        # the UCS and registry totals before placement: with the placed totals they would give
+        # the unplaced breakdown, whose "other" part is a single-digit group
+        # (every number on the page is a fact, check 3, so the facts are what to search)
+        whole = {round(x) for x in facts.values() if isinstance(x, (int, float)) and float(x).is_integer()}
+        for y in (2020, 2024):
+            s = json.loads((OUT / f"04_summary_{y}.json").read_text())
+            for v in (s["placed"]["uc"] + s["unplaced"]["UC"], s["unplaced"]["UC"], s["unplaced"]["OTHER"]):
+                if v in whole:
+                    fail(f"a published fact equals a total before placement or an unplaced part ({y})")
     print(f"files: {len(found)} in docs/")
 
 

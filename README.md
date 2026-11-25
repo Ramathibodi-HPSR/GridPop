@@ -46,7 +46,7 @@ cd pipeline
 | `scripts/dasymetric.py` | Population models: random forest (`model_poprf`), linear (`model_poplr`), Bayesian (`model_pop_bayesian`, PyMC) |
 | `scripts/process.py` | Shared cleaning utilities, copied from oneID |
 | `scripts/check_repo_safety.py`, `.githooks/pre-commit` | Blocks commits of data, identifiers or files over 50 MB |
-| `docs/covariates.md` | Covariate sources, as written in June 2025 |
+| `reference/covariates_2025-06.md` | Covariate sources of the notebooks, as written in June 2025 (moved out of `docs/`, which GitHub Pages serves) |
 | `dashboard/` | Source of the online dashboard: `index.html` (numbers left empty), `app.js`, `style.css`, province boundaries |
 | `scripts/build_dashboard.py`, `scripts/check_dashboard.py` | Build `docs/` from `output/`; check every number on the page against its source |
 | `docs/index.html`, `docs/app.js`, `docs/style.css`, `docs/bundle/` | The built dashboard (GitHub Pages serves `docs/`). Never edit by hand. Not `docs/data/`: `.gitignore` drops every `data/` folder |
@@ -136,9 +136,17 @@ python3 -m http.server 8817 --bind 127.0.0.1 --directory docs   # preview at htt
   numbers, only `<span data-f="key" data-fmt="kind"></span>` slots. `check_dashboard.py` recomputes each fact
   independently, checks it against the pipeline's rounded summaries, and fails on any number on the page outside a
   fact slot or a fixed wording (units, years, licence).
-- Privacy: the page shows 1 km cells (10 x 10 grid cells), each rounded to the nearest 10 people; cells with fewer
-  than 10 are shown only as "fewer than 10". Province totals are the smallest areas with exact registry counts.
-  No layer or table separates STP or the other rights. `data/` is never read by the page.
+- Privacy (Heimdall review, 25 Nov 2026): a 1 km value is not a count of real people but a model share of a control
+  zone's or province's total, and every control zone holds at least 100 UCS registrants. The protection is the size of
+  those units and that STP and the other-rights pool never appear alone: no layer, table or fact separates them, nor
+  gives the registry or UCS totals before placement or the breakdown of people left unplaced (`check_dashboard.py`
+  fails on such keys or numbers). Rounding each 1 km cell to the nearest 10, with "fewer than 10" below that, is a
+  display rule for model estimates, not the safeguard. Province totals are the smallest areas with exact registry sums.
+- The page reads nothing from `data/`. The build reads no NHSO input; it reads the pipeline's `output/` and one public
+  file under `data/`, the WorldPop 2025 raster (`data/gridded_pop/worldpop/`), and writes only its file name.
+- Before anything from GridPop goes public: the notebooks' saved outputs (NHSO counts by district) must be cleared and
+  the history rewritten before the first push, and each Zenodo file needs its own privacy review (no STP or other-rights
+  column below the province, no unplaced breakdown).
 - `--bundle-only` runs the checks that need only `docs/` (for CI, where `output/` does not exist).
 - `.github/workflows/pages.yml` is ready for GitHub Pages; it does nothing until the repository exists on GitHub.
 

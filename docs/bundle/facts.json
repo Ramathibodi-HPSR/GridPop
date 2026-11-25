@@ -74,6 +74,16 @@
   "src": "output/validation/resident_factors.csv",
   "how": "max(factor)"
  },
+ "factor_min_province": {
+  "value": "Tak",
+  "src": "output/validation/resident_factors.csv, dashboard/provinces.geojson",
+  "how": "ADM1_EN of the province with min(factor)"
+ },
+ "factor_max_province": {
+  "value": "Lamphun",
+  "src": "output/validation/resident_factors.csv, dashboard/provinces.geojson",
+  "how": "ADM1_EN of the province with max(factor)"
+ },
  "wp2020_placed": {
   "value": 69799978,
   "src": "output/validation/summary.json",

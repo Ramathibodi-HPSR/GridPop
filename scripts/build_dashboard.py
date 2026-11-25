@@ -75,7 +75,7 @@ def jread(name):
 
 # ---------------------------------------------------------------- facts
 
-def population_facts():
+def population_facts(names):
     for year in (2020, 2024):
         s = jread(f"04_summary_{year}.json")
         src = f"output/04_summary_{year}.json"
@@ -95,6 +95,10 @@ def population_facts():
     fact("factor_bangkok", float(rf.loc["10", "factor"]), "output/validation/resident_factors.csv", "factor, province 10")
     fact("factor_min", float(rf.factor.min()), "output/validation/resident_factors.csv", "min(factor)")
     fact("factor_max", float(rf.factor.max()), "output/validation/resident_factors.csv", "max(factor)")
+    # the provinces at each end, named as in the boundaries the table and map use
+    src = "output/validation/resident_factors.csv, dashboard/provinces.geojson"
+    fact("factor_min_province", names[rf.factor.idxmin()], src, "ADM1_EN of the province with min(factor)")
+    fact("factor_max_province", names[rf.factor.idxmax()], src, "ADM1_EN of the province with max(factor)")
     sm = json.loads((VAL / "summary.json").read_text())
     fact("wp2020_placed", sm["worldpop_tha_ppp_2020_UNadj_constrained_total"], "output/validation/summary.json",
          "worldpop_tha_ppp_2020_UNadj_constrained_total")
@@ -288,7 +292,12 @@ def fmt(v, kind):
 
 
 SPAN = re.compile(r'<span data-f="([a-z0-9_]+)" data-fmt="([a-z0-9]+)"></span>')
+# Charts: a bar's length (--w) on 0..data-max; a dot's position (--x), or a chart's guide line (--g),
+# on data-min..data-max. Axis labels are not typed into the template: an empty
+# <span data-scale="N" data-unit="%"></span> gets "N%" here, and the checker ties N to its chart's ends.
 BAR = re.compile(r'data-bar="([a-z0-9_]+)" data-max="([\d.]+)"')
+DOT = re.compile(r'data-(dot|guide)="([a-z0-9_]+)" data-min="([\d.]+)" data-max="([\d.]+)"')
+SCALE = re.compile(r'data-scale="([\d.]+)" data-unit="([^"<]*)"></span>')
 
 
 def render(template):
@@ -304,9 +313,24 @@ def render(template):
     def bar(m):
         key, mx = m.group(1), float(m.group(2))
         used.add(key)
-        return f'{m.group(0)} style="--w:{100 * facts[key]["value"] / mx:.2f}%"'
+        v = facts[key]["value"]
+        if not 0 <= v <= mx:
+            raise ValueError(f"bar {key} = {v} lies outside its chart's scale 0-{mx:g}")
+        return f'{m.group(0)} style="--w:{100 * v / mx:.2f}%"'
 
-    out = BAR.sub(bar, SPAN.sub(span, template))
+    def dot(m):
+        what, key, lo, hi = m.group(1), m.group(2), float(m.group(3)), float(m.group(4))
+        used.add(key)
+        v = facts[key]["value"]
+        if not lo <= v <= hi:
+            raise ValueError(f"{what} {key} = {v} lies outside its chart's axis {lo:g}-{hi:g}")
+        var = "--x" if what == "dot" else "--g"
+        return f'{m.group(0)} style="{var}:{100 * (v - lo) / (hi - lo):.2f}%"'
+
+    def scale(m):
+        return f'data-scale="{m.group(1)}" data-unit="{m.group(2)}">{float(m.group(1)):g}{html.escape(m.group(2))}</span>'
+
+    out = SCALE.sub(scale, DOT.sub(dot, BAR.sub(bar, SPAN.sub(span, template))))
     unused = sorted(set(facts) - used)
     return out, unused
 
@@ -316,7 +340,7 @@ def main():
     geo = json.loads((SRC / "provinces.geojson").read_text())
     names = {f["properties"]["ADM1_PCODE"][2:]: f["properties"]["ADM1_EN"] for f in geo["features"]}
 
-    population_facts()
+    population_facts(names)
     accuracy_facts()
     access_facts()
     fact("built", dt.date.today().strftime("%-d %B %Y"), "build date", "date of this build")

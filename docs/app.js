@@ -6,22 +6,23 @@
   "use strict";
 
   const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  const RAMP = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => css(`--d${i}`));
-  const BREAKS = [10, 25, 50, 100, 250, 500, 1000, 2500];            // people per 1 km cell
+  const RAMP = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => css(`--d${i}`));
+  const BREAKS = [10, 50, 100, 250, 500, 1000, 2500, 5000, 10000];   // people per 1 km cell
+  const TICKS = [0, 2, 5, 8];                                          // the breaks the legend labels
   const LAYERS = {
-    reg2020: { src: "registry", year: 2020, name: "Registry, June 2020", col: "reg2020" },
-    reg2024: { src: "registry", year: 2024, name: "Registry, December 2024", col: "reg2024" },
-    ucs2020: { src: "ucs", year: 2020, name: "UCS, June 2020", col: "ucs2020" },
-    ucs2024: { src: "ucs", year: 2024, name: "UCS, December 2024", col: "ucs2024" },
-    cen2025: { src: "census", year: 2025, name: "Census-adjusted, 2025", col: "census2025" },
-    wp2020: { src: "worldpop", year: 2020, name: "WorldPop 2020", col: "wp2020" },
-    wp2025: { src: "worldpop", year: 2025, name: "WorldPop 2025", col: "wp2025" },
+    reg2020: { src: "registry", year: 2020, name: "Registry, June 2020", short: "Registry, Jun 2020", col: "reg2020" },
+    reg2024: { src: "registry", year: 2024, name: "Registry, December 2024", short: "Registry, Dec 2024", col: "reg2024" },
+    ucs2020: { src: "ucs", year: 2020, name: "UCS members, June 2020", short: "UCS members, Jun 2020", col: "ucs2020" },
+    ucs2024: { src: "ucs", year: 2024, name: "UCS members, December 2024", short: "UCS members, Dec 2024", col: "ucs2024" },
+    cen2025: { src: "census", year: 2025, name: "Census-adjusted, 2025", short: "Census-adjusted, 2025", col: "census2025" },
+    wp2020: { src: "worldpop", year: 2020, name: "WorldPop 2020", short: "WorldPop 2020", col: "wp2020" },
+    wp2025: { src: "worldpop", year: 2025, name: "WorldPop 2025", short: "WorldPop 2025", col: "wp2025" },
   };
   const ORDER = Object.keys(LAYERS);
-  const YEARS = { registry: [2020, 2024], ucs: [2020, 2024], census: [2025], worldpop: [2020, 2025] };
   const THAILAND = [[5.6, 97.3], [20.5, 105.7]];
   const NARROW = window.matchMedia("(max-width: 900px)").matches;
   const TOUCH = window.matchMedia("(hover: none)").matches;
+  const REDUCE = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const fmt = (v, kind) => {
     if (v === null || v === undefined || Number.isNaN(v)) return "–";
@@ -32,10 +33,40 @@
       default: return String(v);
     }
   };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
   };
+
+  /* ---------- parts that need no data: section links, copy citation ---------- */
+  const tocLinks = [...document.querySelectorAll(".toc a")];
+  const sections = tocLinks.map((a) => document.querySelector(a.getAttribute("href")));
+  let ticking = false;
+  const markSection = () => {
+    ticking = false;
+    const line = window.innerHeight * 0.35;
+    const tops = sections.map((s) => s.getBoundingClientRect().top);
+    // the last section that has reached the line; sections side by side share it
+    const best = Math.max(...tops.filter((t) => t <= line));
+    tocLinks.forEach((a, i) => a.classList.toggle("on", Number.isFinite(best) && Math.abs(tops[i] - best) < 4));
+  };
+  window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(markSection); } }, { passive: true });
+
+  const copyBtn = document.getElementById("copy-cite");
+  const citeText = document.getElementById("cite-text");
+  copyBtn.addEventListener("click", async () => {
+    const text = citeText.textContent.replace(/\s+/g, " ").trim();
+    try {
+      await navigator.clipboard.writeText(text);
+      copyBtn.textContent = "Copied";
+    } catch {
+      const r = document.createRange(); r.selectNodeContents(citeText);
+      const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      copyBtn.textContent = "Selected: copy it";
+    }
+    setTimeout(() => { copyBtn.textContent = "Copy citation"; }, 2500);
+  });
 
   // no-cache: revalidate, so a rebuilt bundle is never mixed with an old one
   const get = (p) => fetch(p, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(p); return r; });
@@ -69,8 +100,9 @@
     const classOf = (v) => {
       if (v <= 0) return 0;
       let i = 0; while (i < BREAKS.length && v >= BREAKS[i]) i++;
-      return i + 1;   // 1..9
+      return i + 1;   // 1..10
     };
+    const valueOf = (k) => (k === 0 ? 0 : k === 1 ? 5 : (k - 1) * meta.round_to);   // "fewer than 10" counts as 5 in averages
     function load(key) {
       if (data[key]) return Promise.resolve(data[key]);
       if (pending[key]) return pending[key];
@@ -88,7 +120,7 @@
       return pending[key];
     }
     // Classes at 1 km (f = 1) and averaged over f x f cells for zoomed-out views,
-    // where a 1 km cell is smaller than a screen pixel. "Fewer than 10" counts as 5 there.
+    // where a 1 km cell is smaller than a screen pixel.
     function levelClasses(d, f) {
       if (d.levels.has(f)) return d.levels.get(f);
       const R = Math.ceil(meta.rows / f); const C = Math.ceil(meta.cols / f);
@@ -101,7 +133,7 @@
           const rr = ((r / f) | 0) * C; const base = r * meta.cols;
           for (let c = 0; c < meta.cols; c++) {
             const k = d.codes[base + c];
-            if (k) sum[rr + ((c / f) | 0)] += k === 1 ? 5 : (k - 1) * meta.round_to;
+            if (k) sum[rr + ((c / f) | 0)] += valueOf(k);
           }
         }
         const area = f * f;
@@ -112,15 +144,20 @@
     }
 
     /* ---------- map ---------- */
+    const DPR = Math.min(2, window.devicePixelRatio || 1);
+    // cells averaged per side at a tile zoom: the fewest that make a block at least 1.2 screen pixels
+    const factorAt = (z) => Math.max(1, Math.ceil(1.2 / (meta.block_deg * 256 * 2 ** z / 360 * DPR)));
     const map = L.map("map", {
       zoomControl: true, attributionControl: true, minZoom: 5, maxZoom: 12, zoomSnap: 0.25, zoomDelta: 0.5,
-      scrollWheelZoom: false, maxBounds: [[2, 93], [24, 110]], maxBoundsViscosity: 0.8,
+      scrollWheelZoom: false, dragging: !TOUCH, maxBounds: [[2, 93], [24, 110]], maxBoundsViscosity: 0.8,
     });
     map.attributionControl.setPrefix(false);
+    const factorNow = () => factorAt(Math.round(map.getZoom()));
     // Fit Thailand, and fit again whenever the map box changes size (layout settling,
     // rotation), until the reader moves the map themselves
     let moved = false;
-    const fit = () => { map.invalidateSize(); map.fitBounds(THAILAND, { padding: NARROW ? [4, 4] : [8, 8] }); };
+    const pad = NARROW ? [4, 4] : [8, 8];
+    const fit = () => { map.invalidateSize(); map.fitBounds(THAILAND, { padding: pad }); };
     fit();
     let lastBox = ""; let fitTimer = null;
     new ResizeObserver(([e]) => {
@@ -130,11 +167,41 @@
       clearTimeout(fitTimer);
       fitTimer = setTimeout(() => (moved ? map.invalidateSize() : fit()), 120);
     }).observe(document.getElementById("map"));
-    ["mousedown", "touchstart", "wheel", "keydown"].forEach((ev) =>
+    ["mousedown", "wheel", "keydown"].forEach((ev) =>
       map.getContainer().addEventListener(ev, () => { moved = true; }, { passive: true }));
-    // The page scrolls past the map: the wheel zooms only after a click on the map
-    map.on("click focus", () => map.scrollWheelZoom.enable());
-    map.getContainer().addEventListener("mouseleave", () => map.scrollWheelZoom.disable());
+    // on touch, a one-finger page scroll that starts on the map is not a move; a pinch or a drag is
+    map.getContainer().addEventListener("touchstart", (e) => { if (e.touches.length > 1 || map.dragging.enabled()) moved = true; }, { passive: true });
+
+    // The page scrolls past the map. With a mouse, the wheel zooms only after a click on the map;
+    // on touch, one finger scrolls the page until a first tap on the map turns on dragging
+    // (pinch zoom works throughout). The status chip says so until then.
+    const status = document.getElementById("map-status");
+    let hint = TOUCH ? "Tap the map to pan; pinch to zoom" : "Click the map to zoom with the wheel";
+    let statusText = "Loading the map…"; let statusRound = false;
+    const renderStatus = () => {
+      status.innerHTML = `<span class="st-layer">${esc(statusText)}</span>` + (statusRound ? `<span class="st-round"> · rounded to the nearest 10</span>` : "") +
+        (hint ? `<span class="hint">${esc(hint)}</span>` : "");
+    };
+    const wake = () => {
+      if (TOUCH) { if (!map.dragging.enabled()) map.dragging.enable(); } else map.scrollWheelZoom.enable();
+      if (hint) { hint = ""; renderStatus(); }
+    };
+    map.on("click focus", wake);
+    map.getContainer().addEventListener("mouseleave", () => { if (!TOUCH) map.scrollWheelZoom.disable(); });
+
+    const Home = L.Control.extend({
+      options: { position: "topleft" },
+      onAdd() {
+        const box = L.DomUtil.create("div", "leaflet-bar home-ctl");
+        const b = L.DomUtil.create("button", "", box);
+        b.type = "button"; b.textContent = "Whole country";
+        L.DomEvent.disableClickPropagation(box);
+        L.DomEvent.on(b, "click", () => { moved = false; map.invalidateSize(); map.fitBounds(THAILAND, { padding: pad, animate: !REDUCE }); });
+        return box;
+      },
+    });
+    new Home().addTo(map);
+    L.control.scale({ metric: true, imperial: false, position: "bottomleft", maxWidth: 110 }).addTo(map);
 
     map.createPane("land").style.zIndex = 150;
     map.createPane("cells").style.zIndex = 250;
@@ -146,19 +213,27 @@
       renderer: canvas, interactive: false, attribution: "Boundaries OCHA/RTSD via HDX · WorldPop CC BY 4.0",
       style: { color: css("--border"), weight: 0.8, fill: false },
     }).addTo(map);
+    // the selected province: a light line on a dark casing, so it reads on every colour class
+    const selCase = L.geoJSON(null, { renderer: canvas, interactive: false, style: { color: css("--bg"), weight: 5, opacity: 0.9, fill: false } }).addTo(map);
     const selLayer = L.geoJSON(null, { renderer: canvas, interactive: false, style: { color: css("--text"), weight: 2, fill: false } }).addTo(map);
 
     let current = store.get("gridpop-layer");
     if (!LAYERS[current]) current = "reg2024";
     const rgba = RAMP.map((h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; });
-    const DPR = Math.min(2, window.devicePixelRatio || 1);
+    // Each tile is drawn one pixel wider and taller than its slot and overlaps its neighbour,
+    // so no hairline seams show between tiles at fractional zooms
     const Cells = L.GridLayer.extend({
       createTile(coords) {
         const tile = document.createElement("canvas");
         const s = this.getTileSize();
-        tile.width = s.x * DPR; tile.height = s.y * DPR;
+        tile.width = (s.x + 1) * DPR; tile.height = (s.y + 1) * DPR;
         drawTile(tile, coords);
         return tile;
+      },
+      _initTile(tile) {
+        L.GridLayer.prototype._initTile.call(this, tile);
+        const s = this.getTileSize();
+        tile.style.width = `${s.x + 1}px`; tile.style.height = `${s.y + 1}px`;
       },
     });
     function drawTile(tile, coords) {
@@ -166,9 +241,7 @@
       if (!d) return;
       const z = coords.z; const scale = 256 * 2 ** z;
       const W = tile.width; const H = tile.height;
-      // one 1 km cell in screen pixels; average cells until one is at least a pixel
-      const cellPx = meta.block_deg * scale / 360 * DPR;
-      const f = 2 ** Math.max(0, Math.ceil(Math.log2(1.2 / cellPx)));
+      const f = factorAt(z);
       const cls = levelClasses(d, f);
       const C = Math.ceil(meta.cols / f); const R = Math.ceil(meta.rows / f);
       const step = meta.block_deg * f;
@@ -197,74 +270,98 @@
     }
     const cells = new Cells({ pane: "cells", className: "gridpop-tiles", updateWhenZooming: false, keepBuffer: 1 }).addTo(map);
 
-    /* ---------- legend ---------- */
-    // Swatches name their range; tick labels sit on the class boundaries
+    /* ---------- legend, on the map ---------- */
+    // Swatches name their range; tick labels sit on the class boundaries. The title says when
+    // the zoom averages cells.
     const n = (v) => v.toLocaleString("en-US");
     const ranges = RAMP.map((_, i) => (i === 0 ? "Fewer than 10 people" : i === RAMP.length - 1 ? `${n(BREAKS[i - 1])} people or more`
       : `${n(BREAKS[i - 1])}–${n(BREAKS[i] - 1)} people`));
-    document.getElementById("legend").innerHTML =
-      `<div class="ttl" id="legend-ttl">People per 1 km cell</div>` +
-      `<div class="ramp" role="list" aria-labelledby="legend-ttl">${RAMP.map((c, i) => `<span role="listitem" title="${ranges[i]}" aria-label="${ranges[i]}" style="background:${c}"></span>`).join("")}</div>` +
-      `<div class="ticks" aria-hidden="true">${[0, 2, 4, 7].map((i) => `<span style="left:${((i + 1) / RAMP.length) * 100}%">${n(BREAKS[i])}</span>`).join("")}</div>` +
-      `<div class="row"><span class="sw" style="background:${css("--land")}"></span>No buildings, or no one counted</div>` +
-      `<div class="row muted-row">Each cell rounded to the nearest 10 people. Zoomed out, cells are averaged.</div>`;
+    const legend = document.getElementById("legend");
+    function renderLegend() {
+      const f = factorNow();
+      const wp = LAYERS[current].src === "worldpop";
+      legend.innerHTML =
+        `<div class="ttl" id="legend-ttl">People per 1 km cell${f > 1 ? `<span class="avg">averaged over ${f} × ${f} km at this zoom</span>` : ""}</div>` +
+        `<div class="scale-box"><div class="ramp" role="list" aria-labelledby="legend-ttl">${RAMP.map((c, i) =>
+          `<span role="listitem" title="${ranges[i]}" aria-label="${ranges[i]}" style="background:${c}"></span>`).join("")}</div>` +
+        `<div class="ticks" aria-hidden="true">${TICKS.map((i) => `<span style="left:${((i + 1) / RAMP.length) * 100}%">${n(BREAKS[i])}</span>`).join("")}</div></div>` +
+        `<div class="row"><span class="sw none"></span>${wp ? "No one estimated" : "No buildings, or no one counted"}</div>` +
+        `<div class="note">Each 1 km cell rounded to the nearest 10 people.</div>`;
+    }
+    map.on("zoomend", renderLegend);
 
-    /* ---------- layer picker ---------- */
-    const srcBtns = [...document.querySelectorAll("#src-seg button")];
-    const yearBtns = [...document.querySelectorAll("#year-seg button")];
+    /* ---------- layer picker: the radio list (wide screens) and the select (narrow) ---------- */
+    const radios = [...document.querySelectorAll('#layer-list input[name="layer"]')];
+    const layerSelect = document.getElementById("layer-select");
     const cards = [...document.querySelectorAll(".layer-card")];
-    const status = document.getElementById("map-status");
-    const keyFor = (src, year) => ORDER.find((k) => LAYERS[k].src === src && LAYERS[k].year === year);
+    // on narrow screens the list is hidden: each card repeats its source's "use it for" line
+    cards.forEach((c) => {
+      const r = radios.find((x) => x.value === c.dataset.layer);
+      const use = r && r.closest(".lgrp").querySelector(".lgrp-use");
+      if (use) { const p = document.createElement("p"); p.className = "layer-use"; p.textContent = use.textContent; c.querySelector(".layer-total").after(p); }
+    });
     function setLayer(key) {
       current = key; store.set("gridpop-layer", key);
       const L0 = LAYERS[key];
-      srcBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.src === L0.src)));
-      yearBtns.forEach((b) => {
-        const y = +b.dataset.year;
-        b.disabled = !YEARS[L0.src].includes(y);
-        b.setAttribute("aria-pressed", String(y === L0.year));
-      });
+      radios.forEach((r) => { r.checked = r.value === key; });
+      layerSelect.value = key;
       cards.forEach((c) => { c.hidden = c.dataset.layer !== key; });
       markColumn();
       renderProvCard();
-      status.textContent = `Loading ${L0.name}…`;
+      renderLegend();
+      statusText = `Loading ${L0.name}…`; statusRound = false; renderStatus();
       load(key).then(() => {
         if (current !== key) return;
         cells.redraw();
-        status.textContent = `${L0.name} · rounded to the nearest 10`;
+        statusText = L0.name; statusRound = true; renderStatus();
         // the other layers next, for the tooltip
         ORDER.filter((k) => !data[k]).reduce((p, k) => p.then(() => load(k)), Promise.resolve()).catch(fail);
       }).catch(fail);
     }
-    srcBtns.forEach((b) => b.addEventListener("click", () => {
-      const src = b.dataset.src; const yrs = YEARS[src];
-      const y = LAYERS[current].year;
-      const year = yrs.includes(y) ? y : yrs.reduce((best, v) => (Math.abs(v - y) < Math.abs(best - y) ? v : best), yrs[yrs.length - 1]);
-      setLayer(keyFor(src, year));
-    }));
-    yearBtns.forEach((b) => b.addEventListener("click", () => {
-      const k = keyFor(LAYERS[current].src, +b.dataset.year);
-      if (k) setLayer(k);
-    }));
+    radios.forEach((r) => r.addEventListener("change", () => { if (r.checked) setLayer(r.value); }));
+    layerSelect.addEventListener("change", () => setLayer(layerSelect.value));
 
     /* ---------- tooltip ---------- */
     const tip = document.getElementById("tip");
     let tipTimer = null;
-    const cellAt = (latlng) => {
+    const rowCol = (latlng) => {
       const r = Math.floor((meta.lat0 - latlng.lat) / meta.block_deg);
       const c = Math.floor((latlng.lng - meta.lon0) / meta.block_deg);
-      return r >= 0 && r < meta.rows && c >= 0 && c < meta.cols ? r * meta.cols + c : -1;
+      return r >= 0 && r < meta.rows && c >= 0 && c < meta.cols ? [r, c] : null;
     };
     const shown = (code) => (code === undefined ? "…" : code === 0 ? "–" : code === 1 ? "< 10" : fmt((code - 1) * meta.round_to, "int"));
+    // a zoomed-out block: the average per 1 km cell of the rounded cells, rounded to the nearest 10 again
+    const shownAvg = (v) => (v === undefined ? "…" : v <= 0 ? "–" : v < meta.round_to ? "< 10" : fmt(Math.round(v / meta.round_to) * meta.round_to, "int"));
+    function blockAvg(d, r0, c0, f) {
+      let sum = 0;
+      const r1 = Math.min(meta.rows, r0 + f); const c1 = Math.min(meta.cols, c0 + f);
+      for (let r = r0; r < r1; r++) { const base = r * meta.cols; for (let c = c0; c < c1; c++) sum += valueOf(d.codes[base + c]); }
+      return sum / (f * f);
+    }
     const provAt = (i) => (provIdx && provIdx[i] ? byCode.get(provCodes[provIdx[i] - 1]) : null);
-    function showTip(i, e) {
-      if (i < 0 || !data[current] || !data[current].codes[i]) {
-        if (!ORDER.some((k) => data[k] && i >= 0 && data[k].codes[i])) { tip.hidden = true; return; }
+    function showTip(latlng, e) {
+      const rc = rowCol(latlng);
+      if (!rc) { tip.hidden = true; return; }
+      const [r, c] = rc; const i = r * meta.cols + c;
+      const f = factorNow();
+      let vals; let sub;
+      if (f === 1) {
+        vals = ORDER.map((k) => (data[k] ? data[k].codes[i] : undefined));
+        if (!vals.some((v) => v)) { tip.hidden = true; return; }
+        vals = vals.map(shown);
+        sub = "People in this 1 km cell";
+      } else {
+        const r0 = Math.floor(r / f) * f; const c0 = Math.floor(c / f) * f;
+        const avgs = ORDER.map((k) => (data[k] ? blockAvg(data[k], r0, c0, f) : undefined));
+        if (!avgs.some((v) => v > 0)) { tip.hidden = true; return; }
+        vals = avgs.map(shownAvg);
+        sub = `Average per 1 km cell in this ${f} × ${f} km block`;
       }
       const p = provAt(i);
-      tip.innerHTML = `<div class="t-head">${p ? p.name : "Outside the province boundaries"}</div>` +
-        `<div class="t-sub">People in this 1 km cell</div><table>${ORDER.map((k) =>
-          `<tr class="${k === current ? "on" : ""}"><td>${LAYERS[k].name}</td><td>${shown(data[k] ? data[k].codes[i] : undefined)}</td></tr>`).join("")}</table>`;
+      tip.innerHTML = `<div class="t-head">${p ? esc(p.name) : "Outside the province boundaries"}</div>` +
+        `<div class="t-sub">${sub}</div><table>${ORDER.map((k, j) =>
+          `<tr class="${k === current ? "on" : ""}"><td>${LAYERS[k].name}</td><td>${vals[j]}</td></tr>`).join("")}</table>` +
+        (f > 1 ? `<div class="t-foot">Zoom in to read single cells.</div>` : "");
       tip.hidden = false;
       const x = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
       const y = Math.min(e.clientY + 14, window.innerHeight - tip.offsetHeight - 8);
@@ -276,54 +373,79 @@
     map.on("mousemove", (e) => {
       if (TOUCH) return;
       cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => showTip(cellAt(e.latlng), e.originalEvent));
+      raf = requestAnimationFrame(() => showTip(e.latlng, e.originalEvent));
     });
     map.on("mouseout", () => { tip.hidden = true; });
     map.on("movestart zoomstart", () => { if (!TOUCH) tip.hidden = true; });
 
     /* ---------- province selection ---------- */
     let selected = null;
+    let moreOpen = false;
+    const side = document.getElementById("side");
     const card = document.getElementById("prov-card");
+    const empty = document.getElementById("prov-empty");
+    const layerBox = document.getElementById("layer-cards");
+    const moreBtn = document.getElementById("layer-more-btn");
     const geoBy = new Map(geo.features.map((f) => [f.properties.ADM1_PCODE.slice(2), f]));
     function renderProvCard() {
-      if (!selected) { card.hidden = true; return; }
+      card.hidden = !selected; empty.hidden = !!selected;
+      if (!selected) return;
       const p = byCode.get(selected);
       document.getElementById("prov-name").textContent = p.name;
-      const line = (label, v, kind, on) => `<dt${on ? ' class="on"' : ""}>${label}</dt><dd>${fmt(v, kind)}</dd>`;
-      document.getElementById("prov-dl").innerHTML = ORDER.map((k) => line(LAYERS[k].name, p[LAYERS[k].col], "int", k === current)).join("") +
-        line("Census / registry", p.factor, "dec2") +
-        line("Within 2 km of a unit, census-adjusted", p.access2_cen2025, "pct1");
-      card.hidden = false;
+      const line = (label, v, kind, cls) => `<dt${cls ? ` class="${cls}"` : ""}>${label}</dt><dd>${fmt(v, kind)}</dd>`;
+      document.getElementById("prov-dl").innerHTML = ORDER.map((k) => line(LAYERS[k].short, p[LAYERS[k].col], "int", k === current ? "on" : "")).join("") +
+        line("Census / registry", p.factor, "dec2", "sep") +
+        line("Within 2 km of a primary care unit, census-adjusted", p.access2_cen2025, "pct1", "wrap");
+    }
+    // With a province selected, the layer card folds to its title and total
+    function renderLayerBox() {
+      const folded = !!selected && !moreOpen;
+      layerBox.classList.toggle("collapsed", folded);
+      moreBtn.hidden = !selected;
+      moreBtn.setAttribute("aria-expanded", String(!folded));
+      moreBtn.innerHTML = `${folded ? "More" : "Less"}<span class="visually-hidden"> about this layer</span>`;
+    }
+    moreBtn.addEventListener("click", () => { moreOpen = !moreOpen; renderLayerBox(); });
+    // keep the card in view inside the side panel's own scroll (wide screens)
+    function revealCard() {
+      if (side.scrollHeight <= side.clientHeight + 1) return;
+      const top = card.offsetTop - 12; const bottom = card.offsetTop + card.offsetHeight + 12;
+      if (top < side.scrollTop) side.scrollTop = top;
+      else if (bottom > side.scrollTop + side.clientHeight) side.scrollTop = Math.min(top, bottom - side.clientHeight);
     }
     function select(code, { fly = false } = {}) {
+      if (code !== selected) moreOpen = false;
       selected = code;
-      selLayer.clearLayers();
-      if (code) selLayer.addData(geoBy.get(code));
-      renderProvCard();
-      tbody.querySelectorAll("tr").forEach((tr) => tr.classList.toggle("sel", tr.dataset.code === code));
-      if (code && fly) { moved = true; map.flyToBounds(selLayer.getBounds(), { padding: [20, 20], duration: 0.6 }); }
+      selCase.clearLayers(); selLayer.clearLayers();
+      if (code) { selCase.addData(geoBy.get(code)); selLayer.addData(geoBy.get(code)); }
+      renderProvCard(); renderLayerBox();
+      tbody.querySelectorAll("tr[data-code]").forEach((tr) => tr.classList.toggle("sel", tr.dataset.code === code));
+      if (code) {
+        revealCard();
+        if (fly) { moved = true; map.flyToBounds(selLayer.getBounds(), { padding: [20, 20], duration: REDUCE ? 0 : 0.6 }); }
+      }
     }
-    document.getElementById("prov-clear").addEventListener("click", () => select(null));
+    document.getElementById("prov-clear").addEventListener("click", () => { select(null); map.getContainer().focus({ preventScroll: true }); });
     map.on("click", (e) => {
-      const i = cellAt(e.latlng);
-      if (TOUCH) showTip(i, e.originalEvent);
-      const p = i >= 0 ? provAt(i) : null;
+      const rc = rowCol(e.latlng);
+      if (TOUCH) showTip(e.latlng, e.originalEvent);
+      const p = rc ? provAt(rc[0] * meta.cols + rc[1]) : null;
       if (p) {
         select(p.code);
         const tr = tbody.querySelector(`tr[data-code="${p.code}"]`);
-        if (tr) wrap.scrollTop = tr.offsetTop - wrap.clientHeight / 2;
+        if (tr) { wrap.scrollTop = tr.offsetTop - wrap.clientHeight / 2; rove(tr); }
       }
     });
 
     /* ---------- province table ---------- */
     const VIEWS = {
-      now: { note: "People placed in each province. Census: 1 April 2025, by usual residence; the census-adjusted layer matches it in every province.",
-        cols: [["reg2024", "Registry, Dec 2024", "int"], ["ucs2024", "UCS, Dec 2024", "int"], ["census2025", "Census, Apr 2025", "int"],
+      now: { note: "People placed in each province. UCS members: members of the Universal Coverage Scheme (the gold card). Census: 1 April 2025, by usual residence; the census-adjusted layer matches it in every province.",
+        cols: [["reg2024", "Registry, Dec 2024", "int"], ["ucs2024", "UCS members, Dec 2024", "int"], ["census2025", "Census, Apr 2025", "int", "= census-adjusted layer"],
           ["factor", "Census / registry", "dec2"], ["wp2025", "WorldPop 2025", "int"]] },
-      y2020: { note: "People placed in each province, June 2020 registry, beside WorldPop 2020.",
-        cols: [["reg2020", "Registry, Jun 2020", "int"], ["ucs2020", "UCS, Jun 2020", "int"], ["wp2020", "WorldPop 2020", "int"]] },
-      access: { note: "Share of people within 2 km, in a straight line, of a class P unit of the 2026 registry, under each layer.",
-        cols: [["access2_reg2024", "Registry, Dec 2024", "pct1"], ["access2_ucs2024", "UCS, Dec 2024", "pct1"], ["access2_cen2025", "Census-adjusted, 2025", "pct1"],
+      y2020: { note: "People placed in each province, June 2020 registry, beside WorldPop 2020. UCS members: members of the Universal Coverage Scheme (the gold card).",
+        cols: [["reg2020", "Registry, Jun 2020", "int"], ["ucs2020", "UCS members, Jun 2020", "int"], ["wp2020", "WorldPop 2020", "int"]] },
+      access: { note: "Share of people within 2 km, in a straight line, of a public primary care unit (NHSO class P, 2026 registry), under each layer.",
+        cols: [["access2_reg2024", "Registry, Dec 2024", "pct1"], ["access2_ucs2024", "UCS members, Dec 2024", "pct1"], ["access2_cen2025", "Census-adjusted, 2025", "pct1"],
           ["access2_wp2020", "WorldPop 2020", "pct1"], ["access2_wp2025", "WorldPop 2025", "pct1"]] },
     };
     const LAYER_COL = { reg2020: ["reg2020"], reg2024: ["reg2024", "access2_reg2024"], ucs2020: ["ucs2020"], ucs2024: ["ucs2024", "access2_ucs2024"],
@@ -331,17 +453,24 @@
     const table = document.getElementById("prov-table");
     const thead = table.tHead; const tbody = table.tBodies[0];
     const wrap = table.closest(".table-wrap");
+    const frame = document.getElementById("table-frame");
     const filter = document.getElementById("prov-filter");
     const viewBtns = [...document.querySelectorAll("#view-seg button")];
     let view = "now"; let sortKey = "name"; let sortDir = 1;
+    // the sort mark stays on the label's last line, and is hidden from screen readers (aria-sort says it)
+    const headLabel = (label, k) => `${esc(label).replace(/ (?=\S+$)/, " ")} <span class="sort" aria-hidden="true">${
+      sortKey === k ? (sortDir > 0 ? "↑" : "↓") : "↕"}</span>`;
+    const ariaSort = (k) => (sortKey === k ? (sortDir > 0 ? "ascending" : "descending") : "none");
     function renderHead() {
       const v = VIEWS[view];
-      thead.innerHTML = `<tr><th scope="col" aria-sort="${sortKey === "name" ? (sortDir > 0 ? "ascending" : "descending") : "none"}" data-k="name"><button type="button">Province</button></th>` +
-        v.cols.map(([k, label]) => `<th scope="col" data-k="${k}" aria-sort="${sortKey === k ? (sortDir > 0 ? "ascending" : "descending") : "none"}"><button type="button">${label}</button></th>`).join("") + "</tr>";
+      thead.innerHTML = `<tr><th scope="col" aria-sort="${ariaSort("name")}" data-k="name"><button type="button">${headLabel("Province", "name")}</button></th>` +
+        v.cols.map(([k, label, , sub]) => `<th scope="col" data-k="${k}" aria-sort="${ariaSort(k)}"><button type="button">${headLabel(label, k)}${
+          sub ? `<span class="th-sub">${esc(sub)}</span>` : ""}</button></th>`).join("") + "</tr>";
       thead.querySelectorAll("th").forEach((th) => th.querySelector("button").addEventListener("click", () => {
         const k = th.dataset.k;
         if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = k === "name" ? 1 : -1; }
         renderHead(); renderBody();
+        thead.querySelector(`th[data-k="${k}"] button`).focus();
       }));
       document.getElementById("table-note").textContent = v.note;
       table.tFoot.querySelectorAll("tr").forEach((tr) => { tr.hidden = tr.dataset.view !== view; });
@@ -351,21 +480,46 @@
       const v = VIEWS[view]; const q = filter.value.trim().toLowerCase();
       const list = rows.filter((r) => !q || r.name.toLowerCase().includes(q))
         .sort((a, b) => (sortKey === "name" ? a.name.localeCompare(b.name) : a[sortKey] - b[sortKey]) * sortDir);
-      tbody.innerHTML = list.map((r) => `<tr data-code="${r.code}" tabindex="0" class="${r.code === selected ? "sel" : ""}"><th scope="row">${r.name}</th>` +
-        v.cols.map(([k, , kind]) => `<td>${fmt(r[k], kind)}</td>`).join("") + "</tr>").join("");
+      tbody.innerHTML = list.length
+        ? list.map((r) => `<tr data-code="${r.code}" tabindex="-1" class="${r.code === selected ? "sel" : ""}"><th scope="row">${esc(r.name)}</th>` +
+          v.cols.map(([k, , kind]) => `<td>${fmt(r[k], kind)}</td>`).join("") + "</tr>").join("")
+        : `<tr class="empty"><td colspan="${v.cols.length + 1}">No province matches “${esc(filter.value.trim())}”.</td></tr>`;
+      // one tab stop for the whole table body: the selected row, else the first
+      rove(tbody.querySelector("tr.sel") || tbody.querySelector("tr[data-code]"));
       markColumn();
+      fade();
+    }
+    function rove(tr) {
+      if (!tr) return;
+      tbody.querySelectorAll('tr[tabindex="0"]').forEach((x) => { if (x !== tr) x.tabIndex = -1; });
+      tr.tabIndex = 0;
     }
     function markColumn() {
       if (!thead.rows.length) return;
       const on = LAYER_COL[current] || [];
       thead.querySelectorAll("th").forEach((th) => th.classList.toggle("layer-on", on.includes(th.dataset.k)));
     }
+    const fade = () => frame.classList.toggle("more-right", wrap.scrollLeft < wrap.scrollWidth - wrap.clientWidth - 2);
+    wrap.addEventListener("scroll", fade, { passive: true });
+    new ResizeObserver(fade).observe(wrap);
     const pick = (tr) => {
       select(tr.dataset.code, { fly: true });
-      document.getElementById("explore").scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      // to the map and the side panel themselves, so the whole explorer is in view
+      document.querySelector(".explorer").scrollIntoView({ behavior: REDUCE ? "auto" : "smooth" });
+      card.focus({ preventScroll: true });
     };
-    tbody.addEventListener("click", (e) => { const tr = e.target.closest("tr"); if (tr) pick(tr); });
-    tbody.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { const tr = e.target.closest("tr"); if (tr) { e.preventDefault(); pick(tr); } } });
+    tbody.addEventListener("click", (e) => { const tr = e.target.closest("tr[data-code]"); if (tr) { rove(tr); pick(tr); } });
+    tbody.addEventListener("focusin", (e) => { const tr = e.target.closest("tr[data-code]"); if (tr) rove(tr); });
+    tbody.addEventListener("keydown", (e) => {
+      const tr = e.target.closest("tr[data-code]"); if (!tr) return;
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(tr); return; }
+      const all = [...tbody.querySelectorAll("tr[data-code]")]; const i = all.indexOf(tr);
+      const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: all.length - 1, PageDown: i + 10, PageUp: i - 10 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      const next = all[Math.max(0, Math.min(all.length - 1, to))];
+      rove(next); next.focus();
+    });
     filter.addEventListener("input", renderBody);
     viewBtns.forEach((b) => b.addEventListener("click", () => {
       view = b.dataset.view;
@@ -374,22 +528,8 @@
       renderHead(); renderBody();
     }));
 
-    /* ---------- section links ---------- */
-    const tocLinks = [...document.querySelectorAll(".toc a")];
-    const sections = tocLinks.map((a) => document.querySelector(a.getAttribute("href")));
-    let ticking = false;
-    window.addEventListener("scroll", () => {
-      if (ticking) return; ticking = true;
-      requestAnimationFrame(() => {
-        ticking = false;
-        const line = window.innerHeight * 0.35;
-        let on = -1;
-        sections.forEach((s, i) => { if (s.getBoundingClientRect().top <= line) on = i; });
-        tocLinks.forEach((a, i) => a.classList.toggle("on", i === on));
-      });
-    }, { passive: true });
-
     renderHead(); renderBody();
+    renderLayerBox();
     setLayer(current);
   }
 })();

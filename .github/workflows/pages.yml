@@ -2,9 +2,10 @@ name: Publish dashboard
 
 # Publishes only docs/ to GitHub Pages, after the safety and dashboard checks pass.
 # Ready for when the repository exists on GitHub (Percy's order); inactive until then.
+# Started by hand only (Actions > Publish dashboard > Run workflow), so pushing code
+# never publishes the site by itself. Add "push: branches: [main]" once Percy has
+# ordered publication.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

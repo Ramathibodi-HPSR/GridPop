@@ -12,11 +12,14 @@ Each is added to the 17 covariates of step 2 on its own, then both together,
 one change at a time against the same baseline. The tests are those of steps 5
 and 9, with forests fitted with whole provinces held out:
   district -> tambon, province -> tambon, Bangkok -> khwaeng (2020 and 2024)
-The baseline is refitted with a second seed to show how far scores move by
-chance alone; a gain smaller than that is not a gain. The district test is also
-broken down by quintile of footprint density, to see where any gain comes from.
+Every set is fitted under N_SEEDS random seeds with the same folds (GroupKFold
+does not shuffle), so the spread across seeds is the forest's own randomness,
+and each set's mean can be set against the baseline's mean and spread. The
+first run (12:13) refitted only the baseline under one extra seed; Heimdall
+(V3, V5) found one draw too weak a yardstick. The district test is also broken
+down by quintile of footprint density, to see where any gain comes from.
 
-Output: output/validation/covariate_test.json
+Output: output/validation/covariate_test.json (each seed, and a summary per test)
 """
 import json
 import importlib
@@ -40,6 +43,9 @@ PREDICTED = {
     "bvol": "small gain, mostly in Bangkok khwaeng and the densest quintile (tall buildings)",
 }
 SETS = {"base": [], "ntl": ["ntl"], "bvol": ["bvol", "bvol_per_b"], "ntl+bvol": ["ntl", "bvol", "bvol_per_b"]}
+N_SEEDS = 5
+SCORES = ["median_APE", "pct_RMSE", "MAPE", "R2", "D"]
+TESTS = ["district_to_tambon", "province_to_tambon", "bangkok_city_to_khwaeng"]
 OUTFILE = OUT / "validation" / "covariate_test.json"
 
 
@@ -60,6 +66,28 @@ def read_at_cells(path, T, shape, cell):
     return out, (round(dc), round(dr))
 
 
+def summarise(out):
+    """Per test and set: mean, sd, min and max over seeds of each score, and
+    the change of the mean from the baseline's mean (negative is better for
+    errors, positive for R2)."""
+    summ = {}
+    for year in (2020, 2024):
+        for test in TESTS:
+            key = f"{test}_{year}"
+            base = out[key]["base"]
+            summ[key] = {}
+            for name, by_seed in out[key].items():
+                d = {}
+                for sc in SCORES:
+                    x = np.array([r[sc] for r in by_seed.values()])
+                    b = np.array([r[sc] for r in base.values()])
+                    d[sc] = {"mean": round(float(x.mean()), 3), "sd": round(float(x.std(ddof=1)), 3),
+                             "min": round(float(x.min()), 3), "max": round(float(x.max()), 3),
+                             "change_from_base": round(float(x.mean() - b.mean()), 3)}
+                summ[key][name] = d
+    return summ
+
+
 def main():
     with rasterio.open(GRID_TIF) as src:
         T, shape = src.transform, (src.height, src.width)
@@ -77,7 +105,8 @@ def main():
     # Footprint density of each tambon (m2 of buildings per km2), for the breakdown
     dens = (pd.Series(cov.barea.to_numpy()).groupby(tam_of_cell).sum()
             / by_idx.set_index("tambon").area_km2)
-    out = {"predicted_before_run": PREDICTED, "files": {}}
+    out = {"predicted_before_run": PREDICTED, "n_seeds": N_SEEDS, "seeds": [SEED + k for k in range(N_SEEDS)],
+           "files": {}}
 
     for year in (2020, 2024):
         dopa = dopa_all[dopa_all.year == year]
@@ -99,7 +128,7 @@ def main():
         tests = [("district_to_tambon", dist_of_cell, obs.index.str[:4], np.ones(len(obs), bool)),
                  ("province_to_tambon", prov_of_cell, obs.index.str[:2], np.ones(len(obs), bool)),
                  ("bangkok_city_to_khwaeng", prov_of_cell, obs.index.str[:2], obs.index.str[:2] == BANGKOK)]
-        runs = [(name, cols, SEED) for name, cols in SETS.items()] + [("base_seed2", [], SEED + 1)]
+        runs = [(name, cols, SEED + k) for name, cols in SETS.items() for k in range(N_SEEDS)]
         for name, cols, seed in runs:
             t0 = time.time()
             c = cov.assign(**{k: extra[k] for k in cols})
@@ -112,8 +141,9 @@ def main():
                 if test == "district_to_tambon":
                     ape = pd.Series(100 * np.abs(pred - obs.to_numpy()) / np.maximum(obs.to_numpy(), 1))
                     res["median_APE_by_density"] = ape.groupby(quint).median().round(2).to_dict()
-                out.setdefault(f"{test}_{year}", {})[name] = res
-            if cols:
+                out.setdefault(f"{test}_{year}", {}).setdefault(name, {})[str(seed)] = res
+            if seed == SEED:
+                # Out-of-bag fit on all tambons (random tambons left out, not whole provinces)
                 Xt, yt = w3.training_table(c, settled, tambons, dopa[dopa.in_polygons], target="per_building")
                 Xt = Xt[~Xt.index.str[:4].isin(bad)]
                 m = w3.fit(Xt, yt.reindex(Xt.index), seed=seed)
@@ -121,12 +151,17 @@ def main():
                 out.setdefault(f"importance_{year}", {})[name] = {
                     "oob_r2": round(m.oob_score_, 4), **{k: float(imp[k]) for k in cols},
                     "rank": {k: int(sorted(imp, key=lambda z: -imp[z]).index(k)) + 1 for k in cols}}
-            d = out[f"district_to_tambon_{year}"][name]
-            print(f"{year} {name:10s} district median APE {d['median_APE']:.2f} "
-                  f"province {out[f'province_to_tambon_{year}'][name]['median_APE']:.2f} "
-                  f"bangkok {out[f'bangkok_city_to_khwaeng_{year}'][name]['median_APE']:.2f} "
-                  f"({time.time() - t0:.0f} s)", flush=True)
+            print(f"{year} {name:9s} seed {seed} " + " ".join(
+                f"{t.split('_')[0]} {out[f'{t}_{year}'][name][str(seed)]['median_APE']:.2f}" for t in TESTS)
+                + f" ({time.time() - t0:.0f} s)", flush=True)
             OUTFILE.write_text(json.dumps(out, indent=1, default=float))
+
+    out["summary"] = summarise(out)
+    OUTFILE.write_text(json.dumps(out, indent=1, default=float))
+    for key, sets in out["summary"].items():
+        print(key)
+        print(pd.DataFrame({n: {f"{sc}_{s}": d[sc][s] for sc in ("median_APE", "pct_RMSE") for s in ("mean", "sd", "change_from_base")}
+                            for n, d in sets.items()}).T.to_string())
 
 
 if __name__ == "__main__":

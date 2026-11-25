@@ -12,15 +12,16 @@
   --muted: #9b998f;
   --accent: #fb8d94;
   --focus: #ffc2c6;
-  --land: #1b2433;        /* land with no one on it: lighter than the sea (--bg), darker than --d1 */
+  --land: #19212f;        /* land with no one on it: lighter than the sea (--bg, 1.19:1), darker than --d1 (1.42:1) */
   --border: #33415a;
   --comparator: #7d8799;  /* comparison layers (WorldPop, house register) in the charts */
 
-  /* People per 1 km cell: one hue (OKLCH h 22, the accent's), lightness rising 0.335 -> 0.96 in even
-     steps (delta L 0.07), chroma low at both ends so the countryside recedes and the cities light up.
-     Checked with the dataviz validator (--ordinal): monotone, every step >= 0.06 apart, one hue. */
-  --d1: #4b2d2c; --d2: #693938; --d3: #894444; --d4: #a95150; --d5: #c66060;
-  --d6: #e07472; --d7: #f08f8c; --d8: #faadaa; --d9: #ffcdca; --d10: #ffedec;
+  /* People per 1 km cell: one hue (OKLCH h 22, the accent's), lightness rising 0.355 -> 0.96 in even
+     steps (delta L 0.067), chroma low at both ends so the countryside recedes and the cities light up,
+     while the lowest class still stands off empty land. Checked with the dataviz validator (--ordinal):
+     monotone, every step >= 0.06 apart, one hue. */
+  --d1: #533130; --d2: #713c3b; --d3: #904746; --d4: #af5353; --d5: #ca6363;
+  --d6: #e37675; --d7: #f1928f; --d8: #fbafac; --d9: #ffcecb; --d10: #ffedec;
 
   --serif: "DM Serif Display", Georgia, serif;
   --sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -108,7 +109,11 @@ main > section:not(.hero) { padding-top: 44px; padding-bottom: 20px; }
 #map:focus-visible { outline-offset: -3px; border-radius: 12px; }
 .map-status { position: absolute; right: 12px; top: 12px; z-index: 500; font-size: .75rem; color: var(--text-2); line-height: 1.45;
   background: rgba(17, 24, 36, .92); border: 1px solid var(--hair); border-radius: 8px; padding: 4px 9px; pointer-events: none; max-width: calc(100% - 90px); }
-.map-status .hint { display: block; color: var(--accent); }
+.map-status .hint { display: block; color: var(--text-2); }
+.map-status .hint::before {  /* an "i" mark, so the hint reads as help, not as GridPop's accent */
+  content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 5px; vertical-align: -1px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='5.25' fill='none' stroke='%23d3d1c8' stroke-width='1.2'/%3E%3Cpath d='M6 5.2v3.6M6 3.2v.4' stroke='%23d3d1c8' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
 .ctl-label { display: block; margin-bottom: 6px; color: var(--muted); font-size: .78rem; letter-spacing: .05em; text-transform: uppercase; }
 
 /* the layer list: one radio group of seven layers, grouped by source */
@@ -129,6 +134,7 @@ main > section:not(.hero) { padding-top: 44px; padding-bottom: 20px; }
 .chip:hover > span { color: var(--text); border-color: var(--text-2); }
 .chip input:checked + span { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 500; }
 .chip input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (hover: none) { .chip > span { min-height: 40px; line-height: 32px; padding: 3px 14px; } }  /* touch tablets, where the list shows */
 
 .seg { display: inline-flex; gap: 6px; }
 .seg button {
@@ -169,7 +175,11 @@ main > section:not(.hero) { padding-top: 44px; padding-bottom: 20px; }
   position: absolute; right: 12px; bottom: 24px; z-index: 500; width: 264px; background: rgba(17, 24, 36, .94);
   border: 1px solid var(--hair); border-radius: 10px; padding: 9px 12px 8px; font-size: .78rem; color: var(--text-2);
 }
-.map-legend .ttl { color: var(--text); font-weight: 500; line-height: 1.3; margin-bottom: 6px; }
+.map-legend .ttl { color: var(--text); font-weight: 500; line-height: 1.3; margin-bottom: 6px; padding-right: 26px; }
+.map-legend .lg-toggle { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; padding: 0; border: 1px solid var(--hair); border-radius: 6px;
+  background: transparent; color: var(--text-2); font: 500 .95rem/1 var(--sans); }
+.map-legend .lg-toggle:hover { color: var(--text); border-color: var(--line); }
+.map-legend.short .row, .map-legend.short .note { display: none; }
 .map-legend .ttl .avg { display: block; color: var(--muted); font-weight: 400; font-size: .72rem; }
 .map-legend .ramp { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; }
 .map-legend .ramp span { height: 12px; border-radius: 2px; }
@@ -179,7 +189,7 @@ main > section:not(.hero) { padding-top: 44px; padding-bottom: 20px; }
 .map-legend .ticks span { position: absolute; top: 0; transform: translateX(-50%); }
 .map-legend .row { display: flex; align-items: center; gap: 8px; margin-top: 6px; color: var(--text-2); }
 .map-legend .sw { width: 12px; height: 12px; border-radius: 3px; flex: none; }
-.map-legend .sw.none { background: transparent; box-shadow: inset 0 0 0 1.5px var(--muted); }
+.map-legend .sw.none { background: var(--land); border-radius: 2px; box-shadow: inset 0 0 0 1px var(--line); }  /* a sample of empty land, not a checkbox */
 .map-legend .note { color: var(--muted); font-size: .7rem; line-height: 1.4; margin-top: 4px; }
 
 .leaflet-container { font-family: var(--sans); background: var(--bg); }
@@ -187,7 +197,8 @@ main > section:not(.hero) { padding-top: 44px; padding-bottom: 20px; }
 .leaflet-control-attribution a { color: var(--text-2) !important; }
 .leaflet-bar a, .leaflet-bar button { background: var(--surface-2); color: var(--text); border-color: var(--hair); }
 .leaflet-bar a:hover, .leaflet-bar button:hover { background: var(--surface); color: var(--text); }
-.leaflet-bar.home-ctl button { border: 0; border-radius: 4px; font: 500 .75rem/1 var(--sans); padding: 8px 10px; }
+.leaflet-bar.home-ctl button { border: 0; border-radius: 4px; font: 500 .75rem/1 var(--sans); padding: 8px 10px; min-height: 32px; }
+.leaflet-bar.move-ctl button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
 .leaflet-control-scale-line { background: rgba(11, 15, 21, .75); color: var(--text-2); border-color: var(--text-2); font-size: 10px; }
 .gridpop-tiles { image-rendering: pixelated; }
 
@@ -235,7 +246,12 @@ thead th.layer-on { color: var(--text); box-shadow: inset 0 -2px 0 var(--accent)
 tbody tr { cursor: pointer; }
 tbody tr:hover > * { background-color: #1b212d; }
 tbody tr.sel > * { background-color: #2d2631; }  /* --surface with 12% of --accent, opaque for the sticky column */
-tbody tr:focus-visible { outline-offset: -3px; }
+/* the focus ring drawn on the cells, so the sticky province cell carries it too */
+tbody tr:focus-visible { outline: none; }
+tbody tr:focus-visible > * { box-shadow: inset 0 3px 0 var(--focus), inset 0 -3px 0 var(--focus); }
+tbody tr:focus-visible > :first-child { box-shadow: inset 3px 0 0 var(--focus), inset 0 3px 0 var(--focus), inset 0 -3px 0 var(--focus); }
+tbody tr:focus-visible > :last-child { box-shadow: inset -3px 0 0 var(--focus), inset 0 3px 0 var(--focus), inset 0 -3px 0 var(--focus); }
+tbody tr:focus-visible:not(.sel) > * { background-color: #1b212d; }
 tbody th { font-weight: 400; color: var(--text); }
 tbody td { color: var(--text-2); }
 tbody tr.empty td { text-align: left; color: var(--muted); cursor: default; position: static; }
@@ -276,6 +292,10 @@ li.ours .b-fill { background: var(--accent); }
 .b-axis .b-plot::after { display: none; }
 .axis-l { position: absolute; top: 0; left: 0; color: var(--muted); font-size: .72rem; line-height: 1.3; }
 .axis-l.end { left: auto; right: 0; transform: translateX(50%); }
+.axis-break {  /* the axis does not start at zero: a zig-zag cut in the axis line near its start */
+  position: absolute; left: 14px; top: -6px; width: 14px; height: 11px; background: var(--surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 11'%3E%3Cpath d='M0 5.5h3l2-4 4 8 2-4h3' fill='none' stroke='%239b998f' stroke-width='1.3' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px 11px no-repeat;
+}
 .d-axis .axis-l:not(.end) { transform: translateX(-50%); }
 
 .dots li:not(.d-axis) { min-height: 28px; }
@@ -302,8 +322,6 @@ li.ours .d-dot { background: var(--accent); }
 .pl-meta { font-size: .78rem; }
 .cite { font-size: var(--fs-small); color: var(--muted); max-width: 90ch; }
 .cite strong { color: var(--text-2); font-weight: 500; }
-.copy-btn { border: 1px solid var(--line); background: transparent; color: var(--text-2); border-radius: 999px; padding: 2px 10px; font-size: .78rem; margin-left: 6px; }
-.copy-btn:hover { color: var(--text); border-color: var(--text-2); }
 
 /* methods */
 .methods { padding-top: 60px; padding-bottom: 80px; border-top: 1px solid var(--hair); margin-top: 40px; }
@@ -339,7 +357,10 @@ li.ours .d-dot { background: var(--accent); }
   #map:focus-visible { border-radius: 0; }
   .map-legend { position: static; width: auto; border: 0; border-top: 1px solid var(--hair); border-radius: 0; padding: 6px 10px 7px;
     display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 10px; font-size: .7rem; }
-  .map-legend .ttl { margin: 0; font-size: .72rem; max-width: 9.5em; }
+  .map-legend .ttl { margin: 0; padding: 0; font-size: .72rem; max-width: 9.5em; }
+  .map-legend .lg-toggle { display: none; }
+  .map-legend.short .row, .map-legend.short .note { display: flex; }
+  .map-legend.short .note { display: block; }
   .map-legend .ttl .avg { font-size: .66rem; }
   .map-legend .ramp span { height: 10px; }
   .map-legend .ticks { font-size: .64rem; margin-top: 1px; }
@@ -353,7 +374,7 @@ li.ours .d-dot { background: var(--accent); }
   .layers { display: none; }
   .layer-cards { border-top: 0; padding-top: 0; }
   .layer-use { display: block; color: var(--muted); font-size: var(--fs-small); margin-bottom: 6px; }
-  .prov-card + .layer-cards { border-top: 1px solid var(--line); padding-top: 14px; }
+  .prov-card:not([hidden]) + .layer-cards { border-top: 1px solid var(--line); padding-top: 14px; }
   .prov-card { border-top: 0; padding-top: 0; }
   .bars li, .dots li { grid-template-columns: minmax(0, 1fr); gap: 3px; }
   .bars li.b-axis .b-label, .dots li.d-axis .b-label { display: none; }

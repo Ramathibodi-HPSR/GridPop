@@ -11,7 +11,9 @@ The checks, after scripts/check_deck.mjs (Dionysus decks):
   3. every number on the page sits in a fact span whose text is that fact,
      formatted, or in a short list of fixed wordings (units, years, licence);
      a number typed by hand fails; bar lengths and dot positions match their facts
-     and lie on their chart's scale; each chart's axis labels name its scale's ends;
+     and lie on their chart's scale; each chart's axis labels name its scale's ends, and an
+     axis that does not start at zero carries a break mark; the value a "fewer than 10" cell
+     takes in averages is the same in app.js and in the page's Methods;
   4. the province table (provinces.json and .csv) matches the sources;
   5. each 1 km layer unpacks to the counts the build recorded and, recomputed
      from its source raster, to the same cells; no cell shows a count under 10;
@@ -229,8 +231,10 @@ class Page(HTMLParser):
         if tag == "meta" and a.get("name") == "description":
             self.text.append(a.get("content", ""))
         if tag == "ul" and {"bars", "dots"} & set(a.get("class", "").split()):
-            self.chart = {"bars": [], "dots": [], "scales": []}
+            self.chart = {"bars": [], "dots": [], "scales": [], "breaks": 0}
             self.charts.append(self.chart)
+        if self.chart is not None and "axis-break" in a.get("class", "").split():
+            self.chart["breaks"] += 1
         if "data-bar" in a:
             rec = (a["data-bar"], float(a["data-max"]), a.get("style", ""))
             self.bars.append(rec)
@@ -314,12 +318,26 @@ def check_page():
             got.add(val)
         if got != want:
             fail(f"page: chart {i} labels {sorted(got)}, its scale's ends are {sorted(want)}")
+        if lo != 0 and not ch["breaks"]:
+            fail(f"page: chart {i} starts at {lo:g}, not zero, but its axis has no break mark")
+        if lo == 0 and ch["breaks"]:
+            fail(f"page: chart {i} starts at zero but its axis has a break mark")
     for val, unit, text in page.stray_scales:
         fail(f"page: axis label {text!r} sits outside any chart")
+    # Zoomed out, a "fewer than 10" cell counts as UNDER_AS in the averages (app.js); Methods says
+    # so in the words "count as N", which are a fixed wording only while N is that constant
+    allowed = list(ALLOWED)
+    m = re.search(r"const UNDER_AS = (\d+);", (DOCS / "app.js").read_text())
+    if not m:
+        fail("docs/app.js does not name UNDER_AS, the value a 'fewer than 10' cell takes in averages")
+    else:
+        allowed.append(rf"\bcount as {m.group(1)}\b")
+        if not any(re.search(rf"\bcount as {m.group(1)}\b", t) for t in page.text):
+            fail(f"page: Methods does not say that cells with fewer than 10 count as {m.group(1)} in averages")
     loose = 0
     for chunk in page.text:
         masked = chunk
-        for pat in ALLOWED:
+        for pat in allowed:
             masked = re.sub(pat, " ", masked)
         for m in re.finditer(r"\d[\d,]*(?:\.\d+)?", masked):
             loose += 1

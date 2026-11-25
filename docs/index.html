@@ -50,7 +50,7 @@
       </div>
       <div class="kpi">
         <div class="kpi-num"><span data-f="holdout_forest_median_ape" data-fmt="pct1">9.9%</span></div>
-        <div class="kpi-label">is how far off the typical tambon (subdistrict) estimate is when district totals are spread over buildings,
+        <div class="kpi-label">typical error of a tambon (subdistrict) estimate when district totals are spread over buildings,
           tested on <span data-f="holdout_tambons" data-fmt="int">7,424</span> tambons of the 2020 house register</div>
       </div>
       <div class="kpi">
@@ -175,7 +175,7 @@
         </div>
         <div class="map-box">
           <div id="map" role="region" aria-label="Map of the selected population layer at 1 km"></div>
-          <div class="map-status" id="map-status" aria-live="polite">Loading the map…</div>
+          <div class="map-status" id="map-status"><span id="st-main" aria-live="polite">Loading the map…</span><span class="hint" id="st-hint" hidden></span></div>
           <div class="map-legend" id="legend" role="group" aria-label="Legend"></div>
         </div>
       </div>
@@ -253,7 +253,7 @@
         <li class="ours" data-dot="access2_cen2025" data-min="55" data-max="80" style="--x:36.12%"><span class="b-label">Census-adjusted, 2025</span><span class="d-plot"><span class="d-dot"></span><span class="d-val"><span data-f="access2_cen2025" data-fmt="pct1">64.0%</span></span></span></li>
         <li class="ours" data-dot="access2_reg2024" data-min="55" data-max="80" style="--x:28.51%"><span class="b-label">Registry, December 2024</span><span class="d-plot"><span class="d-dot"></span><span class="d-val"><span data-f="access2_reg2024" data-fmt="pct1">62.1%</span></span></span></li>
         <li class="ours" data-dot="access2_ucs2024" data-min="55" data-max="80" style="--x:25.16%"><span class="b-label">UCS members, December 2024</span><span class="d-plot"><span class="d-dot"></span><span class="d-val"><span data-f="access2_ucs2024" data-fmt="pct1">61.3%</span></span></span></li>
-        <li class="d-axis" aria-hidden="true"><span class="b-label"></span><span class="d-plot"><span class="axis-l" data-scale="55" data-unit="%">55%</span><span class="axis-l end" data-scale="80" data-unit="%">80%</span></span></li>
+        <li class="d-axis" aria-hidden="true"><span class="b-label"></span><span class="d-plot"><span class="axis-break"></span><span class="axis-l" data-scale="55" data-unit="%">55%</span><span class="axis-l end" data-scale="80" data-unit="%">80%</span></span></li>
       </ul>
       <p class="card-note">The axis does not start at zero. The dashed line marks WorldPop 2020: the census-adjusted layer sits <span data-f="access2_gap" data-fmt="pt1">6.8</span> points below it.
         Of that gap, <span data-f="access2_between" data-fmt="pt1">1.9</span> points come from province totals, which the census confirms, and
@@ -267,19 +267,20 @@
   <section class="data container" id="data" aria-labelledby="data-h">
     <div class="section-head">
       <h2 id="data-h">Get the data</h2>
-      <p class="section-sub">The 100 m grids and summary tables are planned for Zenodo under the Creative Commons Attribution 4.0 licence (CC BY 4.0), with a new version each year.
+      <p class="section-sub">The grids of about 100 m and summary tables are planned for Zenodo under the Creative Commons Attribution 4.0 licence (CC BY 4.0), with a new version each year.
         Each file will be released only after a privacy review and within the NHSO agreement.</p>
     </div>
     <p class="dl-now"><a class="btn-primary" href="bundle/provinces.csv" download>Province table (CSV)</a> <span class="dl-now-note">The table on this page, available now.</span></p>
-    <p class="dl-status">Planned for Zenodo, with the paper · DOI <span class="todo" title="Not yet reserved">❓</span> not yet reserved</p>
+    <p class="dl-status">Planned for Zenodo · DOI <span class="todo" title="Not yet reserved">❓</span> not yet reserved</p>
     <ul class="planned">
       <li><span class="pl-name">Registry layer, 2020 and 2024</span><span class="pl-meta">GeoTIFF, about 100 m</span></li>
       <li><span class="pl-name">UCS layer, 2020 and 2024</span><span class="pl-meta">GeoTIFF, about 100 m</span></li>
       <li><span class="pl-name">Census-adjusted layer, 2025</span><span class="pl-meta">GeoTIFF, about 100 m</span></li>
       <li><span class="pl-name">Summary tables</span><span class="pl-meta">CSV</span></li>
     </ul>
-    <p class="cite"><strong>Cite as:</strong> <span id="cite-text">Sitthirat P, et al. GridPop: a population grid of Thailand from the NHSO beneficiary registry, 2020–2025 [data set]. Zenodo; 2026.</span>
-      <button class="copy-btn" id="copy-cite" type="button">Copy citation</button></p>
+    <!-- No copy button until the DOI exists -->
+    <p class="cite"><strong>Planned citation (once released):</strong> Sitthirat P, et al. GridPop: a population grid of Thailand from the NHSO beneficiary registry, 2020–2025 [data set].
+      Zenodo; [year of release]. doi:10.5281/zenodo.<span class="todo">❓</span></p>
     <p class="cite">Code (MIT licence): the GridPop repository of the Health Policy and Systems Research team, Ramathibodi <span class="todo">❓</span> not yet public.</p>
     <p class="cite">The unit-level NHSO counts (by unit, right, sex and age) were obtained under a memorandum of understanding on data exchange for research and are not redistributed.
       This page shows only their totals by province and modelled 1 km estimates.</p>
@@ -311,7 +312,8 @@
             <span data-f="holdout_bcount_pct_rmse" data-fmt="pct1">32.5%</span> for building counts alone; the model's R² was <span data-f="holdout_forest_r2" data-fmt="dec3">0.934</span>.</li>
           <li>Census-adjusted layer: each province scaled by its census count divided by its registry count; the registry's placement within the province is kept.</li>
           <li>This page: grid cells summed in blocks of ten by ten to 30 arc-seconds (about 1 km) and rounded to the nearest 10 people. Cells with fewer than 10 are shown as such.
-            Zoomed out, the map and the tooltip show the average per 1 km cell over larger blocks, from the rounded cells, rounded to the nearest 10 again.
+            Zoomed out, the map and the tooltip show the average per 1 km cell over larger blocks, from the rounded cells, rounded to the nearest 10 again;
+            in these averages, cells with fewer than 10 people count as 5.
             WorldPop pixels are summed into the same cells by their centre.</li>
         </ul>
       </div>

@@ -39,7 +39,7 @@
     set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
   };
 
-  /* ---------- parts that need no data: section links, copy citation ---------- */
+  /* ---------- parts that need no data: section links ---------- */
   const tocLinks = [...document.querySelectorAll(".toc a")];
   const sections = tocLinks.map((a) => document.querySelector(a.getAttribute("href")));
   let ticking = false;
@@ -52,21 +52,6 @@
     tocLinks.forEach((a, i) => a.classList.toggle("on", Number.isFinite(best) && Math.abs(tops[i] - best) < 4));
   };
   window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(markSection); } }, { passive: true });
-
-  const copyBtn = document.getElementById("copy-cite");
-  const citeText = document.getElementById("cite-text");
-  copyBtn.addEventListener("click", async () => {
-    const text = citeText.textContent.replace(/\s+/g, " ").trim();
-    try {
-      await navigator.clipboard.writeText(text);
-      copyBtn.textContent = "Copied";
-    } catch {
-      const r = document.createRange(); r.selectNodeContents(citeText);
-      const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
-      copyBtn.textContent = "Selected: copy it";
-    }
-    setTimeout(() => { copyBtn.textContent = "Copy citation"; }, 2500);
-  });
 
   // no-cache: revalidate, so a rebuilt bundle is never mixed with an old one
   const get = (p) => fetch(p, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(p); return r; });
@@ -102,7 +87,8 @@
       let i = 0; while (i < BREAKS.length && v >= BREAKS[i]) i++;
       return i + 1;   // 1..10
     };
-    const valueOf = (k) => (k === 0 ? 0 : k === 1 ? 5 : (k - 1) * meta.round_to);   // "fewer than 10" counts as 5 in averages
+    const UNDER_AS = 5;   // "fewer than 10" counts as 5 in zoomed-out averages; Methods says so and check_dashboard.py ties the two
+    const valueOf = (k) => (k === 0 ? 0 : k === 1 ? UNDER_AS : (k - 1) * meta.round_to);
     function load(key) {
       if (data[key]) return Promise.resolve(data[key]);
       if (pending[key]) return pending[key];
@@ -172,22 +158,26 @@
     // on touch, a one-finger page scroll that starts on the map is not a move; a pinch or a drag is
     map.getContainer().addEventListener("touchstart", (e) => { if (e.touches.length > 1 || map.dragging.enabled()) moved = true; }, { passive: true });
 
-    // The page scrolls past the map. With a mouse, the wheel zooms only after a click on the map;
-    // on touch, one finger scrolls the page until a first tap on the map turns on dragging
-    // (pinch zoom works throughout). The status chip says so until then.
-    const status = document.getElementById("map-status");
-    let hint = TOUCH ? "Tap the map to pan; pinch to zoom" : "Click the map to zoom with the wheel";
+    // The page scrolls past the map, so the map never takes a gesture meant for the page.
+    // Mouse: the wheel zooms only after a click on the map, and stops when the pointer leaves it;
+    // the hint comes back with the pointer while the wheel is off.
+    // Touch: one finger scrolls the page and a tap reads a cell; two fingers move and zoom the map.
+    // "Move map" turns on one-finger dragging, which turns itself off again when the map is half
+    // off screen or after 20 s without a touch on it, so the page is never left stuck.
+    const stMain = document.getElementById("st-main");
+    const stHint = document.getElementById("st-hint");
+    const HINT = TOUCH ? "Two fingers move the map; tap a cell to read it" : "Click the map to zoom with the wheel";
     let statusText = "Loading the map…"; let statusRound = false;
     const renderStatus = () => {
-      status.innerHTML = `<span class="st-layer">${esc(statusText)}</span>` + (statusRound ? `<span class="st-round"> · rounded to the nearest 10</span>` : "") +
-        (hint ? `<span class="hint">${esc(hint)}</span>` : "");
+      stMain.innerHTML = `<span class="st-layer">${esc(statusText)}</span>` + (statusRound ? `<span class="st-round"> · rounded to the nearest 10</span>` : "");
     };
-    const wake = () => {
-      if (TOUCH) { if (!map.dragging.enabled()) map.dragging.enable(); } else map.scrollWheelZoom.enable();
-      if (hint) { hint = ""; renderStatus(); }
-    };
-    map.on("click focus", wake);
-    map.getContainer().addEventListener("mouseleave", () => { if (!TOUCH) map.scrollWheelZoom.disable(); });
+    const setHint = (h) => { stHint.textContent = h; stHint.hidden = !h; };
+    setHint(HINT);
+    if (!TOUCH) {
+      map.on("click focus", () => { map.scrollWheelZoom.enable(); setHint(""); });
+      map.getContainer().addEventListener("mouseleave", () => map.scrollWheelZoom.disable());
+      map.getContainer().addEventListener("mouseenter", () => { if (!map.scrollWheelZoom.enabled()) setHint(HINT); });
+    }
 
     const Home = L.Control.extend({
       options: { position: "topleft" },
@@ -201,6 +191,35 @@
       },
     });
     new Home().addTo(map);
+    if (TOUCH) {
+      let idle = null;
+      let moveBtn = null;
+      const setDrag = (on) => {
+        if (on) map.dragging.enable(); else map.dragging.disable();
+        moveBtn.setAttribute("aria-pressed", String(on));
+        moveBtn.textContent = on ? "Done moving" : "Move map";
+        setHint(on ? "One finger moves the map; tap Done moving to scroll the page" : HINT);
+        clearTimeout(idle);
+        if (on) idle = setTimeout(() => setDrag(false), 20000);
+      };
+      const Move = L.Control.extend({
+        options: { position: "topleft" },
+        onAdd() {
+          const box = L.DomUtil.create("div", "leaflet-bar home-ctl move-ctl");
+          moveBtn = L.DomUtil.create("button", "", box);
+          moveBtn.type = "button"; moveBtn.textContent = "Move map"; moveBtn.setAttribute("aria-pressed", "false");
+          L.DomEvent.disableClickPropagation(box);
+          L.DomEvent.on(moveBtn, "click", () => setDrag(!map.dragging.enabled()));
+          return box;
+        },
+      });
+      new Move().addTo(map);
+      ["touchstart", "touchend"].forEach((ev) => map.getContainer().addEventListener(ev, () => {
+        if (map.dragging.enabled()) { clearTimeout(idle); idle = setTimeout(() => setDrag(false), 20000); }
+      }, { passive: true }));
+      new IntersectionObserver(([e]) => { if (e.intersectionRatio < 0.5 && map.dragging.enabled()) setDrag(false); },
+        { threshold: [0, 0.5, 1] }).observe(map.getContainer());
+    }
     L.control.scale({ metric: true, imperial: false, position: "bottomleft", maxWidth: 110 }).addTo(map);
 
     map.createPane("land").style.zIndex = 150;
@@ -277,10 +296,13 @@
     const ranges = RAMP.map((_, i) => (i === 0 ? "Fewer than 10 people" : i === RAMP.length - 1 ? `${n(BREAKS[i - 1])} people or more`
       : `${n(BREAKS[i - 1])}–${n(BREAKS[i] - 1)} people`));
     const legend = document.getElementById("legend");
+    let legendShort = false;
     function renderLegend() {
       const f = factorNow();
       const wp = LAYERS[current].src === "worldpop";
+      legend.classList.toggle("short", legendShort);
       legend.innerHTML =
+        `<button class="lg-toggle" type="button" aria-expanded="${!legendShort}" aria-label="${legendShort ? "Show the whole legend" : "Shorten the legend"}">${legendShort ? "+" : "−"}</button>` +
         `<div class="ttl" id="legend-ttl">People per 1 km cell${f > 1 ? `<span class="avg">averaged over ${f} × ${f} km at this zoom</span>` : ""}</div>` +
         `<div class="scale-box"><div class="ramp" role="list" aria-labelledby="legend-ttl">${RAMP.map((c, i) =>
           `<span role="listitem" title="${ranges[i]}" aria-label="${ranges[i]}" style="background:${c}"></span>`).join("")}</div>` +
@@ -289,6 +311,12 @@
         `<div class="note">Each 1 km cell rounded to the nearest 10 people.</div>`;
     }
     map.on("zoomend", renderLegend);
+    legend.addEventListener("click", (e) => {
+      if (!e.target.closest(".lg-toggle")) return;
+      legendShort = !legendShort; renderLegend();
+      legend.querySelector(".lg-toggle").focus();
+    });
+    L.DomEvent.disableClickPropagation(legend);
 
     /* ---------- layer picker: the radio list (wide screens) and the select (narrow) ---------- */
     const radios = [...document.querySelectorAll('#layer-list input[name="layer"]')];
@@ -357,7 +385,17 @@
         vals = avgs.map(shownAvg);
         sub = `Average per 1 km cell in this ${f} × ${f} km block`;
       }
+      // the heading names the province of the cell under the pointer, the one a click selects;
+      // zoomed out, the tooltip says when the averaged block reaches into another province
       const p = provAt(i);
+      if (f > 1 && provIdx) {
+        const r0 = Math.floor(r / f) * f; const c0 = Math.floor(c / f) * f;
+        const seen = new Set();
+        for (let rr = r0; rr < Math.min(meta.rows, r0 + f); rr++) {
+          for (let cc = c0; cc < Math.min(meta.cols, c0 + f); cc++) { const k = provIdx[rr * meta.cols + cc]; if (k) seen.add(k); }
+        }
+        if (seen.size > 1) sub += ", which crosses a province border";
+      }
       tip.innerHTML = `<div class="t-head">${p ? esc(p.name) : "Outside the province boundaries"}</div>` +
         `<div class="t-sub">${sub}</div><table>${ORDER.map((k, j) =>
           `<tr class="${k === current ? "on" : ""}"><td>${LAYERS[k].name}</td><td>${vals[j]}</td></tr>`).join("")}</table>` +
@@ -387,6 +425,7 @@
     const layerBox = document.getElementById("layer-cards");
     const moreBtn = document.getElementById("layer-more-btn");
     const geoBy = new Map(geo.features.map((f) => [f.properties.ADM1_PCODE.slice(2), f]));
+    if (TOUCH) empty.textContent = "Tap the map or a table row to see a province.";
     function renderProvCard() {
       card.hidden = !selected; empty.hidden = !!selected;
       if (!selected) return;
@@ -422,6 +461,7 @@
       tbody.querySelectorAll("tr[data-code]").forEach((tr) => tr.classList.toggle("sel", tr.dataset.code === code));
       if (code) {
         revealCard();
+        if (!legendShort && !NARROW) { legendShort = true; renderLegend(); }
         if (fly) { moved = true; map.flyToBounds(selLayer.getBounds(), { padding: [20, 20], duration: REDUCE ? 0 : 0.6 }); }
       }
     }

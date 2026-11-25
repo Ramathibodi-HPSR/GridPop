@@ -115,12 +115,21 @@ def main():
     ax.legend(loc="lower right", fontsize=8)
     save(fig, "fig2_provinces")
 
-    # Figure 3: hold-out test, district totals spread to tambons (DOPA 2020)
-    s = json.loads((VAL / "summary.json").read_text())["V3_2020"]
+    # Figure 3: hold-out test, district totals spread to tambons (DOPA 2020).
+    # Errors are computed from the tambon table, not read from summary.json,
+    # whose two-decimal values can round the wrong way at one decimal
+    # (WorldPop's 27.945 is stored as 27.95).
     show = [("areal", "Areal weighting"), ("settled_area", "Settled area"), ("worldpop_2020", "WorldPop 2020"),
             ("building_area", "Building area"), ("building_count", "Building count"),
             ("rf_density_province_cv", "Random forest, density"),
             ("rf_per_building_province_cv", "Random forest, persons per building")]
+    t3 = pd.read_csv(VAL / "v3_tambon_2020.csv")
+    obs3 = t3.dopa.to_numpy()
+    s = {}
+    for k, _ in show:
+        e = np.nan_to_num(t3[k].to_numpy()) - obs3
+        s[k] = {"median_APE": float(np.median(np.abs(e) / np.maximum(obs3, 1)) * 100),
+                "pct_RMSE": float(np.sqrt((e ** 2).mean()) / obs3.mean() * 100)}
     fig, axes = plt.subplots(1, 2, figsize=(6.6, 2.9), sharey=True)
     yy = np.arange(len(show))
     for ax, key, lab in zip(axes, ["median_APE", "pct_RMSE"], ["(a) Median absolute error (%)", "(b) RMSE (% of mean)"]):

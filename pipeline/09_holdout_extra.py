@@ -81,7 +81,8 @@ def main():
         bad = set(dopa.loc[~dopa.in_polygons & (dopa["pop"] > 0), "tambon"].str[:4])
         obs = dopa[dopa.in_polygons & ~dopa.tambon.str[:4].isin(bad)].set_index("tambon")["pop"]
         keep = pd.Series(tam_of_cell).isin(obs.index).to_numpy()
-        w_rf = cv_weights(cov, settled, tambons, dopa[dopa.in_polygons], base, area, prov_of_cell, bad)
+        w_rf = cv_weights(w3.load_covariates(settled, year), settled, tambons, dopa[dopa.in_polygons],
+                          base, area, prov_of_cell, bad)
         wp_tam = wp_tambons(wp_path).reindex(obs.index).fillna(0)
         for test in tests:
             if test == "province":

@@ -1,7 +1,8 @@
 """Step 3: random-forest weights (after WorldPop's method, Stevens et al. 2015).
 
 For each year, a random forest learns the log of a rate from tambon means of
-the covariates, using DOPA registered population by tambon (the finest
+the covariates (step 2, plus night-time lights for the year, added on 25 Nov
+2026 after the test in step 10), using DOPA registered population by tambon (the finest
 complete count). The rate is people per building (TARGET), chosen over people
 per settled km2 and per m2 of footprint by the hold-out test in 05_validate.py.
 The forest then predicts the rate for every settled cell; rate x the cell's
@@ -25,14 +26,31 @@ import sys
 
 import numpy as np
 import pandas as pd
+import rasterio
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.model_selection import GroupKFold
 
-from config import INTERIM, SEED
+from config import GRID_TIF, INTERIM, NIGHT_LIGHTS, SEED
 
 N_TREES = 500
 # Production target, chosen by the hold-out test in 05_validate.py (V3)
 TARGET = "per_building"
+
+
+def load_covariates(settled, year):
+    """The 17 covariates of step 2 plus night-time lights for the year (VIIRS
+    annual radiance, gas flares and volcanoes filtered, from WorldPop's
+    covariate archive; 2023 with the 2024 counts), missing values set to the
+    median. Percy chose to add the lights on 25 Nov 2026 after step 10 showed
+    small gains outside Bangkok."""
+    cov = pd.read_parquet(INTERIM / "covariates.parquet")
+    with rasterio.open(GRID_TIF) as g, rasterio.open(NIGHT_LIGHTS[year]) as src:
+        assert src.transform.almost_equals(g.transform) and src.shape == g.shape, NIGHT_LIGHTS[year].name
+        ntl = src.read(1).ravel()[settled.cell.to_numpy()].astype("float32")
+        if src.nodata is not None:
+            ntl[ntl == src.nodata] = np.nan
+    cov["ntl"] = ntl
+    return cov.fillna(cov.median())
 
 
 def cell_area(settled, tambons):
@@ -90,11 +108,10 @@ def predict_weights(rf, cov, base, batch=1_000_000):
 def main(years=(2020, 2024)):
     settled = pd.read_parquet(INTERIM / "settled.parquet")
     tambons = pd.read_parquet(INTERIM / "tambons.parquet")
-    cov = pd.read_parquet(INTERIM / "covariates.parquet")
-    cov = cov.fillna(cov.median())
     dopa_all = pd.read_parquet(INTERIM / "dopa_tambon.parquet")
     area = cell_area(settled, tambons)
     for year in years:
+        cov = load_covariates(settled, year)
         dopa = dopa_all[dopa_all.year == year]
         bad_districts = set(dopa.loc[~dopa.in_polygons & (dopa["pop"] > 0), "tambon"].str[:4])
         X, y = training_table(cov, settled, tambons, dopa[dopa.in_polygons])

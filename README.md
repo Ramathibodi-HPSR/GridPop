@@ -33,7 +33,7 @@ cd pipeline
 
 - **Grid:** 3 arc-seconds (about 90 m), the grid of WorldPop's building rasters; only cells with at least one Google building hold people.
 - **Control units:** UCS, WEL and STP registrants by the district of their main unit (Bangkok as one zone); every other right by province (Nong Khai and Bueng Kan together, because a Bueng Kan hospital still carries Nong Khai's code).
-- **Weights:** a random forest trained on DOPA registered population by tambon (Stevens et al. 2015), from building, road and urbanisation covariates.
+- **Weights:** a random forest trained on DOPA registered population by tambon (Stevens et al. 2015), from building, road and urbanisation covariates and, since 25 Nov 2026, night-time lights (step 10).
 - **Outputs** (`output/`, not in git): `gridpop_<year>_all.tif`, `gridpop_<year>_uc.tif`, `dopa_dasy_<year>.tif` and `validation/`.
 
 ## Contents

@@ -74,8 +74,7 @@ def main():
     tambons = pd.read_parquet(INTERIM / "tambons.parquet")
     by_idx = tambons.set_index("idx")
     settled = pd.read_parquet(INTERIM / "settled.parquet")
-    cov = pd.read_parquet(INTERIM / "covariates.parquet")
-    cov = cov.fillna(cov.median())
+    cov = w3.load_covariates(settled, 2020)  # the hold-out test (V3) uses the 2020 counts
     dopa_all = pd.read_parquet(INTERIM / "dopa_tambon.parquet")
     zones_all = pd.read_parquet(INTERIM / "zones.parquet")
     units_all = pd.read_parquet(INTERIM / "nhso_units.parquet")

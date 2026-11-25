@@ -147,7 +147,8 @@ python3 -m http.server 8817 --bind 127.0.0.1 --directory docs   # preview at htt
 - Before anything from GridPop goes public: each Zenodo file gets its own review. NHSO publishes registry counts by
   right and main contracting unit for every province itself (UC Info, https://ucinfo.nhso.go.th/ucinfo, report 04), and
   Percy ruled on 25 Nov 2026 that releasing the grid raises no MOU problem. The notebooks' saved outputs (counts by
-  district, the same public figures) can stay; clearing them before the first push is a tidiness choice for Percy.
+  district, the same public figures) are cleared in a new commit when Percy orders the first push (his decision,
+  25 Nov 2026); the history is not rewritten.
 - `--bundle-only` runs the checks that need only `docs/` (for CI, where `output/` does not exist). The privacy value
   guard and the recomputation from `output/` run only in the full check, so run the full check on the Mac that holds
   `output/` before every publication.

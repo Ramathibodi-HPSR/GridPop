@@ -18,12 +18,17 @@ The notebooks no longer run as they are (several inputs are gone), and they spre
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r pipeline/requirements.txt
 cd pipeline
+../.venv/bin/python 00_census.py     # 2025 census by province, from the NSO full report
 ../.venv/bin/python 01_units.py      # grid, tambon raster, registry tables (~40 s)
 ../.venv/bin/python 02_covariates.py # covariates on settled cells (~1 min)
 ../.venv/bin/python 03_weights.py    # random-forest weights, 2020 and 2024 (~1.5 min)
 ../.venv/bin/python 04_allocate.py   # NHSO counts spread within control units (~1.5 min)
 ../.venv/bin/python 05_validate.py   # comparisons and hold-out test (~10 min)
 ../.venv/bin/python 06_access.py     # PC-Map access under each population layer
+../.venv/bin/python 07_figures.py    # paper figures
+../.venv/bin/python 08_resident.py   # second layer: registry grid adjusted to the 2025 census
+../.venv/bin/python 09_holdout_extra.py   # province, Bangkok and 2024 hold-out tests
+../.venv/bin/python 10_covariate_test.py  # night-time lights and built-up volume, added one at a time (~10 min)
 ```
 
 - **Grid:** 3 arc-seconds (about 90 m), the grid of WorldPop's building rasters; only cells with at least one Google building hold people.
@@ -82,6 +87,8 @@ Since 2026-11-24 the inputs that cannot be downloaded again live on the Mac mini
 | `covariates/NIGHTLIGHT.tif` | VIIRS monthly v10, `avg_rade9h`, https://eogdata.mines.edu/nighttime_light/monthly/v10/ (free login) | December 2024, 2,073,744,618 bytes ❓ which tile |
 | `covariates/GID_THA_3.shp` | Probably GADM 4.1 level 3, https://geodata.ucdavis.edu/gadm/gadm4.1/shp/gadm41_THA_shp.zip ❓ | Only `.shp` and `.shx` were kept. No notebook reads it |
 | `tha_adm/*_20220121.*` | Unzip `tha_adm.zip` | |
+| `worldpop_cov/tha_viirs_fvf_{2020,2023}_100m_v1.tif` | WorldPop covariates, VIIRS night-time lights with gas flares filtered, https://data.worldpop.org/GIS/Covariates/Global_2015_2030/THA/VIIRS/v1/fvf/ (no login) | 125,816,739 and 140,884,579 bytes, 2026-11-25; same grid as the building rasters |
+| `worldpop_cov/tha_built_V_GHS_U_wFGW_100m_v1_{2020,2024}.tif` | WorldPop covariates, GHSL built-up volume, https://data.worldpop.org/GIS/Covariates/Global_2015_2030/THA/BuiltSettlement/v1/Built_volume/ (no login) | 55,372,030 and 55,579,448 bytes, 2026-11-25; same grid |
 
 ### Rebuild with code
 

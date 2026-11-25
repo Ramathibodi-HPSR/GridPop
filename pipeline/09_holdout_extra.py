@@ -25,7 +25,7 @@ w3 = importlib.import_module("03_weights")
 v = importlib.import_module("05_validate")
 
 
-def cv_weights(cov, settled, tambons, dopa, base, area, prov_of_cell, bad):
+def cv_weights(cov, settled, tambons, dopa, base, area, prov_of_cell, bad, seed=SEED):
     """Forest weights for every cell, each province predicted by a forest that
     never saw it (5 folds of whole provinces)."""
     Xt, yt = w3.training_table(cov, settled, tambons, dopa, target="per_building")
@@ -33,7 +33,7 @@ def cv_weights(cov, settled, tambons, dopa, base, area, prov_of_cell, bad):
     yt = yt.reindex(Xt.index)
     w = np.zeros(len(cov), "float32")
     for tr, te in GroupKFold(n_splits=5).split(Xt, yt, Xt.index.str[:2]):
-        m = w3.fit(Xt.iloc[tr], yt.iloc[tr], seed=SEED)
+        m = w3.fit(Xt.iloc[tr], yt.iloc[tr], seed=seed)
         held = np.isin(prov_of_cell, Xt.index[te].str[:2].unique())
         w[held] = w3.predict_weights(m, cov[held], base[held])
     return w

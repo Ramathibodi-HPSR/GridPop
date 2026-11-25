@@ -36,6 +36,12 @@ PIB_AREA = RAW / "covariates" / "PIB_TOTALAREA.tif"
 WORLDPOP_2020 = PC_GIS / "Dashboard" / "Data" / "tha_ppp_2020_UNadj_constrained.tif"
 # WorldPop Global2 R2025A, constrained 100 m, scaled to UN WPP 2024 (1 January of each year)
 WORLDPOP_R2025A = {y: RAW / "worldpop" / f"tha_pop_{y}_CN_100m_R2025A_v1.tif" for y in (2020, 2025)}
+# WorldPop covariate archive (Global_2015_2030, THA), for the test in 10_covariate_test.py:
+# VIIRS night-time lights with gas flares filtered (2023 is the latest year, used for 2024)
+# and GHSL built-up volume (m3 per cell)
+NIGHT_LIGHTS = {2020: RAW / "worldpop_cov" / "tha_viirs_fvf_2020_100m_v1.tif",
+                2024: RAW / "worldpop_cov" / "tha_viirs_fvf_2023_100m_v1.tif"}
+BUILT_VOLUME = {y: RAW / "worldpop_cov" / f"tha_built_V_GHS_U_wFGW_100m_v1_{y}.tif" for y in (2020, 2024)}
 # 2025 Population and Housing Census (NSO), 1 April 2025, persons by province of
 # usual residence, read from Table 1 of the full report by pipeline/00_census.py
 CENSUS_2025 = RAW / "census" / "census_2025_province.csv"

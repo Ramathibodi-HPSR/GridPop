@@ -119,10 +119,12 @@ def main():
     # Errors are computed from the tambon table, not read from summary.json,
     # whose two-decimal values can round the wrong way at one decimal
     # (WorldPop's 27.945 is stored as 27.95).
-    show = [("areal", "Areal weighting"), ("settled_area", "Settled area"), ("worldpop_2020", "WorldPop 2020"),
-            ("building_area", "Building area"), ("building_count", "Building count"),
-            ("rf_density_province_cv", "Random forest, density"),
-            ("rf_per_building_province_cv", "Random forest, persons per building")]
+    # Row names as in Table 3 of the paper
+    show = [("areal", "Total area"), ("settled_area", "Settled area"), ("worldpop_2020", "WorldPop 2020, rescaled"),
+            ("building_area", "Footprint area"), ("building_count", "Building count"),
+            ("rf_density_province_cv", "Random forest, people per settled km²"),
+            ("rf_per_area_province_cv", "Random forest, people per m² of footprint"),
+            ("rf_per_building_province_cv", "Random forest, people per building")]
     t3 = pd.read_csv(VAL / "v3_tambon_2020.csv")
     obs3 = t3.dopa.to_numpy()
     s = {}
@@ -135,7 +137,7 @@ def main():
     for ax, key, lab in zip(axes, ["median_APE", "pct_RMSE"], ["(a) Median absolute error (%)", "(b) RMSE (% of mean)"]):
         vals = [s[k][key] for k, _ in show]
         ax.hlines(yy, 0, vals, color="#e1e0d9", lw=2)
-        ax.scatter(vals, yy, color=[BLUE if k.startswith("rf_per") else (ORANGE if k == "worldpop_2020" else GRAY)
+        ax.scatter(vals, yy, color=[BLUE if k == "rf_per_building_province_cv" else (ORANGE if k == "worldpop_2020" else GRAY)
                                     for k, _ in show], s=22, zorder=3)
         for v, yv in zip(vals, yy):
             ax.text(v + max(vals) * 0.02, yv, f"{v:.1f}", va="center", fontsize=8, color=INK)

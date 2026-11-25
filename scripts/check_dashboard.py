@@ -4,7 +4,7 @@
   .venv/bin/python scripts/check_dashboard.py --bundle-only checks that need only docs/ (for CI)
 
 The checks, after scripts/check_deck.mjs (Dionysus decks):
-  1. every fact in docs/data/facts.json is recomputed here, independently of the
+  1. every fact in docs/bundle/facts.json is recomputed here, independently of the
      build, from its source file in output/ (unrounded tables), and matches;
   2. where the pipeline's own summaries hold the same figure rounded to 2 decimals
      (summary.json, access.csv), the fact rounds to it;
@@ -45,7 +45,7 @@ def close(a, b, tol=1e-9):
     return math.isclose(float(a), float(b), rel_tol=tol, abs_tol=tol)
 
 
-facts = {k: v["value"] for k, v in json.loads((DOCS / "data" / "facts.json").read_text()).items()}
+facts = {k: v["value"] for k, v in json.loads((DOCS / "bundle" / "facts.json").read_text()).items()}
 
 
 # ---------------------------------------------------------------- 1, 2: facts from the sources
@@ -267,8 +267,8 @@ def check_page():
 # ---------------------------------------------------------------- 4: province table
 
 def check_provinces():
-    rows = json.loads((DOCS / "data" / "provinces.json").read_text())
-    csv = pd.read_csv(DOCS / "data" / "provinces.csv", dtype={"code": str}).set_index("code")
+    rows = json.loads((DOCS / "bundle" / "provinces.json").read_text())
+    csv = pd.read_csv(DOCS / "bundle" / "provinces.csv", dtype={"code": str}).set_index("code")
     if len(rows) != len(csv):
         fail("provinces.csv and provinces.json differ in length")
     for r in rows:
@@ -293,7 +293,7 @@ def check_provinces():
     a = a[a.network == "class_P"]
     layer = {"reg2024": "gridpop_all_2024", "ucs2024": "gridpop_uc_2024", "cen2025": "gridpop_resident_2025",
              "wp2020": "worldpop_2020", "wp2025": "worldpop_2025"}
-    geo = json.loads((DOCS / "data" / "provinces.geojson").read_text())
+    geo = json.loads((DOCS / "bundle" / "provinces.geojson").read_text())
     names = {f["properties"]["ADM1_PCODE"][2:]: f["properties"]["ADM1_EN"] for f in geo["features"]}
     if sorted(r["code"] for r in rows) != sorted(p24.index):
         fail("provinces.json does not list exactly the provinces of province_2024.csv")
@@ -318,7 +318,7 @@ def check_provinces():
 # ---------------------------------------------------------------- 5: the 1 km layers
 
 def check_grid():
-    meta = json.loads((DOCS / "data" / "grid" / "meta.json").read_text())
+    meta = json.loads((DOCS / "bundle" / "grid" / "meta.json").read_text())
     n = meta["rows"] * meta["cols"]
     to = meta["round_to"]
     fresh = None
@@ -362,9 +362,9 @@ def check_grid():
 
 # ---------------------------------------------------------------- 6: files
 
-EXPECTED = {"index.html", "app.js", "style.css", "covariates.md", "data/facts.json", "data/provinces.json",
-            "data/provinces.csv", "data/provinces.geojson", "data/grid/meta.json", "data/grid/province.u8.gz"} | \
-           {f"data/grid/{k}.u16.gz" for k in ("reg2020", "reg2024", "ucs2020", "ucs2024", "cen2025", "wp2020", "wp2025")}
+EXPECTED = {"index.html", "app.js", "style.css", "covariates.md", "bundle/facts.json", "bundle/provinces.json",
+            "bundle/provinces.csv", "bundle/provinces.geojson", "bundle/grid/meta.json", "bundle/grid/province.u8.gz"} | \
+           {f"bundle/grid/{k}.u16.gz" for k in ("reg2020", "reg2024", "ucs2020", "ucs2024", "cen2025", "wp2020", "wp2025")}
 
 
 def check_files():
@@ -373,7 +373,7 @@ def check_files():
         fail(f"docs/{f} is not an expected dashboard file")
     for f in sorted(EXPECTED - found):
         fail(f"docs/{f} is missing")
-    for f in ("index.html", "app.js", "data/facts.json"):
+    for f in ("index.html", "app.js", "bundle/facts.json"):
         t = (DOCS / f).read_text()
         for word in ("nhso_pop", "gridded_pop", "data/interim", "/Users/"):
             if word in t:

@@ -1,6 +1,6 @@
 /* GridPop dashboard: one map of the 1 km layers and a province table.
    The numbers in the text were filled in by scripts/build_dashboard.py; this script
-   draws the map from data/grid/*.u16.gz and the table from data/provinces.json.
+   draws the map from bundle/grid/*.u16.gz and the table from bundle/provinces.json.
    Grid codes per 1 km cell: 0 = nobody, 1 = fewer than 10 people, k >= 2 = (k - 1) x 10 people. */
 (() => {
   "use strict";
@@ -53,7 +53,7 @@
   const errorBox = document.getElementById("error");
   const fail = (err) => { errorBox.hidden = false; console.error(err); };
 
-  Promise.all([getJSON("data/grid/meta.json"), getJSON("data/provinces.json"), getJSON("data/provinces.geojson")])
+  Promise.all([getJSON("bundle/grid/meta.json"), getJSON("bundle/provinces.json"), getJSON("bundle/provinces.geojson")])
     .then(start).catch(fail);
 
   function start([meta, rows, geo]) {

@@ -1,0 +1,222 @@
+{
+ "reg2020_registry": {
+  "value": 67156107,
+  "src": "output/04_summary_2020.json",
+  "how": "nhso_total"
+ },
+ "reg2020_placed": {
+  "value": 67092268,
+  "src": "output/04_summary_2020.json",
+  "how": "placed_nhso"
+ },
+ "ucs2020_placed": {
+  "value": 47474104,
+  "src": "output/04_summary_2020.json",
+  "how": "placed.uc"
+ },
+ "reg2024_registry": {
+  "value": 67146583,
+  "src": "output/04_summary_2024.json",
+  "how": "nhso_total"
+ },
+ "reg2024_placed": {
+  "value": 67086560,
+  "src": "output/04_summary_2024.json",
+  "how": "placed_nhso"
+ },
+ "ucs2024_placed": {
+  "value": 46799392,
+  "src": "output/04_summary_2024.json",
+  "how": "placed.uc"
+ },
+ "reg2024_unplaced": {
+  "value": 60023,
+  "src": "output/04_summary_2024.json",
+  "how": "nhso_total - placed_nhso"
+ },
+ "zones2024": {
+  "value": 877,
+  "src": "output/04_summary_2024.json",
+  "how": "zones"
+ },
+ "cen2025_placed": {
+  "value": 70275744,
+  "src": "output/08_summary.json",
+  "how": "resident_total"
+ },
+ "census2025": {
+  "value": 70275749,
+  "src": "output/08_summary.json",
+  "how": "census_total"
+ },
+ "gap2025": {
+  "value": 3189189,
+  "src": "output/08_summary.json",
+  "how": "gap_total"
+ },
+ "factor_national": {
+  "value": 1.0475384190216341,
+  "src": "output/08_summary.json",
+  "how": "census_total / registered_total"
+ },
+ "factor_bangkok": {
+  "value": 1.4875071606734063,
+  "src": "output/validation/resident_factors.csv",
+  "how": "factor, province 10"
+ },
+ "factor_min": {
+  "value": 0.7865191615586177,
+  "src": "output/validation/resident_factors.csv",
+  "how": "min(factor)"
+ },
+ "factor_max": {
+  "value": 1.568853799221837,
+  "src": "output/validation/resident_factors.csv",
+  "how": "max(factor)"
+ },
+ "wp2020_placed": {
+  "value": 69799978,
+  "src": "output/validation/summary.json",
+  "how": "worldpop_tha_ppp_2020_UNadj_constrained_total"
+ },
+ "wp2025_placed": {
+  "value": 71646814,
+  "src": "output/validation/summary.json",
+  "how": "worldpop_tha_pop_2025_CN_100m_R2025A_v1_total"
+ },
+ "holdout_tambons": {
+  "value": 7424,
+  "src": "output/validation/v3_tambon_2020.csv",
+  "how": "rows"
+ },
+ "holdout_forest_median_ape": {
+  "value": 9.874988059111429,
+  "src": "output/validation/v3_tambon_2020.csv",
+  "how": "median |rf_per_building_province_cv - dopa| / max(dopa, 1) x 100"
+ },
+ "holdout_forest_pct_rmse": {
+  "value": 26.450212371053688,
+  "src": "output/validation/v3_tambon_2020.csv",
+  "how": "RMSE(rf_per_building_province_cv, dopa) / mean(dopa) x 100"
+ },
+ "holdout_forest_r2": {
+  "value": 0.9336759082601631,
+  "src": "output/validation/v3_tambon_2020.csv",
+  "how": "1 - SSE / SST"
+ },
+ "holdout_bcount_median_ape": {
+  "value": 10.656626224449491,
+  "src": "output/validation/v3_tambon_2020.csv",
+  "how": "median |building_count - dopa| / max(dopa, 1) x 100"
+ },
+ "holdout_bcount_pct_rmse": {
+  "value": 32.516339192170136,
+  "src": "output/validation/v3_tambon_2020.csv",
+  "how": "RMSE(building_count, dopa) / mean(dopa) x 100"
+ },
+ "holdout_settled_median_ape": {
+  "value": 17.556446385359653,
+  "src": "output/validation/v3_tambon_2020.csv",
+  "how": "median |settled_area - dopa| / max(dopa, 1) x 100"
+ },
+ "holdout_areal_median_ape": {
+  "value": 30.048597101357576,
+  "src": "output/validation/v3_tambon_2020.csv",
+  "how": "median |areal - dopa| / max(dopa, 1) x 100"
+ },
+ "holdout_wp2020_median_ape": {
+  "value": 27.945119789820293,
+  "src": "output/validation/v3_tambon_2020.csv",
+  "how": "median |worldpop_2020 - dopa| / max(dopa, 1) x 100"
+ },
+ "census_provinces": {
+  "value": 77,
+  "src": "output/validation/province_2024.csv",
+  "how": "rows"
+ },
+ "census_reg_mape": {
+  "value": 8.775554982839092,
+  "src": "output/validation/province_2024.csv",
+  "how": "mean |nhso - census| / census x 100"
+ },
+ "census_dopa_mape": {
+  "value": 8.818317340023658,
+  "src": "output/validation/province_2024.csv",
+  "how": "mean |dopa - census| / census x 100"
+ },
+ "census_wp2025_mape": {
+  "value": 19.159087161967832,
+  "src": "output/validation/province_2024.csv",
+  "how": "mean |worldpop - census| / census x 100"
+ },
+ "d_reg_dopa_province": {
+  "value": 1.3719798010076565,
+  "src": "output/validation/province_2024.csv",
+  "how": "dissimilarity(nhso, dopa) x 100, provinces"
+ },
+ "d_reg_dopa_district": {
+  "value": 3.251668025549787,
+  "src": "output/validation/tambon_2024.csv",
+  "how": "dissimilarity(nhso, dopa) x 100, districts (first 4 digits)"
+ },
+ "access2_wp2020": {
+  "value": 70.8268702071633,
+  "src": "output/validation/access_by_province.csv",
+  "how": "sum(in2) / sum(pop) x 100, class_P, worldpop_2020"
+ },
+ "access2_wp2025": {
+  "value": 69.7285611486929,
+  "src": "output/validation/access_by_province.csv",
+  "how": "sum(in2) / sum(pop) x 100, class_P, worldpop_2025"
+ },
+ "access2_cen2025": {
+  "value": 64.02893647921134,
+  "src": "output/validation/access_by_province.csv",
+  "how": "sum(in2) / sum(pop) x 100, class_P, gridpop_resident_2025"
+ },
+ "access2_reg2024": {
+  "value": 62.12825260519767,
+  "src": "output/validation/access_by_province.csv",
+  "how": "sum(in2) / sum(pop) x 100, class_P, gridpop_all_2024"
+ },
+ "access2_ucs2024": {
+  "value": 61.29097683705871,
+  "src": "output/validation/access_by_province.csv",
+  "how": "sum(in2) / sum(pop) x 100, class_P, gridpop_uc_2024"
+ },
+ "access2_wp2020_census": {
+  "value": 68.95887789242659,
+  "src": "output/validation/access_by_province.csv",
+  "how": "sum(in2) / sum(pop) x 100, class_P, worldpop_2020_at_census_province_totals"
+ },
+ "access2_bcount_census": {
+  "value": 63.06950326723794,
+  "src": "output/validation/access_by_province.csv",
+  "how": "sum(in2) / sum(pop) x 100, class_P, building_count_at_census_province_totals"
+ },
+ "access2_between": {
+  "value": 1.8679923147367106,
+  "src": "output/validation/access_by_province.csv",
+  "how": "worldpop_2020 - worldpop_2020_at_census_province_totals"
+ },
+ "access2_within": {
+  "value": 4.929941413215246,
+  "src": "output/validation/access_by_province.csv",
+  "how": "worldpop_2020_at_census_province_totals - gridpop_resident_2025"
+ },
+ "access2_gap": {
+  "value": 6.797933727951957,
+  "src": "output/validation/access_by_province.csv",
+  "how": "worldpop_2020 - gridpop_resident_2025"
+ },
+ "class_p_units": {
+  "value": 11804,
+  "src": "output/validation/access.csv",
+  "how": "units, class_P"
+ },
+ "built": {
+  "value": "25 November 2026",
+  "src": "build date",
+  "how": "date of this build"
+ }
+}

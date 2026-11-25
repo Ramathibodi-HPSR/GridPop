@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0f15">
   <meta name="description" content="A 100 m population grid of Thailand built from the NHSO health-insurance registry, with a layer matched to the 2025 census, compared with WorldPop. Shown at 1 km.">
-  <!-- Built by scripts/build_dashboard.py from dashboard/index.html: every number is filled in from data/facts.json. Do not edit docs/ by hand. -->
+  <!-- Built by scripts/build_dashboard.py from dashboard/index.html: every number is filled in from bundle/facts.json. Do not edit docs/ by hand. -->
   <title>Registered Here, Living There — Thailand Population Grid</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -145,7 +145,7 @@
         <button data-view="now" aria-pressed="true">2024–25</button><button data-view="y2020" aria-pressed="false">2020</button><button data-view="access" aria-pressed="false">Within 2 km</button>
       </div>
       <label class="search"><span class="visually-hidden">Filter provinces</span><input id="prov-filter" type="search" placeholder="Filter provinces" autocomplete="off"></label>
-      <a class="dl-link" href="data/provinces.csv" download>Download table (CSV)</a>
+      <a class="dl-link" href="bundle/provinces.csv" download>Download table (CSV)</a>
     </div>
     <p class="table-note" id="table-note"></p>
     <div class="table-wrap" tabindex="0" role="region" aria-label="Province table">
@@ -222,7 +222,7 @@
       <li><a class="dl" aria-disabled="true" role="link" tabindex="0" title="Zenodo record not yet created"><span class="dl-name">UCS layer, 2020 and 2024</span><span class="dl-meta">GeoTIFF, 100 m · Zenodo ❓</span></a></li>
       <li><a class="dl" aria-disabled="true" role="link" tabindex="0" title="Zenodo record not yet created"><span class="dl-name">Census-adjusted layer, 2025</span><span class="dl-meta">GeoTIFF, 100 m · Zenodo ❓</span></a></li>
       <li><a class="dl" aria-disabled="true" role="link" tabindex="0" title="Zenodo record not yet created"><span class="dl-name">Tables by tambon, district and province</span><span class="dl-meta">CSV · Zenodo ❓</span></a></li>
-      <li><a class="dl" href="data/provinces.csv" download><span class="dl-name">Province table on this page</span><span class="dl-meta">CSV · this site</span></a></li>
+      <li><a class="dl" href="bundle/provinces.csv" download><span class="dl-name">Province table on this page</span><span class="dl-meta">CSV · this site</span></a></li>
     </ul>
     <p class="cite"><strong>Cite as:</strong> Sitthirat P, et al. GridPop: a population grid of Thailand from the NHSO beneficiary registry, 2020–2025 [data set]. Zenodo; 2026. doi:10.5281/zenodo.<span class="todo">❓</span></p>
     <p class="cite">Code (MIT licence): the GridPop repository of the Health Policy and Systems Research team, Ramathibodi <span class="todo">❓</span> not yet public.

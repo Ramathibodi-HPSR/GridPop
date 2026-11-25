@@ -9,7 +9,7 @@ Sources (read only):
   dashboard/provinces.geojson                OCHA/RTSD province boundaries, as in PC-Map v2
 
 Writes docs/: index.html (dashboard/index.html with every number filled in),
-app.js, style.css and data/. Never edit docs/ by hand.
+app.js, style.css and bundle/ (not data/: the repo ignores every data/ folder). Never edit docs/ by hand.
 
 Every number on the page is a fact computed here from a named source file, from
 the unrounded tables where the summary JSON keeps only 2 decimals. The grids go
@@ -240,7 +240,7 @@ def province_index(geo, T, shape, codes):
 
 
 def build_layers(T, shape, prov_codes, geo):
-    out = DOCS / "data" / "grid"
+    out = DOCS / "bundle" / "grid"
     out.mkdir(parents=True, exist_ok=True)
     meta = {"block_deg": T.a * BLOCK, "lon0": T.c, "lat0": T.f,
             "rows": -(-shape[0] // BLOCK), "cols": -(-shape[1] // BLOCK),
@@ -256,13 +256,13 @@ def build_layers(T, shape, prov_codes, geo):
         code = encode(b)
         (out / f"{L['key']}.u16.gz").write_bytes(gzip.compress(code.tobytes(), 9, mtime=0))
         shown = np.where(code >= 2, (code.astype("int64") - 1) * ROUND_TO, 0)
-        meta["layers"][L["key"]] = {"file": f"data/grid/{L['key']}.u16.gz", "cells": int((code > 0).sum()),
+        meta["layers"][L["key"]] = {"file": f"bundle/grid/{L['key']}.u16.gz", "cells": int((code > 0).sum()),
                                     "cells_under": int((code == 1).sum()), "shown_sum": int(shown.sum()),
                                     "source_file": Path(path).name}
         print(f"  {L['key']}: {int((code > 0).sum()):,} cells, total {b.sum():,.0f}")
     pidx = province_index(geo, T, shape, prov_codes)
     (out / "province.u8.gz").write_bytes(gzip.compress(pidx.tobytes(), 9, mtime=0))
-    meta["province_file"] = "data/grid/province.u8.gz"
+    meta["province_file"] = "bundle/grid/province.u8.gz"
     meta["province_codes"] = prov_codes
     return meta
 
@@ -323,15 +323,15 @@ def main():
 
     rows = province_table(names)
     prov_codes = [r["code"] for r in rows]
-    (DOCS / "data").mkdir(parents=True, exist_ok=True)
+    (DOCS / "bundle").mkdir(parents=True, exist_ok=True)
     print("1 km layers")
     meta = build_layers(T, shape, prov_codes, geo)
     for L in LAYERS:
         meta["layers"][L["key"]].update({"source": L["source"], "year": L["year"],
                                           "total": facts[f"{L['key']}_placed"]["value"]})
 
-    (DOCS / "data" / "grid" / "meta.json").write_text(json.dumps(meta, indent=1))
-    (DOCS / "data" / "provinces.json").write_text(json.dumps(rows, indent=0))
+    (DOCS / "bundle" / "grid" / "meta.json").write_text(json.dumps(meta, indent=1))
+    (DOCS / "bundle" / "provinces.json").write_text(json.dumps(rows, indent=0))
     cols = ["code", "name", "reg2020", "reg2024", "ucs2020", "ucs2024", "census2025", "factor", "wp2020", "wp2025",
             "access2_reg2024", "access2_ucs2024", "access2_cen2025", "access2_wp2020", "access2_wp2025"]
     df = pd.DataFrame(rows)[cols]
@@ -340,9 +340,9 @@ def main():
     df["factor"] = df.factor.round(4)
     for c in cols[10:]:
         df[c] = df[c].round(2)
-    df.to_csv(DOCS / "data" / "provinces.csv", index=False)
-    shutil.copyfile(SRC / "provinces.geojson", DOCS / "data" / "provinces.geojson")
-    (DOCS / "data" / "facts.json").write_text(json.dumps(facts, indent=1))
+    df.to_csv(DOCS / "bundle" / "provinces.csv", index=False)
+    shutil.copyfile(SRC / "provinces.geojson", DOCS / "bundle" / "provinces.geojson")
+    (DOCS / "bundle" / "facts.json").write_text(json.dumps(facts, indent=1))
 
     page, unused = render((SRC / "index.html").read_text())
     (DOCS / "index.html").write_text(page)

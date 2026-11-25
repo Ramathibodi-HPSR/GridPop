@@ -49,7 +49,7 @@ cd pipeline
 | `docs/covariates.md` | Covariate sources, as written in June 2025 |
 | `dashboard/` | Source of the online dashboard: `index.html` (numbers left empty), `app.js`, `style.css`, province boundaries |
 | `scripts/build_dashboard.py`, `scripts/check_dashboard.py` | Build `docs/` from `output/`; check every number on the page against its source |
-| `docs/index.html`, `docs/app.js`, `docs/style.css`, `docs/data/` | The built dashboard (GitHub Pages serves `docs/`). Never edit by hand |
+| `docs/index.html`, `docs/app.js`, `docs/style.css`, `docs/bundle/` | The built dashboard (GitHub Pages serves `docs/`). Never edit by hand. Not `docs/data/`: `.gitignore` drops every `data/` folder |
 | `patches/pypopRF-1277a23-cli-version.patch` | Local fix to WorldPop's pypopRF (see below) |
 
 Run `git config core.hooksPath .githooks` once per clone.
@@ -131,7 +131,7 @@ download buttons for the Zenodo release (DOI not yet reserved).
 python3 -m http.server 8817 --bind 127.0.0.1 --directory docs   # preview at http://localhost:8817
 ```
 
-- Every number on the page is a fact in `docs/data/facts.json`, computed by the build from a named file in `output/`
+- Every number on the page is a fact in `docs/bundle/facts.json`, computed by the build from a named file in `output/`
   (from the unrounded tables where the summary JSON keeps 2 decimals). The template `dashboard/index.html` holds no
   numbers, only `<span data-f="key" data-fmt="kind"></span>` slots. `check_dashboard.py` recomputes each fact
   independently, checks it against the pipeline's rounded summaries, and fails on any number on the page outside a

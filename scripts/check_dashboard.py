@@ -66,7 +66,7 @@ def expected_facts():
             fail(f"04_summary_{y}.json: placed_nhso is not the sum of its parts")
         e[f"ucs{y}_placed"] = s["placed"]["uc"]
         if y == 2024:
-            e["reg2024_unplaced"] = sum(s["unplaced"].values())
+            e["reg2024_left_out"] = sum(s["unplaced"].values())
             e["zones2024"] = s["zones"]
     s8 = j("08_summary.json")
     rf = pd.read_csv(VAL / "resident_factors.csv")
@@ -473,13 +473,15 @@ def check_files():
         elif isinstance(o, list):
             for v in o:
                 yield from keys(v)
+    tokens = lambda name: set(re.split(r"[^a-z]+", re.sub(r"([a-z])([A-Z])", r"\1_\2", name).lower())) | {name.lower()}
     for f in ("bundle/facts.json", "bundle/provinces.json", "bundle/grid/meta.json"):
-        hit = banned & {k.lower() for k in keys(json.loads((DOCS / f).read_text()))}
+        hit = sorted(k for k in set(keys(json.loads((DOCS / f).read_text()))) if banned & tokens(k))
         if hit:
-            fail(f"docs/{f} has keys {sorted(hit)}")
-    head = (DOCS / "bundle" / "provinces.csv").read_text().splitlines()[0].lower().split(",")
-    if banned & set(head):
-        fail(f"docs/bundle/provinces.csv has columns {sorted(banned & set(head))}")
+            fail(f"docs/{f} has keys {hit}")
+    head = (DOCS / "bundle" / "provinces.csv").read_text().splitlines()[0].split(",")
+    hit = [c for c in head if banned & tokens(c)]
+    if hit:
+        fail(f"docs/bundle/provinces.csv has columns {hit}")
     if not BUNDLE_ONLY:
         # the UCS and registry totals before placement: with the placed totals they would give
         # the unplaced breakdown, whose "other" part is a single-digit group
@@ -487,9 +489,13 @@ def check_files():
         whole = {round(x) for x in facts.values() if isinstance(x, (int, float)) and float(x).is_integer()}
         for y in (2020, 2024):
             s = json.loads((OUT / f"04_summary_{y}.json").read_text())
-            for v in (s["placed"]["uc"] + s["unplaced"]["UC"], s["unplaced"]["UC"], s["unplaced"]["OTHER"]):
-                if v in whole:
-                    fail(f"a published fact equals a total before placement or an unplaced part ({y})")
+            pl, un = s["placed"], s["unplaced"]
+            # every part and pair below the registry's own placed and unplaced totals (which may show)
+            parts = {pl["stp"], pl["other"], pl["uc"] + un["UC"], pl["stp"] + un["STP"], pl["other"] + un["OTHER"],
+                     un["UC"], un["STP"], un["OTHER"], un["UC"] + un["STP"], un["UC"] + un["OTHER"], un["STP"] + un["OTHER"]}
+            parts -= {sum(un.values())}
+            if parts & whole:
+                fail(f"a published fact equals a part of the registry before or outside placement ({y})")
     print(f"files: {len(found)} in docs/")
 
 

@@ -29,7 +29,7 @@
   "src": "output/04_summary_2024.json",
   "how": "placed.uc"
  },
- "reg2024_unplaced": {
+ "reg2024_left_out": {
   "value": 60023,
   "src": "output/04_summary_2024.json",
   "how": "nhso_total - placed_nhso"

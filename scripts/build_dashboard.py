@@ -82,7 +82,7 @@ def population_facts(names):
         fact(f"reg{year}_registry", s["nhso_total"], src, "nhso_total")
         fact(f"reg{year}_placed", s["placed_nhso"], src, "placed_nhso")
         fact(f"ucs{year}_placed", s["placed"]["uc"], src, "placed.uc")
-    fact("reg2024_unplaced", s["nhso_total"] - s["placed_nhso"], src, "nhso_total - placed_nhso")
+    fact("reg2024_left_out", s["nhso_total"] - s["placed_nhso"], src, "nhso_total - placed_nhso")
     fact("zones2024", s["zones"], src, "zones")
     s8 = jread("08_summary.json")
     fact("cen2025_placed", s8["resident_total"], "output/08_summary.json", "resident_total")

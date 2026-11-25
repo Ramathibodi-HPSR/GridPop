@@ -137,7 +137,7 @@ python3 -m http.server 8817 --bind 127.0.0.1 --directory docs   # preview at htt
   independently, checks it against the pipeline's rounded summaries, and fails on any number on the page outside a
   fact slot or a fixed wording (units, years, licence).
 - Privacy (Heimdall review, 25 Nov 2026): a 1 km value is not a count of real people but a model share of a control
-  zone's or province's total, and every control zone holds at least 100 UCS registrants. The protection is the size of
+  zone's or province's total, and no control zone holds 1–99 UCS registrants (one 2020 zone holds none). The protection is the size of
   those units and that STP and the other-rights pool never appear alone: no layer, table or fact separates them, nor
   gives the registry or UCS totals before placement or the breakdown of people left unplaced (`check_dashboard.py`
   fails on such keys or numbers). Rounding each 1 km cell to the nearest 10, with "fewer than 10" below that, is a
@@ -147,7 +147,9 @@ python3 -m http.server 8817 --bind 127.0.0.1 --directory docs   # preview at htt
 - Before anything from GridPop goes public: the notebooks' saved outputs (NHSO counts by district) must be cleared and
   the history rewritten before the first push, and each Zenodo file needs its own privacy review (no STP or other-rights
   column below the province, no unplaced breakdown).
-- `--bundle-only` runs the checks that need only `docs/` (for CI, where `output/` does not exist).
+- `--bundle-only` runs the checks that need only `docs/` (for CI, where `output/` does not exist). The privacy value
+  guard and the recomputation from `output/` run only in the full check, so run the full check on the Mac that holds
+  `output/` before every publication.
 - `.github/workflows/pages.yml` is ready for GitHub Pages; it does nothing until the repository exists on GitHub.
 
 ## Data and privacy

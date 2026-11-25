@@ -1,0 +1,396 @@
+"""Check the GridPop dashboard in docs/ against its sources (started 25 Nov 2026).
+
+  .venv/bin/python scripts/check_dashboard.py               every check (needs output/)
+  .venv/bin/python scripts/check_dashboard.py --bundle-only checks that need only docs/ (for CI)
+
+The checks, after scripts/check_deck.mjs (Dionysus decks):
+  1. every fact in docs/data/facts.json is recomputed here, independently of the
+     build, from its source file in output/ (unrounded tables), and matches;
+  2. where the pipeline's own summaries hold the same figure rounded to 2 decimals
+     (summary.json, access.csv), the fact rounds to it;
+  3. every number on the page sits in a fact span whose text is that fact,
+     formatted, or in a short list of fixed wordings (units, years, licence);
+     a number typed by hand fails; bar lengths match their facts;
+  4. the province table (provinces.json and .csv) matches the sources;
+  5. each 1 km layer unpacks to the counts the build recorded and, recomputed
+     from its source raster, to the same cells; no cell shows a count under 10;
+  6. docs/ holds only the expected files.
+Exit code 1 if anything fails.
+"""
+import gzip
+import json
+import math
+import re
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCS = ROOT / "docs"
+OUT = ROOT / "output"
+VAL = OUT / "validation"
+BUNDLE_ONLY = "--bundle-only" in sys.argv[1:]
+problems = []
+
+
+def fail(msg):
+    problems.append(msg)
+    print("FAIL ", msg)
+
+
+def close(a, b, tol=1e-9):
+    return math.isclose(float(a), float(b), rel_tol=tol, abs_tol=tol)
+
+
+facts = {k: v["value"] for k, v in json.loads((DOCS / "data" / "facts.json").read_text()).items()}
+
+
+# ---------------------------------------------------------------- 1, 2: facts from the sources
+
+def expected_facts():
+    """Each fact computed a second time, from the source files, without the build's code."""
+    e = {}
+    j = lambda n: json.loads((OUT / n).read_text())
+    for y in (2020, 2024):
+        s = j(f"04_summary_{y}.json")
+        e[f"reg{y}_registry"] = s["nhso_total"]
+        e[f"reg{y}_placed"] = s["placed_nhso"]
+        # the parts, each rounded to a person, add up to the whole
+        if abs(s["placed_nhso"] - (s["placed"]["uc"] + s["placed"]["stp"] + s["placed"]["other"])) > 2:
+            fail(f"04_summary_{y}.json: placed_nhso is not the sum of its parts")
+        e[f"ucs{y}_placed"] = s["placed"]["uc"]
+        if y == 2024:
+            e["reg2024_unplaced"] = sum(s["unplaced"].values())
+            e["zones2024"] = s["zones"]
+    s8 = j("08_summary.json")
+    rf = pd.read_csv(VAL / "resident_factors.csv")
+    rf["code"] = rf.iloc[:, 0].astype(str)
+    p24 = pd.read_csv(VAL / "province_2024.csv", dtype={"tambon": str})
+    e["census2025"] = int(p24.census.sum())
+    e["cen2025_placed"] = s8["resident_total"]
+    e["gap2025"] = int(p24.census.sum()) - s8["registered_total"]
+    e["factor_national"] = p24.census.sum() / s8["registered_total"]
+    e["factor_bangkok"] = float(rf.loc[rf.code == "10", "census"].iloc[0] / rf.loc[rf.code == "10", "registered"].iloc[0])
+    ratio = rf.census / rf.registered
+    e["factor_min"], e["factor_max"] = float(ratio.min()), float(ratio.max())
+    sm = json.loads((VAL / "summary.json").read_text())
+    e["wp2020_placed"] = sm["worldpop_tha_ppp_2020_UNadj_constrained_total"]
+    e["wp2025_placed"] = sm["worldpop_tha_pop_2025_CN_100m_R2025A_v1_total"]
+
+    v3 = pd.read_csv(VAL / "v3_tambon_2020.csv")
+    obs = v3["dopa"].to_numpy(float)
+    e["holdout_tambons"] = len(v3)
+
+    def ape(col):
+        return np.abs(v3[col].fillna(0).to_numpy(float) - obs) / np.clip(obs, 1, None) * 100
+
+    def pct_rmse(col):
+        return math.sqrt(np.mean((v3[col].fillna(0).to_numpy(float) - obs) ** 2)) / obs.mean() * 100
+
+    for key, col in [("forest", "rf_per_building_province_cv"), ("bcount", "building_count"),
+                     ("settled", "settled_area"), ("areal", "areal"), ("wp2020", "worldpop_2020")]:
+        e[f"holdout_{key}_median_ape"] = float(np.median(ape(col)))
+    e["holdout_forest_pct_rmse"] = pct_rmse("rf_per_building_province_cv")
+    e["holdout_bcount_pct_rmse"] = pct_rmse("building_count")
+    f = v3.rf_per_building_province_cv.fillna(0).to_numpy(float)
+    e["holdout_forest_r2"] = 1 - np.sum((f - obs) ** 2) / np.sum((obs - obs.mean()) ** 2)
+
+    e["census_provinces"] = len(p24)
+    c = p24.census.to_numpy(float)
+    for key, col in [("reg", "nhso"), ("dopa", "dopa"), ("wp2025", "worldpop")]:
+        e[f"census_{key}_mape"] = float(np.mean(np.abs(p24[col].to_numpy(float) - c) / c) * 100)
+
+    def dissim(a, b):
+        a, b = np.asarray(a, float), np.asarray(b, float)
+        return 50 * np.sum(np.abs(a / a.sum() - b / b.sum()))
+
+    e["d_reg_dopa_province"] = dissim(p24.nhso, p24.dopa)
+    t = pd.read_csv(VAL / "tambon_2024.csv", dtype={"tambon": str})
+    d = t.assign(district=t.tambon.str[:4]).groupby("district")[["nhso", "dopa"]].sum()
+    e["d_reg_dopa_district"] = dissim(d.nhso, d.dopa)
+
+    a = pd.read_csv(VAL / "access_by_province.csv", dtype={"prov": str})
+    a = a[a.network == "class_P"]
+    share = lambda layer: a.loc[a.layer == layer, "in2"].sum() / a.loc[a.layer == layer, "pop"].sum() * 100
+    for key, layer in {"wp2020": "worldpop_2020", "wp2025": "worldpop_2025", "cen2025": "gridpop_resident_2025",
+                       "reg2024": "gridpop_all_2024", "ucs2024": "gridpop_uc_2024",
+                       "wp2020_census": "worldpop_2020_at_census_province_totals",
+                       "bcount_census": "building_count_at_census_province_totals"}.items():
+        e[f"access2_{key}"] = share(layer)
+    e["access2_gap"] = e["access2_wp2020"] - e["access2_cen2025"]
+    e["access2_between"] = e["access2_wp2020"] - e["access2_wp2020_census"]
+    e["access2_within"] = e["access2_wp2020_census"] - e["access2_cen2025"]
+    acc = pd.read_csv(VAL / "access.csv")
+    e["class_p_units"] = int(acc[acc.network == "class_P"].units.unique().item())
+    return e, sm, acc
+
+
+def pipeline_rounded(sm, acc):
+    """Facts the pipeline also reports, rounded to 2 decimals (percentages) or 4 (fractions)."""
+    v3, v1, v4 = sm["V3_2020"], sm["V1_2024"], sm["V4_2024"]
+    acc = acc[acc.network == "class_P"].set_index("layer").within_2km_pct
+    return {
+        "holdout_forest_median_ape": v3["rf_per_building_province_cv"]["median_APE"],
+        "holdout_bcount_median_ape": v3["building_count"]["median_APE"],
+        "holdout_settled_median_ape": v3["settled_area"]["median_APE"],
+        "holdout_areal_median_ape": v3["areal"]["median_APE"],
+        "holdout_wp2020_median_ape": v3["worldpop_2020"]["median_APE"],
+        "holdout_forest_pct_rmse": v3["rf_per_building_province_cv"]["pct_RMSE"],
+        "holdout_bcount_pct_rmse": v3["building_count"]["pct_RMSE"],
+        "census_reg_mape": v1["nhso"]["MAPE"], "census_dopa_mape": v1["dopa"]["MAPE"],
+        "census_wp2025_mape": v1["worldpop"]["MAPE"],
+        "d_reg_dopa_province": v4["province"]["nhso_vs_dopa"] * 100,
+        "d_reg_dopa_district": v4["district"]["nhso_vs_dopa"] * 100,
+        "access2_wp2020": acc["worldpop_2020"], "access2_wp2025": acc["worldpop_2025"],
+        "access2_cen2025": acc["gridpop_resident_2025"], "access2_reg2024": acc["gridpop_all_2024"],
+        "access2_ucs2024": acc["gridpop_uc_2024"],
+        "access2_wp2020_census": acc["worldpop_2020_at_census_province_totals"],
+        "access2_bcount_census": acc["building_count_at_census_province_totals"],
+    }
+
+
+def check_facts():
+    e, sm, acc = expected_facts()
+    for k in sorted(set(facts) | set(e)):
+        if k == "built":
+            continue
+        if k not in e:
+            fail(f"fact {k} has no independent recomputation in this checker")
+        elif k not in facts:
+            fail(f"fact {k} is recomputed here but missing from facts.json")
+        elif not close(facts[k], e[k]):
+            fail(f"fact {k}: facts.json {facts[k]!r}, sources give {e[k]!r}")
+    for k, v in pipeline_rounded(sm, acc).items():
+        if abs(facts[k] - v) > 0.0051:
+            fail(f"fact {k} = {facts[k]:.4f} does not round to the pipeline's {v}")
+    r2 = sm["V3_2020"]["rf_per_building_province_cv"]["R2"]
+    if abs(facts["holdout_forest_r2"] - r2) > 0.00006:
+        fail(f"fact holdout_forest_r2 = {facts['holdout_forest_r2']:.5f} does not round to the pipeline's {r2}")
+    print(f"facts: {len(e)} recomputed from output/, {len(pipeline_rounded(sm, acc)) + 1} also against the pipeline's rounded summaries")
+
+
+# ---------------------------------------------------------------- 3: the page
+
+def fmt(v, kind):
+    if kind == "int":
+        return "{:,}".format(int(round(v)))
+    if kind == "m2":
+        return "%.2f million" % (v / 1e6)
+    if kind in ("pct1", "pt1"):
+        return "%.1f" % v + ("%" if kind == "pct1" else "")
+    if kind in ("dec2", "dec3"):
+        return ("%." + kind[-1] + "f") % v
+    if kind == "raw":
+        return str(v)
+    raise ValueError(kind)
+
+
+MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec"
+# Fixed wordings that carry a number but no data: units of the grid and distances, years,
+# dates, the licence, the version, the DOI prefix and the rounding rule.
+ALLOWED = [
+    r"\b(19|20)\d\d\b(–((19|20)\d\d|\d\d)\b)?",
+    rf"\b\d{{1,2}} ({MONTHS})\b",
+    r"\b(100|90) m\b", r"\b[125] km\b", r"\b(3|30) arc-seconds\b",
+    r"\bnearest 10\b", r"\b[Ff]ewer than 10\b", r"\b4\.0\b", r"\bv0\.1\b", r"10\.5281/zenodo",
+    r"\bR2025A\b", r"\bGlobal2\b",
+]
+
+
+class Page(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack, self.spans, self.text, self.bars, self.skip = [], [], [], [], 0
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag in ("script", "style"):
+            self.skip += 1
+        for k in ("title", "aria-label", "placeholder", "alt"):
+            if a.get(k):
+                self.text.append(a[k])
+        if tag == "meta" and a.get("name") == "description":
+            self.text.append(a.get("content", ""))
+        if "data-bar" in a:
+            self.bars.append((a["data-bar"], float(a["data-max"]), a.get("style", "")))
+        if tag in ("br", "meta", "link", "input", "img"):
+            return
+        self.stack.append((tag, a.get("data-f"), a.get("data-fmt"), []))
+
+    def handle_endtag(self, tag):
+        if tag in ("script", "style"):
+            self.skip -= 1
+        while self.stack:
+            t, key, kind, buf = self.stack.pop()
+            if key:
+                self.spans.append((key, kind, "".join(buf)))
+            if t == tag:
+                break
+
+    def handle_data(self, data):
+        if self.skip:
+            return
+        inside = next((s for s in reversed(self.stack) if s[1]), None)
+        if inside:
+            inside[3].append(data)
+        else:
+            self.text.append(data)
+
+
+def check_page():
+    page = Page()
+    page.feed((DOCS / "index.html").read_text())
+    for key, kind, text in page.spans:
+        if key not in facts:
+            fail(f"page: span for unknown fact {key}")
+        elif text != fmt(facts[key], kind):
+            fail(f"page: {key} shows {text!r}, the fact formats as {fmt(facts[key], kind)!r}")
+    for key, mx, style in page.bars:
+        m = re.search(r"--w:([\d.]+)%", style)
+        if not m or abs(float(m.group(1)) - 100 * facts[key] / mx) > 0.006:
+            fail(f"page: bar {key} has {style!r}, expected {100 * facts[key] / mx:.2f}%")
+    loose = 0
+    for chunk in page.text:
+        masked = chunk
+        for pat in ALLOWED:
+            masked = re.sub(pat, " ", masked)
+        for m in re.finditer(r"\d[\d,]*(?:\.\d+)?", masked):
+            loose += 1
+            ctx = chunk.strip().replace("\n", " ")[:90]
+            fail(f"page: number {m.group(0)!r} is not in a fact span or a fixed wording: “{ctx}”")
+    print(f"page: {len(page.spans)} fact spans and {len(page.bars)} bars match facts.json; {loose} loose numbers")
+
+
+# ---------------------------------------------------------------- 4: province table
+
+def check_provinces():
+    rows = json.loads((DOCS / "data" / "provinces.json").read_text())
+    csv = pd.read_csv(DOCS / "data" / "provinces.csv", dtype={"code": str}).set_index("code")
+    if len(rows) != len(csv):
+        fail("provinces.csv and provinces.json differ in length")
+    for r in rows:
+        c = csv.loc[r["code"]]
+        for k, v in r.items():
+            if k in ("code", "name"):
+                continue
+            nd = 0 if k in ("reg2020", "reg2024", "ucs2020", "ucs2024", "census2025", "wp2020", "wp2025") else 4 if k == "factor" else 2
+            if abs(round(v, nd) - c[k]) > 10 ** -nd / 2 + 1e-9:
+                fail(f"provinces.csv {r['code']} {k}: {c[k]} vs {v}")
+        # the smallest number of people any row describes (privacy: no small counts)
+        if min(r["reg2020"], r["reg2024"], r["ucs2020"], r["ucs2024"]) < 1000:
+            fail(f"provinces: {r['name']} has a registry total under 1,000")
+    if BUNDLE_ONLY:
+        print(f"provinces: {len(rows)} rows, csv matches json")
+        return
+    p20 = pd.read_csv(VAL / "province_2020.csv", dtype={"tambon": str}).set_index("tambon")
+    p24 = pd.read_csv(VAL / "province_2024.csv", dtype={"tambon": str}).set_index("tambon")
+    rf = pd.read_csv(VAL / "resident_factors.csv")
+    rf = rf.set_index(rf.iloc[:, 0].astype(str))
+    a = pd.read_csv(VAL / "access_by_province.csv", dtype={"prov": str})
+    a = a[a.network == "class_P"]
+    layer = {"reg2024": "gridpop_all_2024", "ucs2024": "gridpop_uc_2024", "cen2025": "gridpop_resident_2025",
+             "wp2020": "worldpop_2020", "wp2025": "worldpop_2025"}
+    geo = json.loads((DOCS / "data" / "provinces.geojson").read_text())
+    names = {f["properties"]["ADM1_PCODE"][2:]: f["properties"]["ADM1_EN"] for f in geo["features"]}
+    if sorted(r["code"] for r in rows) != sorted(p24.index):
+        fail("provinces.json does not list exactly the provinces of province_2024.csv")
+    for r in rows:
+        code = r["code"]
+        want = {"name": names[code], "reg2020": p20.at[code, "nhso"], "reg2024": p24.at[code, "nhso"],
+                "ucs2020": p20.at[code, "uc"], "ucs2024": p24.at[code, "uc"], "census2025": p24.at[code, "census"],
+                "factor": rf.at[code, "census"] / rf.at[code, "registered"],
+                "wp2020": p20.at[code, "worldpop"], "wp2025": p24.at[code, "worldpop"]}
+        for k, lay in layer.items():
+            g = a[(a.layer == lay) & (a.prov == code)]
+            want[f"access2_{k}"] = g.in2.sum() / g["pop"].sum() * 100
+        for k, v in want.items():
+            if k == "name":
+                if r[k] != v:
+                    fail(f"provinces {code}: name {r[k]!r} vs {v!r}")
+            elif not close(r[k], v, 1e-6):
+                fail(f"provinces {code} {k}: {r[k]} vs sources {v}")
+    print(f"provinces: {len(rows)} rows recomputed from output/validation/")
+
+
+# ---------------------------------------------------------------- 5: the 1 km layers
+
+def check_grid():
+    meta = json.loads((DOCS / "data" / "grid" / "meta.json").read_text())
+    n = meta["rows"] * meta["cols"]
+    to = meta["round_to"]
+    fresh = None
+    if not BUNDLE_ONLY:
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import build_dashboard as b  # the build's raster readers; the encoding is checked below
+        T, shape = b.grid_frame()
+        fresh = {L["key"]: (b.to_blocks_grid(OUT / L["file"], shape) if "file" in L else b.to_blocks_worldpop(L["path"], T, shape)[0])
+                 for L in b.LAYERS}
+    for key, m in meta["layers"].items():
+        codes = np.frombuffer(gzip.decompress((DOCS / m["file"]).read_bytes()), "<u2")
+        if codes.size != n:
+            fail(f"grid {key}: {codes.size} cells, expected {n}")
+            continue
+        shown = np.where(codes >= 2, (codes.astype(np.int64) - 1) * to, 0)
+        if int((codes > 0).sum()) != m["cells"] or int(shown.sum()) != m["shown_sum"] or int((codes == 1).sum()) != m["cells_under"]:
+            fail(f"grid {key}: unpacked counts differ from meta.json")
+        # the rounded cells add up to the layer total within the rounding
+        slack = to / 2 * int((codes >= 2).sum()) + to * int((codes == 1).sum())
+        if abs(shown.sum() - m["total"]) > slack:
+            fail(f"grid {key}: cells add to {shown.sum():,}, layer total {m['total']:,}")
+        if not close(m["total"], facts[f"{key}_placed"]):
+            fail(f"grid {key}: meta total {m['total']} is not fact {key}_placed")
+        if fresh is not None:
+            v = fresh[key].ravel()
+            want = np.where(v <= 0, 0, np.where(v < to, 1, np.floor(v / to + 0.5) + 1))
+            # values exactly at a half are rounded either way by the build (numpy rounds half to even)
+            off = np.abs(want - codes) > 0
+            half = np.isclose((v / to) % 1, 0.5)
+            if (off & ~half).any():
+                fail(f"grid {key}: {int((off & ~half).sum())} cells differ from the source raster")
+            # the layer totals in the summaries were summed in float32: allow a few people
+            if abs(v.sum() - m["total"]) > max(10, 2e-7 * m["total"]):
+                fail(f"grid {key}: source raster sums to {v.sum():,.0f}, meta total {m['total']:,}")
+    pidx = np.frombuffer(gzip.decompress((DOCS / meta["province_file"]).read_bytes()), "u1")
+    if pidx.size != n or pidx.max() > len(meta["province_codes"]):
+        fail("grid: province index has the wrong size or codes")
+    print(f"grid: {len(meta['layers'])} layers unpack to meta.json" + ("" if BUNDLE_ONLY else " and match their source rasters")
+          + f"; no cell shows a count under {to}")
+
+
+# ---------------------------------------------------------------- 6: files
+
+EXPECTED = {"index.html", "app.js", "style.css", "covariates.md", "data/facts.json", "data/provinces.json",
+            "data/provinces.csv", "data/provinces.geojson", "data/grid/meta.json", "data/grid/province.u8.gz"} | \
+           {f"data/grid/{k}.u16.gz" for k in ("reg2020", "reg2024", "ucs2020", "ucs2024", "cen2025", "wp2020", "wp2025")}
+
+
+def check_files():
+    found = {str(p.relative_to(DOCS)) for p in DOCS.rglob("*") if p.is_file() and p.name != ".DS_Store"}
+    for f in sorted(found - EXPECTED):
+        fail(f"docs/{f} is not an expected dashboard file")
+    for f in sorted(EXPECTED - found):
+        fail(f"docs/{f} is missing")
+    for f in ("index.html", "app.js", "data/facts.json"):
+        t = (DOCS / f).read_text()
+        for word in ("nhso_pop", "gridded_pop", "data/interim", "/Users/"):
+            if word in t:
+                fail(f"docs/{f} mentions {word!r}")
+    print(f"files: {len(found)} in docs/")
+
+
+def main():
+    if not BUNDLE_ONLY:
+        check_facts()
+    check_page()
+    check_provinces()
+    check_grid()
+    check_files()
+    print(f"\n{len(problems)} problems" if problems else "\nAll checks pass.")
+    sys.exit(1 if problems else 0)
+
+
+if __name__ == "__main__":
+    main()

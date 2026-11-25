@@ -47,6 +47,9 @@ cd pipeline
 | `scripts/process.py` | Shared cleaning utilities, copied from oneID |
 | `scripts/check_repo_safety.py`, `.githooks/pre-commit` | Blocks commits of data, identifiers or files over 50 MB |
 | `docs/covariates.md` | Covariate sources, as written in June 2025 |
+| `dashboard/` | Source of the online dashboard: `index.html` (numbers left empty), `app.js`, `style.css`, province boundaries |
+| `scripts/build_dashboard.py`, `scripts/check_dashboard.py` | Build `docs/` from `output/`; check every number on the page against its source |
+| `docs/index.html`, `docs/app.js`, `docs/style.css`, `docs/data/` | The built dashboard (GitHub Pages serves `docs/`). Never edit by hand |
 | `patches/pypopRF-1277a23-cli-version.patch` | Local fix to WorldPop's pypopRF (see below) |
 
 Run `git config core.hooksPath .githooks` once per clone.
@@ -114,6 +117,30 @@ git apply ../GridPop/patches/pypopRF-1277a23-cli-version.patch
 ```
 
 The patch hard-codes the CLI version string, because `from pypopRF import __version__` failed in that install.
+
+## Dashboard (since 2026-11-25, not yet public)
+
+A static page in `docs/`, built from the pipeline outputs, in the look of the PC-Map dashboard:
+the grid at 1 km with a layer picker (registry 2020 and 2024, UCS 2020 and 2024, census-adjusted 2025,
+WorldPop 2020 and 2025), a province table, the headline accuracy figures, the 2 km access figures and
+download buttons for the Zenodo release (DOI not yet reserved).
+
+```bash
+.venv/bin/python scripts/build_dashboard.py    # writes docs/ from output/ (~30 s)
+.venv/bin/python scripts/check_dashboard.py    # recomputes every number from output/ (~25 s)
+python3 -m http.server 8817 --bind 127.0.0.1 --directory docs   # preview at http://localhost:8817
+```
+
+- Every number on the page is a fact in `docs/data/facts.json`, computed by the build from a named file in `output/`
+  (from the unrounded tables where the summary JSON keeps 2 decimals). The template `dashboard/index.html` holds no
+  numbers, only `<span data-f="key" data-fmt="kind"></span>` slots. `check_dashboard.py` recomputes each fact
+  independently, checks it against the pipeline's rounded summaries, and fails on any number on the page outside a
+  fact slot or a fixed wording (units, years, licence).
+- Privacy: the page shows 1 km cells (10 x 10 grid cells), each rounded to the nearest 10 people; cells with fewer
+  than 10 are shown only as "fewer than 10". Province totals are the smallest areas with exact registry counts.
+  No layer or table separates STP or the other rights. `data/` is never read by the page.
+- `--bundle-only` runs the checks that need only `docs/` (for CI, where `output/` does not exist).
+- `.github/workflows/pages.yml` is ready for GitHub Pages; it does nothing until the repository exists on GitHub.
 
 ## Data and privacy
 

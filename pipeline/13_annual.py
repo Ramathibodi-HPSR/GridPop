@@ -254,7 +254,6 @@ def figure():
     fig, axes = plt.subplots(2, 2, figsize=(6.6, 5.0), sharex=True)
     yr = s.year
     for ax in axes.ravel():
-        ax.axvspan(2019.5, 2021.5, color="#efeee9", zorder=0)
         ax.set_xticks(range(2013, 2026, 2))
     ax = axes[0, 0]
     ax.plot(yr, s.xxx_pct, color=f7.INK, marker="o", ms=3.5, lw=1.4)
@@ -262,7 +261,7 @@ def figure():
     ax.set_title("(a) Registrants with no right assigned (%)", fontsize=9.5, loc="left")
     ax = axes[0, 1]
     ax.plot(yr, s.province_D_pct, color=f7.BLUE, marker="o", ms=3.5, lw=1.6, label="Dissimilarity D")
-    ax.plot(yr, s.province_MAPE_pct, color=f7.ORANGE, marker="s", ms=3.5, lw=1.6, ls="--", label="Mean abs. error")
+    ax.plot(yr, s.province_MAPE_pct, color=f7.ORANGE, marker="s", ms=3.5, lw=1.6, ls="--", label="Mean abs. difference")
     ax.set_title("(b) Registry against civil register, provinces (%)", fontsize=9.5, loc="left")
     ax.legend(fontsize=7.5)
     for ax, sc, title in [(axes[1, 0], "median_APE", "(c) Hold-out median error (%)"), (axes[1, 1], "pct_RMSE", "(d) Hold-out RMSE (% of mean)")]:
@@ -274,8 +273,7 @@ def figure():
     axes[1, 0].legend(fontsize=7.5)
     for ax in axes[1]:
         ax.set_xlabel("December of year")
-    fig.text(0.01, -0.01, "District totals of each year's civil register spread to tambons; forests tested on provinces left out. "
-                          "Shaded: 2020-2021. Dotted line in (a): 0.8%.", fontsize=7, color=f7.MUTED)
+    # No footer: the paper's caption carries the notes (Heimdall H23, 26 Nov 2026).
     fig.tight_layout()
     fig.savefig(OUTA / "fig_annual.png", bbox_inches="tight", facecolor="white")
     plt.close(fig)

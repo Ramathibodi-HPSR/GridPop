@@ -14,6 +14,7 @@ row (11,376 and 11,379 rows); the CSVs hold four more registry-office subtotal r
 Usage:
   .venv/bin/python scripts/dopa_csv_from_workbook.py 2019            # writes dopa_pop_2019.csv
   .venv/bin/python scripts/dopa_csv_from_workbook.py --check 2024    # compares with the existing CSV
+  .venv/bin/python scripts/dopa_csv_from_workbook.py --outdir data/interim/annual/inputs 2013 2014 ...
 """
 import csv
 import io
@@ -56,6 +57,22 @@ def to_csv_text(header, x):
 
 
 def main():
+    if "--outdir" in sys.argv:
+        i = sys.argv.index("--outdir")
+        outdir = ROOT / sys.argv[i + 1]
+        outdir.mkdir(parents=True, exist_ok=True)
+        for year in [int(a) for a in sys.argv[1:] if a not in ("--outdir", sys.argv[i + 1])]:
+            header, x = workbook_rows(year)
+            t = tambon_table(x)
+            national = x.loc[x.prov_id == "0", "total"].iloc[0]
+            assert t.total.sum() == national, f"{year}: tambon rows do not add up to the national total"
+            print(f"{year}: {len(x)} rows, {len(t)} tambon codes, registered {int(national):,}, houses {int(t.hh.sum()):,}")
+            out = outdir / f"dopa_pop_{year}.csv"
+            if out.exists():
+                print(f"  {out.name} exists; not overwritten")
+                continue
+            out.write_text(to_csv_text(header, x), encoding="utf-8-sig")
+        return
     check = "--check" in sys.argv
     year = int([a for a in sys.argv[1:] if a != "--check"][0])
     header, x = workbook_rows(year)

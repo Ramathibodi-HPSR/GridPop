@@ -8,6 +8,8 @@ province_code, hospital_code, sex_code, age_no, m_population. Every field is kep
 Usage:
   .venv/bin/python scripts/nhso_month_from_hrh.py 201912
   .venv/bin/python scripts/nhso_month_from_hrh.py --check 202412 data/gridded_pop/nhso_pop_2024.csv
+  .venv/bin/python scripts/nhso_month_from_hrh.py --outdir data/interim/annual/inputs 201312 201412 ...
+    (several months in one pass over the file; used for the annual grids of step 13)
 """
 import os
 import sys
@@ -24,6 +26,14 @@ def month_rows(month):
     return pd.concat(parts, ignore_index=True)
 
 
+def months_rows(months):
+    parts = {m: [] for m in months}
+    for ch in pd.read_csv(SRC, dtype=str, chunksize=2_000_000, keep_default_na=False):
+        for m, g in ch[ch.month_no.isin(months)].groupby("month_no"):
+            parts[m].append(g)
+    return {m: pd.concat(v, ignore_index=True) for m, v in parts.items() if v}
+
+
 def describe(d, label):
     m = pd.to_numeric(d.m_population)
     xxx = m[d.right_code == "XXX"].sum()
@@ -31,6 +41,23 @@ def describe(d, label):
 
 
 def main():
+    if "--outdir" in sys.argv:
+        i = sys.argv.index("--outdir")
+        outdir = ROOT / sys.argv[i + 1]
+        outdir.mkdir(parents=True, exist_ok=True)
+        months = [a for a in sys.argv[1:] if a not in ("--outdir", sys.argv[i + 1])]
+        got = months_rows(months)
+        for m in months:
+            if m not in got:
+                print(f"{m}: not in {SRC.name}")
+                continue
+            describe(got[m], f"{SRC.name} {m}")
+            out = outdir / f"nhso_pop_{m}.csv"
+            if out.exists():
+                print(f"  {out.name} exists; not overwritten")
+                continue
+            got[m].to_csv(out, index=False)
+        return
     args = [a for a in sys.argv[1:] if a != "--check"]
     month = args[0]
     d = month_rows(month)

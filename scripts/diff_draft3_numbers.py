@@ -260,13 +260,15 @@ def compute(out, interim, early):
 
 # (section, what, cited, key, decimals, scale, source, note); key None = external or text
 P = "output/validation/"
+# V3b-d: rounded JSON in v1 and v2; the unrounded tambon table step 9 writes since v3
+HX = "holdout_extra.json (v1, v2) / holdout_extra_tambon.csv (v3)"
 ROWS = [
     ("Abstract", "mean provincial error, NHSO registry (%)", "about 9", "V1_nhso_MAPE", 0, 1, P + "province_2024.csv", ""),
     ("Abstract", "mean provincial error, house register (%)", "about 9", "V1_dopa_MAPE", 0, 1, P + "province_2024.csv", ""),
     ("Abstract", "mean provincial error, WorldPop (%)", "19", "V1_worldpop_MAPE", 0, 1, P + "province_2024.csv", ""),
     ("Abstract", "registers miss a quarter or more of metro residents: registry short (%)", "a quarter or more", "bmr_nhso_pct", 1, -1, P + "province_2024.csv", ""),
     ("Abstract", "WorldPop overstates metro residents by two-fifths (%)", "two-fifths", "bmr_worldpop_pct", 1, 1, P + "province_2024.csv", ""),
-    ("Abstract", "district to tambon median error, forest (%)", "10", "V3_rf_per_building_province_cv_median_APE", 0, 1, P + "v3_tambon_2020.csv", ""),
+    ("Abstract", "district to tambon median error, forest (%)", "10", "V3_rf_per_building_province_cv_median_APE", 0, 1, P + "v3_tambon_<early>.csv", ""),
     ("Abstract", "census-adjusted layer minus registry (million)", "3.2", "gap_total_m", 1, 1, "output/08_summary.json", ""),
     ("Abstract", "within 2 km, census-adjusted layer (%)", "64", "acc_gridpop_resident_2025", 0, 1, P + "access.csv", ""),
     ("Abstract", "within 2 km, WorldPop 2020 (%)", "71", "acc_worldpop_2020", 0, 1, P + "access.csv", ""),
@@ -370,24 +372,24 @@ ROWS = [
     ("4.2", "Northeast: house register above census, largest (%)", "26", "ne_dopa_max", 0, 1, P + "province_2024.csv", ""),
     ("4.2", "Northeast: WorldPop below census, range (%)", "45 (upper end of 15 to 45)", "ne_worldpop_min", 0, -1, P + "province_2024.csv", "largest shortfall over provinces 30-49"),
     ("4.2", "Northeast: WorldPop below census, smallest shortfall (%)", "15 (lower end)", "ne_worldpop_max", 0, -1, P + "province_2024.csv", "provinces 30-49: one Northeast province has WorldPop above the census, so 15 is not an extreme; how the draft chose it is not recorded"),
-    ("4.3", "district to tambon: forest median error (%)", "9.9", "V3_rf_per_building_province_cv_median_APE", 1, 1, P + "v3_tambon_2020.csv", ""),
-    ("4.3", "tambons in the test", "7,424", "V3_n", 0, 1, P + "v3_tambon_2020.csv", ""),
-    ("4.3", "forest RMSE (% of mean)", "26.5", "V3_rf_per_building_province_cv_pct_RMSE", 1, 1, P + "v3_tambon_2020.csv", ""),
-    ("4.3", "forest variance explained (%)", "93.4", "V3_rf_per_building_province_cv_R2", 1, 100, P + "v3_tambon_2020.csv", ""),
-    ("4.3", "building counts: median error (%)", "10.7", "V3_building_count_median_APE", 1, 1, P + "v3_tambon_2020.csv", ""),
-    ("4.3", "building counts: RMSE (%)", "32.5", "V3_building_count_pct_RMSE", 1, 1, P + "v3_tambon_2020.csv", ""),
-    ("4.3", "forest cut RMSE by (%)", "about a fifth", "V3_fifth", 1, 1, P + "v3_tambon_2020.csv", ""),
-    ("4.3", "total area: median error (%)", "30.0", "V3_areal_median_APE", 1, 1, P + "v3_tambon_2020.csv", ""),
-    ("4.3", "WorldPop 2020 rescaled: median error (%)", "27.9", "V3_worldpop_2020_median_APE", 1, 1, P + "v3_tambon_2020.csv", ""),
-    ("4.3", "province to tambon: forest / buildings / WorldPop median error (%)", "12.7", "V3b_rf_per_building_province_cv_median_APE", 1, 1, P + "holdout_extra.json", "two decimals stored"),
-    ("4.3", "province to tambon: building counts median error (%)", "14.6", "V3b_building_count_median_APE", 1, 1, P + "holdout_extra.json", ""),
-    ("4.3", "province to tambon: WorldPop 2020 median error (%)", "29.4", "V3b_worldpop_median_APE", 1, 1, P + "holdout_extra.json", ""),
-    ("4.3", "Bangkok to khwaeng: forest median error (%)", "19.0", "V3c_rf_per_building_province_cv_median_APE", 1, 1, P + "holdout_extra.json", ""),
-    ("4.3", "Bangkok to khwaeng: building counts (%)", "23.2", "V3c_building_count_median_APE", 1, 1, P + "holdout_extra.json", ""),
-    ("4.3", "Bangkok to khwaeng: WorldPop 2020 (%)", "24.9", "V3c_worldpop_median_APE", 1, 1, P + "holdout_extra.json", ""),
-    ("4.3", "district to tambon 2024: forest (%)", "9.7", "V3d_rf_per_building_province_cv_median_APE", 1, 1, P + "holdout_extra.json", ""),
-    ("4.3", "district to tambon 2024: WorldPop R2025A (%)", "13.1", "V3d_worldpop_median_APE", 1, 1, P + "holdout_extra.json", ""),
-    ("4.3", "district to tambon 2024: building counts (%)", "10.6", "V3d_building_count_median_APE", 1, 1, P + "holdout_extra.json", ""),
+    ("4.3", "district to tambon: forest median error (%)", "9.9", "V3_rf_per_building_province_cv_median_APE", 1, 1, P + "v3_tambon_<early>.csv", ""),
+    ("4.3", "tambons in the test", "7,424", "V3_n", 0, 1, P + "v3_tambon_<early>.csv", ""),
+    ("4.3", "forest RMSE (% of mean)", "26.5", "V3_rf_per_building_province_cv_pct_RMSE", 1, 1, P + "v3_tambon_<early>.csv", ""),
+    ("4.3", "forest variance explained (%)", "93.4", "V3_rf_per_building_province_cv_R2", 1, 100, P + "v3_tambon_<early>.csv", ""),
+    ("4.3", "building counts: median error (%)", "10.7", "V3_building_count_median_APE", 1, 1, P + "v3_tambon_<early>.csv", ""),
+    ("4.3", "building counts: RMSE (%)", "32.5", "V3_building_count_pct_RMSE", 1, 1, P + "v3_tambon_<early>.csv", ""),
+    ("4.3", "forest cut RMSE by (%)", "about a fifth", "V3_fifth", 1, 1, P + "v3_tambon_<early>.csv", ""),
+    ("4.3", "total area: median error (%)", "30.0", "V3_areal_median_APE", 1, 1, P + "v3_tambon_<early>.csv", ""),
+    ("4.3", "WorldPop 2020 rescaled: median error (%)", "27.9", "V3_worldpop_2020_median_APE", 1, 1, P + "v3_tambon_<early>.csv", ""),
+    ("4.3", "province to tambon: forest / buildings / WorldPop median error (%)", "12.7", "V3b_rf_per_building_province_cv_median_APE", 1, 1, P + HX, "v1 and v2: two decimals stored; v3: unrounded"),
+    ("4.3", "province to tambon: building counts median error (%)", "14.6", "V3b_building_count_median_APE", 1, 1, P + HX, ""),
+    ("4.3", "province to tambon: WorldPop 2020 median error (%)", "29.4", "V3b_worldpop_median_APE", 1, 1, P + HX, ""),
+    ("4.3", "Bangkok to khwaeng: forest median error (%)", "19.0", "V3c_rf_per_building_province_cv_median_APE", 1, 1, P + HX, ""),
+    ("4.3", "Bangkok to khwaeng: building counts (%)", "23.2", "V3c_building_count_median_APE", 1, 1, P + HX, ""),
+    ("4.3", "Bangkok to khwaeng: WorldPop 2020 (%)", "24.9", "V3c_worldpop_median_APE", 1, 1, P + HX, ""),
+    ("4.3", "district to tambon 2024: forest (%)", "9.7", "V3d_rf_per_building_province_cv_median_APE", 1, 1, P + HX, ""),
+    ("4.3", "district to tambon 2024: WorldPop R2025A (%)", "13.1", "V3d_worldpop_median_APE", 1, 1, P + HX, ""),
+    ("4.3", "district to tambon 2024: building counts (%)", "10.6", "V3d_building_count_median_APE", 1, 1, P + HX, ""),
     ("4.3 / Table 4", "night-time lights and built-up volume test: every figure", "0.02-0.21; 12.90->12.68; under 2%; 0.02-0.36; 0.15; 0.34; 0.39; 0.43->0.46; Table 4", None, None, None, P + "covariate_test.json", "step 10 not rerun (its inputs are unchanged); unchanged"),
     ("4.4", "1 km log correlation, registry vs WorldPop 2025", "0.95", "corr_nhso_wp_1km_2024", 2, 1, P + "summary.json", ""),
     ("4.4", "1 km log correlation, early registry vs WorldPop 2020", "0.71", "corr_nhso_wp_1km_early", 2, 1, P + "summary.json", "WorldPop 2020 stays the comparison for 2019"),
@@ -484,7 +486,7 @@ TIE_NOTES = {"V3b_rf_per_building_province_cv_pct_RMSE": "JSON stores 33.25; unr
 # key: (value stored in the JSON, unrounded value); used only while the JSON still holds the stored value
 UNROUNDED = {"V3b_rf_per_building_province_cv_pct_RMSE": (33.25, 33.2517)}
 for panel, pre, m, lab, vals in T3:
-    src = P + ("v3_tambon_2020.csv" if pre == "V3" else "holdout_extra.json")
+    src = P + ("v3_tambon_<early>.csv" if pre == "V3" else HX)
     for sc, cited, dec in zip(["median_APE", "pct_RMSE", "R2", "D"], vals.split("; "), [1, 1, 2, 1]):
         key = f"{pre}_{m}_{sc}"
         ROWS.append((f"Table 3 {panel}", f"{lab}: {sc}", cited, key, dec, 1, src, TIE_NOTES.get(key, "")))
@@ -492,7 +494,7 @@ ROWS += [
     ("Table 3 notes", "forest R2 with provinces held out, early year", "0.35", "cv_r2_early", 2, 1, "data/interim/rf_<early>.json", ""),
     ("Table 3 notes", "tambons in the early-year tests", "7,424", "V3_n", 0, 1, P + "v3_tambon_<early>.csv", ""),
     ("Table 3 notes", "forest R2 with provinces held out, 2024", "0.33", "cv_r2_2024", 2, 1, "data/interim/rf_2024.json", ""),
-    ("Table 3 notes", "Bangkok khwaeng in the test", "168", "V3c_n", 0, 1, P + "holdout_extra.json", ""),
+    ("Table 3 notes", "Bangkok khwaeng in the test", "168", "V3c_n", 0, 1, P + HX, ""),
     ("4.2 rule", "Northeast: provinces with the registry 10% or more above the census", "(new)", "ne_nhso_n_rule", 0, 1, P + "province_2024.csv", "rule that reproduces the draft's ranges; provinces 30-49"),
     ("4.2 rule", "Northeast: registry excess in those provinces, lowest (%)", "10", "ne_nhso_lo_rule", 0, 1, P + "province_2024.csv", ""),
     ("4.2 rule", "Northeast: registry excess in those provinces, highest (%)", "26", "ne_nhso_hi_rule", 0, 1, P + "province_2024.csv", "the draft's 26 is the house register's"),

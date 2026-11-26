@@ -104,7 +104,7 @@ def main():
     order = diff[cols[0]].sort_values().index
     adm = pyogrio.read_dataframe(ADM3_SHP, columns=["ADM1_PCODE", "ADM1_EN"], read_geometry=False)
     names = dict(zip(adm.ADM1_PCODE.str[2:], adm.ADM1_EN))
-    label = {"nhso": "NHSO registry (Dec 2024)", "dopa": "DOPA house register (Dec 2024)", "worldpop": "WorldPop 2025"}
+    label = {"nhso": "NHSO registry (Dec 2024)", "dopa": "DOPA civil register (Dec 2024)", "worldpop": "WorldPop 2025"}
     fig, ax = plt.subplots(figsize=(6.4, 9.0))
     y = np.arange(len(order))
     for c, col, m in zip(cols, [BLUE, ORANGE, AQUA], ["o", "s", "^"]):
@@ -147,7 +147,7 @@ def main():
     axes[0].set_yticks(yy, [l for _, l in show], fontsize=8.5)
     save(fig, "fig3_holdout")
 
-    # Figure 4: (a) where the insurance register moves people relative to the house
+    # Figure 4: (a) where the insurance register moves people relative to the civil
     # register (UC and STP per DOPA resident, against the province); (b) where neither
     # register sees residents (census against the registry layer), by province
     z = pd.read_csv(VAL / "zones_2024.csv", dtype={"Unnamed: 0": str}).rename(columns={"Unnamed: 0": "zone"})
@@ -161,8 +161,8 @@ def main():
     gg["pct"] = 100 * (gg.factor - 1)
     fig, axes = plt.subplots(1, 2, figsize=(6.6, 5.6))
     for ax, g, lim, title, lab in [
-            (axes[0], zg, 30, "(a) Insurance register against house register",
-             "UCS and STP registrants per person in the house register,\n% above or below the province"),
+            (axes[0], zg, 30, "(a) Insurance register against civil register",
+             "UCS and STP registrants per person in the civil register,\n% above or below the province"),
             (axes[1], gg, 60, "(b) Residents against registrants",
              "2025 census against NHSO registry,\n% difference by province")]:
         norm = TwoSlopeNorm(vmin=-lim, vcenter=0, vmax=lim)

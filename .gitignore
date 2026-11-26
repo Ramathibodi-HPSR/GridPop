@@ -13,3 +13,6 @@ private/
 *.dbf
 *.zip
 /*.csv
+
+# Zenodo release package (scripts/build_release.py), uploaded to Zenodo, never committed
+release/

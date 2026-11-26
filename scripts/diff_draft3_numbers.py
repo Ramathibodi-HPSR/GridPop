@@ -8,7 +8,7 @@
 Every number that referred to 2020 is mapped onto the early year of each run (2020 in v1
 and v2, 2019 in v3); everything about 2024 and the census is the same row in all three.
 
-Draft 3: vault, 02 Output/01 Journal Article/GridPop/01_Manuscript/GridPop Manuscript.md
+Draft 3: the paper manuscript (not in this repository)
 (read only). Each row gives the value as cited, the value recomputed from the v1 run
 (so the row shows whether the recomputation reproduces the draft), the value from the
 current run, and the source file. One-decimal figures come from unrounded tables

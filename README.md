@@ -40,7 +40,7 @@ cd pipeline
 
 Run 08 before 06; once, the run behind draft 3 had them the other way round, which left stale access figures. Runs and backups: v1, the run behind draft 3 (June 2020 registry), in `output/xx_v1_20261125/` and `data/interim/xx_v1_20261125/`; v2 (December 2020 registry, PC-Map facility list, no Nong Khai–Bueng Kan merge; log `output/run_v2_20261125.log`) in `output/xx_v2_20261126/` and `data/interim/xx_v2_20261126/`; v3, the current one (December 2019 for both registers; log `output/run_v3_20261126.log`). `output/` still holds v2's 2020-named files, which v3 does not overwrite.
 
-- **Years:** since 26 Nov 2026 (Percy) the paper's early year is December 2019 (31 Dec 2562) for both the registry and the house register, so that the two share a date; December 2020 held 1.5 million registrants with no right assigned (right code XXX, 2.25%, against 0.08% in December 2019). `config.EARLY` and `config.YEARS` set the years for every step. The 2019 counts use the 2020 night-time lights and built-up volume (no 2019 file is on disk; nothing was downloaded), the 2023 footprints, and WorldPop 2020 as the comparison layer.
+- **Years:** since 26 Nov 2026 (Percy) the paper's early year is December 2019 (31 Dec 2562) for both the registry and the civil register, so that the two share a date; December 2020 held 1.5 million registrants with no right assigned (right code XXX, 2.25%, against 0.08% in December 2019). `config.EARLY` and `config.YEARS` set the years for every step. The 2019 counts use the 2020 night-time lights and built-up volume (no 2019 file is on disk; nothing was downloaded), the 2023 footprints, and WorldPop 2020 as the comparison layer.
 
 - **Grid:** 3 arc-seconds (about 90 m), the grid of WorldPop's building rasters; only cells with at least one Google building hold people.
 - **Control units:** UCS, WEL and STP registrants by the district of their main unit (Bangkok as one zone); every other right by its own province. Until 25 Nov 2026 Nong Khai and Bueng Kan were one unit, because a Bueng Kan hospital still carries Nong Khai's code; Percy dropped the merge, since that code only touches UCS and STP registrants (placed by the unit's district) and the other rights carry a correct province (a civil servant's follows the house registration).
@@ -77,9 +77,9 @@ data/gridded_pop/covariates/ raw covariates, 100 m layers, model outputs
 output/                      population_grid*.shp
 ```
 
-Since 2026-11-24 the inputs that cannot be downloaded again live on the Mac mini (account `rama-hpsr`) at `~/Desktop/HPSR_QUANTI/GridPop/data/`. The laptop keeps code only.
+Since 2026-11-24 the inputs that cannot be downloaded again are kept by the project team, outside git, in `data/` of the working copy that runs the pipeline.
 
-### Kept on the Mac mini
+### Kept by the project team
 
 | File | What it is | Source |
 |---|---|---|

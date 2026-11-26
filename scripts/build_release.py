@@ -38,10 +38,21 @@ Institute, Faculty of Medicine Ramathibodi Hospital, Mahidol University
 What this is
   Population counts of Thailand on a grid of 3 arc-seconds (about 100 m), built from
   the beneficiary registry of the National Health Security Office (NHSO). Registry
-  counts are spread over the cells with buildings in each district (UCS and STP
-  registrants, by the district of their main unit) or province (every other right),
-  in proportion to a random-forest model of people per building trained on the civil
-  register's tambon counts.
+  counts are spread over the cells with buildings: members of the Universal Coverage
+  Scheme (UCS, including WEL) and people with unresolved status and rights (STP) within
+  the district of their main unit (Bangkok as one zone; a district without a main unit
+  joins the nearest district of the same province that has one), every other right
+  within its province. The weights come from a random-forest model of people per
+  building, trained for each year on the civil register's tambon counts of that December.
+
+Years
+  The layers of December 2019 and December 2024 are those of the paper. The other
+  years apply the same method to that December's registry and civil register. Every
+  year uses the same building footprints (Google Open Buildings, 2023, gridded by
+  WorldPop), roads and urbanisation shares; night-time lights come from the nearest
+  year available (2020 for 2013-2021, 2023 for 2022-2025). Early years therefore place
+  people on the 2023 settlement pattern. Registrants of units that had closed by 2026
+  are spread within their province.
 
 Files
   GridPop_registry_YYYY12.tif       everyone in the NHSO registry with a health-insurance
@@ -51,7 +62,8 @@ Files
   GridPop_census-adjusted_2025.tif  the registry layer of December 2024, scaled in each
                                     province to the 2025 Population and Housing Census
                                     (1 April 2025); placement within provinces kept
-  tables/                           summary tables (see tables/README.txt when present)
+  tables/                           summary tables by tambon, district and province
+                                    (see tables/README.txt)
   SHA256SUMS.txt                    checksums
 
 Grid
@@ -61,6 +73,13 @@ Grid
 
 Not included
   No unit-level NHSO counts (by unit, right, sex and age) are redistributed.
+
+Sources and credits
+  NHSO beneficiary registry (aggregate counts). Civil register: Department of Provincial
+  Administration. 2025 Population and Housing Census: National Statistical Office.
+  Buildings: Google Open Buildings, gridded by WorldPop (CC BY 4.0). Roads: OpenStreetMap
+  contributors (ODbL). Urbanisation: GHSL Degree of Urbanisation. Night-time lights: VIIRS,
+  as prepared by WorldPop (CC BY 4.0). Boundaries: OCHA/RTSD via HDX.
 
 Code and dashboard
   Pipeline (MIT licence): https://github.com/Ramathibodi-HPSR/GridPop
@@ -102,10 +121,13 @@ Prediction intervals (tambon table, December 2019 and December 2024 only)
   tested this way. District and province totals have no interval.
 
 Where the totals come from
-  Province totals of both layers and district totals of the UCS layer (outside Bangkok)
-  are registry counts placed by unit and province. District totals of the registry layer
-  include a modelled share of the province's other rights; Bangkok's districts are
-  modelled within Bangkok as one zone. Below the district, every count is a model estimate.
+  Province totals of both layers are registry counts placed by unit and province. District
+  totals of the UCS layer are registry counts by the district of the main unit, except in
+  Bangkok (one zone, so its districts are modelled) and in the few districts without a main
+  unit, which join the nearest district of the same province that has one (both then hold
+  modelled shares of the joint total). District
+  totals of the registry layer include a modelled share of the province's other rights.
+  Below the district, every count is a model estimate.
 """
 
 

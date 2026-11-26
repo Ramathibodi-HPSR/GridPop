@@ -13,7 +13,8 @@ The checks, after scripts/check_deck.mjs (Dionysus decks):
      a number typed by hand fails; bar lengths and dot positions match their facts
      and lie on their chart's scale; each chart's axis labels name its scale's ends, and an
      axis that does not start at zero carries a break mark; the value a "fewer than 10" cell
-     takes in averages is the same in app.js and in the page's Methods;
+     takes in averages is the same in app.js and in the page's Methods; the "within N" band of
+     Compare two equals the cells' rounding step and is the N the page names;
   4. the province table (provinces.json and .csv) matches the sources;
   5. each 1 km layer unpacks to the counts the build recorded and, recomputed
      from its source raster, to the same cells; no cell shows a count under 10;
@@ -206,7 +207,7 @@ ALLOWED = [
     r"\b(19|20)\d\d\b(–((19|20)\d\d|\d\d)\b)?",
     rf"\b\d{{1,2}} ({MONTHS})\b",
     r"\b(100|90) m\b", r"\b[125] km\b", r"\b(3|30) arc-seconds\b",
-    r"\bnearest 10\b", r"\b[Ff]ewer than 10\b", r"\b4\.0\b", r"\bv0\.1\b", r"10\.5281/zenodo",
+    r"\bnearest 10\b", r"\b[Ff]ewer than 10\b", r"\b4\.0\b", r"\bv0\.1\b", r"10\.5281/zenodo(\.\d+)?",
     r"\bR2025A\b", r"\bGlobal2\b",
 ]
 
@@ -334,6 +335,17 @@ def check_page():
         allowed.append(rf"\bcount as {m.group(1)}\b")
         if not any(re.search(rf"\bcount as {m.group(1)}\b", t) for t in page.text):
             fail(f"page: Methods does not say that cells with fewer than 10 count as {m.group(1)} in averages")
+    # Compare two shows |A - B| under WITHIN as "within N" (app.js). A difference of two cells rounded
+    # to the nearest round_to is only known to about that step, so the band must equal it; "within N"
+    # is a fixed wording only for that N.
+    rt = json.loads((DOCS / "bundle" / "grid" / "meta.json").read_text())["round_to"]
+    w = re.search(r"const WITHIN = (\d+);", (DOCS / "app.js").read_text())
+    if not w:
+        fail("docs/app.js does not name WITHIN, the band Compare two shows as 'within N'")
+    elif int(w.group(1)) != rt:
+        fail(f"docs/app.js: WITHIN = {w.group(1)}, but the cells are rounded to the nearest {rt}")
+    else:
+        allowed.append(rf"\bwithin {w.group(1)}\b")
     loose = 0
     for chunk in page.text:
         masked = chunk

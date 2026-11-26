@@ -46,7 +46,8 @@
         <div class="kpi-num"><span data-f="factor_bangkok" data-fmt="dec2">1.49</span></div>
         <div class="kpi-label">people counted in Bangkok by the 2025 census, where they usually live, for every person the registry places there.
           Across provinces this ratio runs from <span data-f="factor_min" data-fmt="dec2">0.79</span> in <span data-f="factor_min_province" data-fmt="raw">Tak</span>
-          to <span data-f="factor_max" data-fmt="dec2">1.57</span> in <span data-f="factor_max_province" data-fmt="raw">Lamphun</span>.</div>
+          to <span data-f="factor_max" data-fmt="dec2">1.57</span> in <span data-f="factor_max_province" data-fmt="raw">Lamphun</span>.
+          <a class="kpi-link" id="kpi-compare" href="#explore">See it on the map</a></div>
       </div>
       <div class="kpi">
         <div class="kpi-num"><span data-f="holdout_forest_median_ape" data-fmt="pct1">9.9%</span></div>
@@ -63,10 +64,13 @@
   <section class="explore container" id="explore" tabindex="-1" aria-labelledby="explore-h">
     <div class="section-head">
       <h2 id="explore-h">The grid at 1 km</h2>
-      <p class="section-sub">Pick a layer. Hover over a cell (tap it on a phone) to compare its count on every layer; click a cell or a table row to select its province.</p>
+      <p class="section-sub">Pick a layer, or switch to Compare two to map where two layers differ. Hover over a cell (tap it on a phone) to read it on every layer; click a cell or a table row to select its province.</p>
     </div>
     <div class="explorer">
       <aside class="panel side" id="side" aria-label="Layer and province">
+        <div class="mode-slot" id="mode-slot-side">
+          <div class="seg mode-seg" role="group" aria-label="Map mode" id="mode-seg"><button type="button" data-mode="one" aria-pressed="true">One layer</button><button type="button" data-mode="compare" aria-pressed="false">Compare two</button></div>
+        </div>
         <fieldset class="layers" id="layer-list">
           <legend class="ctl-label">Population layer</legend>
           <div class="lgrp">
@@ -94,6 +98,34 @@
             <p class="lgrp-use">The global model, not GridPop.</p>
           </div>
         </fieldset>
+        <div class="cmp-slot" id="cmp-slot-side">
+          <div class="cmp-ctl" id="cmp-ctl" hidden>
+            <p class="ctl-label" id="preset-label">Comparisons <span class="ctl-note">first named = A</span></p>
+            <div class="presets" role="group" aria-labelledby="preset-label" id="presets">
+              <button type="button" data-a="cen2025" data-b="wp2025" aria-pressed="false"><span class="pa">Census-adjusted 2025</span> vs <span class="pb">WorldPop 2025</span></button>
+              <button type="button" data-a="reg2024" data-b="cen2025" aria-pressed="false"><span class="pa">Registry 2024</span> vs <span class="pb">census-adjusted 2025</span></button>
+              <button type="button" data-a="reg2024" data-b="reg2019" aria-pressed="false"><span class="pa">Registry 2024</span> vs <span class="pb">2019</span></button>
+              <button type="button" data-a="wp2025" data-b="wp2020" aria-pressed="false"><span class="pa">WorldPop 2025</span> vs <span class="pb">2020</span></button>
+            </div>
+            <div class="ab">
+              <label class="lab-a" for="cmp-a"><span class="ab-key ab-a">A</span><span class="visually-hidden">Layer A, shown warm where it has more people</span></label>
+              <select id="cmp-a">
+              <optgroup label="Registry"><option value="reg2019">Registry, December 2019</option><option value="reg2024">Registry, December 2024</option></optgroup>
+              <optgroup label="UCS members"><option value="ucs2019">UCS members, December 2019</option><option value="ucs2024">UCS members, December 2024</option></optgroup>
+              <optgroup label="Census-adjusted"><option value="cen2025">Census-adjusted, 2025</option></optgroup>
+              <optgroup label="For comparison"><option value="wp2020">WorldPop 2020</option><option value="wp2025">WorldPop 2025</option></optgroup>
+              </select>
+              <button class="swap-btn" id="cmp-swap" type="button" aria-label="Swap A and B" title="Swap A and B">⇅</button>
+              <label class="lab-b" for="cmp-b"><span class="ab-key ab-b">B</span><span class="visually-hidden">Layer B, shown cool where it has more people</span></label>
+              <select id="cmp-b">
+              <optgroup label="Registry"><option value="reg2019">Registry, December 2019</option><option value="reg2024">Registry, December 2024</option></optgroup>
+              <optgroup label="UCS members"><option value="ucs2019">UCS members, December 2019</option><option value="ucs2024">UCS members, December 2024</option></optgroup>
+              <optgroup label="Census-adjusted"><option value="cen2025">Census-adjusted, 2025</option></optgroup>
+              <optgroup label="For comparison"><option value="wp2020">WorldPop 2020</option><option value="wp2025">WorldPop 2025</option></optgroup>
+              </select>
+            </div>
+          </div>
+        </div>
 
         <div class="prov-card" id="prov-card" tabindex="-1" hidden>
           <div class="prov-head"><h3 id="prov-name"></h3><button class="link-btn" id="prov-clear" type="button">Clear</button></div>
@@ -102,6 +134,12 @@
 
         <div class="layer-cards" id="layer-cards">
           <button class="link-btn more-btn" id="layer-more-btn" type="button" aria-expanded="false" hidden>More<span class="visually-hidden"> about this layer</span></button>
+          <div class="layer-card cmp-card" id="cmp-card" hidden>
+            <h3 id="cmp-title">All Thailand</h3>
+            <dl class="cmp-dl" id="cmp-dl"></dl>
+            <p class="cmp-fold" id="cmp-fold"></p>
+            <div class="layer-more"><p id="cmp-line"></p></div>
+          </div>
           <div class="layer-card" data-layer="reg2019" hidden>
             <h3>Registry layer, December 2019</h3>
             <p class="layer-total"><span data-f="reg2019_placed" data-fmt="m2">67.02 million</span> people</p>
@@ -165,6 +203,8 @@
       </aside>
       <div class="panel map-panel">
         <div class="map-pick">
+          <div class="mode-slot" id="mode-slot-pick"></div>
+          <div class="pick-one" id="pick-one">
           <label class="ctl-label" for="layer-select"><span class="visually-hidden">Population </span>Layer</label>
           <select id="layer-select">
             <optgroup label="Registry"><option value="reg2019">Registry, December 2019</option><option value="reg2024">Registry, December 2024</option></optgroup>
@@ -172,6 +212,8 @@
             <optgroup label="Census-adjusted"><option value="cen2025">Census-adjusted, 2025</option></optgroup>
             <optgroup label="For comparison"><option value="wp2020">WorldPop 2020</option><option value="wp2025">WorldPop 2025</option></optgroup>
           </select>
+          </div>
+          <div class="cmp-slot" id="cmp-slot-pick"></div>
         </div>
         <div class="map-box">
           <div id="map" role="region" aria-label="Map of the selected population layer at 1 km"></div>
@@ -189,7 +231,7 @@
     </div>
     <div class="table-tools">
       <div class="seg" role="group" aria-label="Table view" id="view-seg">
-        <button data-view="now" aria-pressed="true">2024–25</button><button data-view="y2019" aria-pressed="false">2019</button><button data-view="access" aria-pressed="false">Within 2 km</button>
+        <button data-view="now" aria-pressed="true">2024–25</button><button data-view="y2019" aria-pressed="false">2019</button><button data-view="access" aria-pressed="false">Within 2 km</button><button data-view="ab" aria-pressed="false" hidden>A vs B</button>
       </div>
       <label class="search"><span class="visually-hidden">Filter provinces</span><input id="prov-filter" type="search" placeholder="Filter provinces" autocomplete="off"></label>
       <a class="dl-link" href="bundle/provinces.csv" download>Download table (CSV)</a>
@@ -207,6 +249,7 @@
               <td><span data-f="wp2020_placed" data-fmt="int">69,799,978</span></td></tr>
             <tr data-view="access" hidden><th scope="row">Thailand</th><td><span data-f="access2_reg2024" data-fmt="pct1">62.1%</span></td><td><span data-f="access2_ucs2024" data-fmt="pct1">61.3%</span></td>
               <td><span data-f="access2_cen2025" data-fmt="pct1">64.0%</span></td><td><span data-f="access2_wp2020" data-fmt="pct1">70.8%</span></td><td><span data-f="access2_wp2025" data-fmt="pct1">69.7%</span></td></tr>
+            <tr data-view="ab" hidden><th scope="row">All provinces</th><td id="foot-a"></td><td id="foot-b"></td><td id="foot-d"></td></tr>
           </tfoot>
         </table>
       </div>
@@ -260,7 +303,8 @@
         <span data-f="access2_within" data-fmt="pt1">4.9</span> from where people are placed within provinces. Building counts alone, scaled to the census, give
         <span data-f="access2_bcount_census" data-fmt="pct1">63.1%</span>.</p>
       <p class="card-note">The full access analysis, with travel time and wealth, is in the
-        <a href="https://ramathibodi-hpsr.github.io/thailand-primary-care/">Thailand Primary Care Access</a> dashboard.</p>
+        <a href="https://ramathibodi-hpsr.github.io/thailand-primary-care/">Thailand Primary Care Access</a> dashboard. Its source is archived as
+        <a href="https://doi.org/10.5281/zenodo.24533162">PC-Map on Zenodo</a>.</p>
     </article>
   </section>
 
@@ -271,16 +315,16 @@
         Each file will be released only after a privacy review and within the NHSO agreement.</p>
     </div>
     <p class="dl-now"><a class="btn-primary" href="bundle/provinces.csv" download>Province table (CSV)</a> <span class="dl-now-note">The table on this page, available now.</span></p>
-    <p class="dl-status">Planned for Zenodo · DOI <span class="todo" title="Not yet reserved">❓</span> not yet reserved</p>
+    <p class="dl-status">Planned for Zenodo · DOI 10.5281/zenodo.24563784 (reserved; it resolves once the record is published)</p>
     <ul class="planned">
-      <li><span class="pl-name">Registry layer, 2019 and 2024</span><span class="pl-meta">GeoTIFF, about 100 m</span></li>
+      <li><span class="pl-name">Registry layer, every December 2013–2025</span><span class="pl-meta">GeoTIFF, about 100 m</span></li>
       <li><span class="pl-name">UCS layer, 2019 and 2024</span><span class="pl-meta">GeoTIFF, about 100 m</span></li>
       <li><span class="pl-name">Census-adjusted layer, 2025</span><span class="pl-meta">GeoTIFF, about 100 m</span></li>
-      <li><span class="pl-name">Summary tables</span><span class="pl-meta">CSV</span></li>
+      <li><span class="pl-name">Summary tables, with a prediction interval for each tambon count</span><span class="pl-meta">CSV</span></li>
     </ul>
     <!-- No copy button until the DOI exists -->
-    <p class="cite"><strong>Planned citation (once released):</strong> Sitthirat P, et al. GridPop: a population grid of Thailand from the NHSO beneficiary registry, 2019–2025 [data set].
-      Zenodo; [year of release]. doi:10.5281/zenodo.<span class="todo">❓</span></p>
+    <p class="cite"><strong>Planned citation (once released):</strong> Sitthirat P, et al. GridPop: a population grid of Thailand from the NHSO beneficiary registry, 2013–2025 [data set].
+      Zenodo; [year of release]. doi:10.5281/zenodo.24563784 (reserved).</p>
     <p class="cite">Code (MIT licence): the GridPop repository of the Health Policy and Systems Research team, Ramathibodi <span class="todo">❓</span> not yet public.</p>
     <p class="cite">The unit-level NHSO counts (by unit, right, sex and age) were obtained under a memorandum of understanding on data exchange for research and are not redistributed.
       This page shows only their totals by province and modelled 1 km estimates.</p>
@@ -314,6 +358,8 @@
           <li>This page: grid cells summed in blocks of ten by ten to 30 arc-seconds (about 1 km) and rounded to the nearest 10 people. Cells with fewer than 10 are shown as such.
             Zoomed out, the map and the tooltip show the average per 1 km cell over larger blocks, from the rounded cells, rounded to the nearest 10 again;
             in these averages, cells with fewer than 10 people count as 5.
+            Compare two maps A − B from the same rounded cells (zoomed out, the difference of the block averages), rounded to the nearest 10.
+            Because each layer is rounded to the nearest 10, a smaller difference is shown only as within 10.
             WorldPop pixels are summed into the same cells by their centre.</li>
         </ul>
       </div>

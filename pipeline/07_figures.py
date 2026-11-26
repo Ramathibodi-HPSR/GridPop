@@ -161,7 +161,7 @@ def main():
     gg["pct"] = 100 * (gg.factor - 1)
     fig, axes = plt.subplots(1, 2, figsize=(6.6, 5.6))
     for ax, g, lim, title, lab in [
-            (axes[0], zg, 30, "(a) Insurance register against civil register",
+            (axes[0], zg, 30, "(a) NHSO registry against civil register",
              "UCS and STP registrants per person in the civil register,\n% above or below the province"),
             (axes[1], gg, 60, "(b) Residents against registrants",
              "2025 census against NHSO registry,\n% difference by province")]:

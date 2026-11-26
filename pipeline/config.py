@@ -50,6 +50,10 @@ WORLDPOP_R2025A = {y: RAW / "worldpop" / f"tha_pop_{y}_CN_100m_R2025A_v1.tif" fo
 NIGHT_LIGHTS = {2020: RAW / "worldpop_cov" / "tha_viirs_fvf_2020_100m_v1.tif",
                 2024: RAW / "worldpop_cov" / "tha_viirs_fvf_2023_100m_v1.tif"}
 BUILT_VOLUME = {y: RAW / "worldpop_cov" / f"tha_built_V_GHS_U_wFGW_100m_v1_{y}.tif" for y in (2020, 2024)}
+# DOPA year-end house counts by tambon (จำนวนบ้าน (หลังคาเรือน)), Dec 2563 and Dec 2567,
+# read in place from the HRH project (read only), for the test in 12_households_test.py
+HOUSES = {2020: HPSR / "HRH" / "data" / "pop" / "grand" / "pop_2020.xlsx",
+          2024: HPSR / "HRH" / "data" / "pop" / "grand" / "pop_2024.xlsx"}
 # 2025 Population and Housing Census (NSO), 1 April 2025, persons by province of
 # usual residence, read from Table 1 of the full report by pipeline/00_census.py
 CENSUS_2025 = RAW / "census" / "census_2025_province.csv"

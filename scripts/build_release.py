@@ -29,7 +29,7 @@ GRIDS |= {
     "GridPop_census-adjusted_2025.tif": OUT / "gridpop_2025_resident.tif",
 }
 
-README = f"""GridPop: a population grid of Thailand from the NHSO beneficiary registry, 2013-2025
+README = f"""GridPop: a gridded population of Thailand from the healthcare beneficiary registry, 2013-2025
 DOI: https://doi.org/{DOI}
 Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
 Author: Peerasit Sitthirat (ORCID 0000-0002-7984-4745), Chakri Naruebodindra Medical
@@ -86,8 +86,8 @@ Code and dashboard
   Dashboard: https://ramathibodi-hpsr.github.io/GridPop/
 
 Cite as
-  Sitthirat P. GridPop: a population grid of Thailand from the NHSO beneficiary
-  registry, 2013-2025 [data set]. Zenodo; 2026. doi:{DOI}
+  Sitthirat P. GridPop: a gridded population of Thailand from the healthcare
+  beneficiary registry, 2013-2025 [data set]. Zenodo; 2026. doi:{DOI}
 """
 
 

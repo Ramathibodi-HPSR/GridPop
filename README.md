@@ -32,6 +32,10 @@ cd pipeline
 ../.venv/bin/python 11_uncertainty.py     # tambon prediction intervals (conformal) and 95% intervals for the 2 km shares (~10 min)
 ../.venv/bin/python 12_households_test.py # houses per tambon as a covariate, with the leakage check and a census test
 ../.venv/bin/python ../scripts/diff_draft3_numbers.py  # every number of paper draft 3: v1 run against the current one
+../.venv/bin/python 13_annual.py   # registry layer for every December 2013-2025 (~20 min), output/annual/; inputs first:
+#   ../.venv/bin/python ../scripts/nhso_month_from_hrh.py --outdir data/interim/annual/inputs 201312 ... 202512
+#   ../.venv/bin/python ../scripts/dopa_csv_from_workbook.py --outdir data/interim/annual/inputs 2013 ... 2025
+../.venv/bin/python 14_agesex.py    # age-sex layers 2019 and 2024 (1 km), validated against DOPA by tambon, output/agesex/
 ```
 
 Run 08 before 06; once, the run behind draft 3 had them the other way round, which left stale access figures. Runs and backups: v1, the run behind draft 3 (June 2020 registry), in `output/xx_v1_20261125/` and `data/interim/xx_v1_20261125/`; v2 (December 2020 registry, PC-Map facility list, no Nong Khai–Bueng Kan merge; log `output/run_v2_20261125.log`) in `output/xx_v2_20261126/` and `data/interim/xx_v2_20261126/`; v3, the current one (December 2019 for both registers; log `output/run_v3_20261126.log`). `output/` still holds v2's 2020-named files, which v3 does not overwrite.

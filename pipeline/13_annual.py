@@ -263,7 +263,7 @@ def figure():
     ax = axes[0, 1]
     ax.plot(yr, s.province_D_pct, color=f7.BLUE, marker="o", ms=3.5, lw=1.6, label="Dissimilarity D")
     ax.plot(yr, s.province_MAPE_pct, color=f7.ORANGE, marker="s", ms=3.5, lw=1.6, ls="--", label="Mean abs. error")
-    ax.set_title("(b) Registry against house register, provinces (%)", fontsize=9.5, loc="left")
+    ax.set_title("(b) Registry against civil register, provinces (%)", fontsize=9.5, loc="left")
     ax.legend(fontsize=7.5)
     for ax, sc, title in [(axes[1, 0], "median_APE", "(c) Hold-out median error (%)"), (axes[1, 1], "pct_RMSE", "(d) Hold-out RMSE (% of mean)")]:
         for name, col, m, ls, lab in [("forest", f7.BLUE, "o", "-", "Random forest"), ("building_count", f7.AQUA, "^", "-.", "Building count"),
@@ -274,7 +274,7 @@ def figure():
     axes[1, 0].legend(fontsize=7.5)
     for ax in axes[1]:
         ax.set_xlabel("December of year")
-    fig.text(0.01, -0.01, "District totals of each year's house register spread to tambons; forests tested on provinces left out. "
+    fig.text(0.01, -0.01, "District totals of each year's civil register spread to tambons; forests tested on provinces left out. "
                           "Shaded: 2020-2021. Dotted line in (a): 0.8%.", fontsize=7, color=f7.MUTED)
     fig.tight_layout()
     fig.savefig(OUTA / "fig_annual.png", bbox_inches="tight", facecolor="white")

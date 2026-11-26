@@ -154,7 +154,7 @@ python3 -m http.server 8817 --bind 127.0.0.1 --directory docs   # preview at htt
   independently, checks it against the pipeline's rounded summaries, and fails on any number on the page outside a
   fact slot or a fixed wording (units, years, licence).
 - Privacy (Heimdall review, 25 Nov 2026): a 1 km value is not a count of real people but a model share of a control
-  zone's or province's total, and no control zone holds 1–99 UCS registrants (one 2020 zone holds none). The protection is the size of
+  zone's or province's total, and no control zone holds 1–99 UCS registrants (one 2019 zone holds none; 26 Nov 2026 run). The protection is the size of
   those units and that STP and the other-rights pool never appear alone: no layer, table or fact separates them, nor
   gives the registry or UCS totals before placement or the breakdown of people left unplaced (`check_dashboard.py`
   fails on such keys or numbers). Rounding each 1 km cell to the nearest 10, with "fewer than 10" below that, is a

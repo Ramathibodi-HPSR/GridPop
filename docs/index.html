@@ -32,10 +32,10 @@
   <main id="main">
   <section class="hero container" id="top">
     <div class="hero-main">
-      <p class="kicker">GridPop · NHSO beneficiary registry · 2020–2025</p>
+      <p class="kicker">GridPop · NHSO beneficiary registry · 2019–2025</p>
       <h1>Registered here, living there</h1>
-      <p class="hero-sub">A population grid of Thailand at about 100 m (3 arc-seconds), built from the health-insurance registry and checked against the house register, WorldPop and the 2025 census.</p>
-      <p class="byline">Peerasit Sitthirat et al. · Health Policy and Systems Research, Ramathibodi · Built <span data-f="built" data-fmt="raw">25 November 2026</span> · v0.1, preliminary</p>
+      <p class="hero-sub">A population grid of Thailand at about 100 m (3 arc-seconds), built from the health-insurance registry and checked against the civil register, WorldPop and the 2025 census.</p>
+      <p class="byline">Peerasit Sitthirat et al. · Health Policy and Systems Research, Ramathibodi · Built <span data-f="built" data-fmt="raw">26 November 2026</span> · v0.1, preliminary</p>
       <p class="lede">The National Health Security Office (NHSO) registry lists everyone with a health-insurance right and the unit they are registered with.
         GridPop spreads its registrants (<span data-f="reg2024_placed" data-fmt="m2">67.09 million</span> in December 2024) over the buildings of each district and makes three layers from them:
         everyone registered, members of the Universal Coverage Scheme (the gold card) only, and everyone matched to the 2025 census, which counts people where they usually live.
@@ -51,7 +51,7 @@
       <div class="kpi">
         <div class="kpi-num"><span data-f="holdout_forest_median_ape" data-fmt="pct1">9.9%</span></div>
         <div class="kpi-label">typical error of a tambon (subdistrict) estimate when district totals are spread over buildings,
-          tested on <span data-f="holdout_tambons" data-fmt="int">7,424</span> tambons of the 2020 house register</div>
+          tested on <span data-f="holdout_tambons" data-fmt="int">7,418</span> tambons of the December 2019 civil register</div>
       </div>
       <div class="kpi">
         <div class="kpi-num"><span data-f="access2_cen2025" data-fmt="pct1">64.0%</span> <small>vs</small> <span data-f="access2_wp2020" data-fmt="pct1">70.8%</span></div>
@@ -71,13 +71,13 @@
           <legend class="ctl-label">Population layer</legend>
           <div class="lgrp">
             <div class="lgrp-head"><span class="lgrp-name">Registry</span><span class="chips">
-              <label class="chip"><input type="radio" name="layer" value="reg2020"><span><span class="visually-hidden">Registry, June </span>2020</span></label>
+              <label class="chip"><input type="radio" name="layer" value="reg2019"><span><span class="visually-hidden">Registry, December </span>2019</span></label>
               <label class="chip"><input type="radio" name="layer" value="reg2024"><span><span class="visually-hidden">Registry, December </span>2024</span></label></span></div>
             <p class="lgrp-use">The people the health system is responsible for, placed where they are registered.</p>
           </div>
           <div class="lgrp">
             <div class="lgrp-head"><span class="lgrp-name">UCS members</span><span class="chips">
-              <label class="chip"><input type="radio" name="layer" value="ucs2020"><span><span class="visually-hidden">UCS members, June </span>2020</span></label>
+              <label class="chip"><input type="radio" name="layer" value="ucs2019"><span><span class="visually-hidden">UCS members, December </span>2019</span></label>
               <label class="chip"><input type="radio" name="layer" value="ucs2024"><span><span class="visually-hidden">UCS members, December </span>2024</span></label></span></div>
             <p class="lgrp-use">Members of the Universal Coverage Scheme (the gold card): the people primary care units are paid for.</p>
           </div>
@@ -102,11 +102,11 @@
 
         <div class="layer-cards" id="layer-cards">
           <button class="link-btn more-btn" id="layer-more-btn" type="button" aria-expanded="false" hidden>More<span class="visually-hidden"> about this layer</span></button>
-          <div class="layer-card" data-layer="reg2020" hidden>
-            <h3>Registry layer, June 2020</h3>
-            <p class="layer-total"><span data-f="reg2020_placed" data-fmt="m2">67.09 million</span> people</p>
+          <div class="layer-card" data-layer="reg2019" hidden>
+            <h3>Registry layer, December 2019</h3>
+            <p class="layer-total"><span data-f="reg2019_placed" data-fmt="m2">67.02 million</span> people</p>
             <div class="layer-more">
-              <p>Everyone in the NHSO registry with a health-insurance right, placed on the grid (<span data-f="reg2020_registry" data-fmt="m2">67.16 million</span> registered):
+              <p>Everyone in the NHSO registry with a health-insurance right, placed on the grid (<span data-f="reg2019_registry" data-fmt="m2">67.09 million</span> registered):
                 members of the Universal Coverage Scheme (UCS), people with unresolved status and rights (STP), and every other right.</p>
             </div>
           </div>
@@ -119,9 +119,9 @@
                 members of the Universal Coverage Scheme (UCS), people with unresolved status and rights (STP), and every other right.</p>
             </div>
           </div>
-          <div class="layer-card" data-layer="ucs2020" hidden>
-            <h3>UCS layer, June 2020</h3>
-            <p class="layer-total"><span data-f="ucs2020_placed" data-fmt="m2">47.47 million</span> people</p>
+          <div class="layer-card" data-layer="ucs2019" hidden>
+            <h3>UCS layer, December 2019</h3>
+            <p class="layer-total"><span data-f="ucs2019_placed" data-fmt="m2">47.43 million</span> people</p>
             <div class="layer-more">
               <p>Members of the Universal Coverage Scheme (the gold card) only: the people the scheme pays primary care units for.</p>
             </div>
@@ -167,8 +167,8 @@
         <div class="map-pick">
           <label class="ctl-label" for="layer-select"><span class="visually-hidden">Population </span>Layer</label>
           <select id="layer-select">
-            <optgroup label="Registry"><option value="reg2020">Registry, June 2020</option><option value="reg2024">Registry, December 2024</option></optgroup>
-            <optgroup label="UCS members"><option value="ucs2020">UCS members, June 2020</option><option value="ucs2024">UCS members, December 2024</option></optgroup>
+            <optgroup label="Registry"><option value="reg2019">Registry, December 2019</option><option value="reg2024">Registry, December 2024</option></optgroup>
+            <optgroup label="UCS members"><option value="ucs2019">UCS members, December 2019</option><option value="ucs2024">UCS members, December 2024</option></optgroup>
             <optgroup label="Census-adjusted"><option value="cen2025">Census-adjusted, 2025</option></optgroup>
             <optgroup label="For comparison"><option value="wp2020">WorldPop 2020</option><option value="wp2025">WorldPop 2025</option></optgroup>
           </select>
@@ -189,7 +189,7 @@
     </div>
     <div class="table-tools">
       <div class="seg" role="group" aria-label="Table view" id="view-seg">
-        <button data-view="now" aria-pressed="true">2024–25</button><button data-view="y2020" aria-pressed="false">2020</button><button data-view="access" aria-pressed="false">Within 2 km</button>
+        <button data-view="now" aria-pressed="true">2024–25</button><button data-view="y2019" aria-pressed="false">2019</button><button data-view="access" aria-pressed="false">Within 2 km</button>
       </div>
       <label class="search"><span class="visually-hidden">Filter provinces</span><input id="prov-filter" type="search" placeholder="Filter provinces" autocomplete="off"></label>
       <a class="dl-link" href="bundle/provinces.csv" download>Download table (CSV)</a>
@@ -203,7 +203,7 @@
           <tfoot>
             <tr data-view="now"><th scope="row">Thailand</th><td><span data-f="reg2024_placed" data-fmt="int">67,086,560</span></td><td><span data-f="ucs2024_placed" data-fmt="int">46,799,392</span></td>
               <td><span data-f="census2025" data-fmt="int">70,275,749</span></td><td><span data-f="factor_national" data-fmt="dec2">1.05</span></td><td><span data-f="wp2025_placed" data-fmt="int">71,646,814</span></td></tr>
-            <tr data-view="y2020" hidden><th scope="row">Thailand</th><td><span data-f="reg2020_placed" data-fmt="int">67,092,268</span></td><td><span data-f="ucs2020_placed" data-fmt="int">47,474,104</span></td>
+            <tr data-view="y2019" hidden><th scope="row">Thailand</th><td><span data-f="reg2019_placed" data-fmt="int">67,017,300</span></td><td><span data-f="ucs2019_placed" data-fmt="int">47,425,352</span></td>
               <td><span data-f="wp2020_placed" data-fmt="int">69,799,978</span></td></tr>
             <tr data-view="access" hidden><th scope="row">Thailand</th><td><span data-f="access2_reg2024" data-fmt="pct1">62.1%</span></td><td><span data-f="access2_ucs2024" data-fmt="pct1">61.3%</span></td>
               <td><span data-f="access2_cen2025" data-fmt="pct1">64.0%</span></td><td><span data-f="access2_wp2020" data-fmt="pct1">70.8%</span></td><td><span data-f="access2_wp2025" data-fmt="pct1">69.7%</span></td></tr>
@@ -218,14 +218,14 @@
       <h2 id="acc-h">How accurate is it?</h2>
       <p class="key" aria-hidden="true"><span class="sw ours"></span>GridPop <span class="sw cmp"></span>For comparison</p>
       <h3>Spreading district totals to tambons <span class="h-note">(lower is better)</span></h3>
-      <p>We held back the house register's tambon (subdistrict) counts, spread each district's total by each method, and compared.
-        Typical error (median absolute percentage error) across <span data-f="holdout_tambons" data-fmt="int">7,424</span> tambons, 2020:</p>
+      <p>We held back the civil register's tambon (subdistrict) counts, spread each district's total by each method, and compared.
+        Typical error (median absolute percentage error) across <span data-f="holdout_tambons" data-fmt="int">7,418</span> tambons, December 2019:</p>
       <ul class="bars" aria-label="Typical error by method, lower is better">
-        <li class="ours"><span class="b-label">GridPop: a model of people per building</span><span class="b-plot" data-bar="holdout_forest_median_ape" data-max="35" style="--w:28.21%"><span class="b-fill"></span><span class="b-val"><span data-f="holdout_forest_median_ape" data-fmt="pct1">9.9%</span></span></span></li>
-        <li><span class="b-label">Building count alone</span><span class="b-plot" data-bar="holdout_bcount_median_ape" data-max="35" style="--w:30.45%"><span class="b-fill"></span><span class="b-val"><span data-f="holdout_bcount_median_ape" data-fmt="pct1">10.7%</span></span></span></li>
-        <li><span class="b-label">Settled area</span><span class="b-plot" data-bar="holdout_settled_median_ape" data-max="35" style="--w:50.16%"><span class="b-fill"></span><span class="b-val"><span data-f="holdout_settled_median_ape" data-fmt="pct1">17.6%</span></span></span></li>
-        <li><span class="b-label">WorldPop 2020, scaled to district totals</span><span class="b-plot" data-bar="holdout_wp2020_median_ape" data-max="35" style="--w:79.84%"><span class="b-fill"></span><span class="b-val"><span data-f="holdout_wp2020_median_ape" data-fmt="pct1">27.9%</span></span></span></li>
-        <li><span class="b-label">Total area</span><span class="b-plot" data-bar="holdout_areal_median_ape" data-max="35" style="--w:85.85%"><span class="b-fill"></span><span class="b-val"><span data-f="holdout_areal_median_ape" data-fmt="pct1">30.0%</span></span></span></li>
+        <li class="ours"><span class="b-label">GridPop: a model of people per building</span><span class="b-plot" data-bar="holdout_forest_median_ape" data-max="35" style="--w:28.20%"><span class="b-fill"></span><span class="b-val"><span data-f="holdout_forest_median_ape" data-fmt="pct1">9.9%</span></span></span></li>
+        <li><span class="b-label">Building count alone</span><span class="b-plot" data-bar="holdout_bcount_median_ape" data-max="35" style="--w:31.05%"><span class="b-fill"></span><span class="b-val"><span data-f="holdout_bcount_median_ape" data-fmt="pct1">10.9%</span></span></span></li>
+        <li><span class="b-label">Settled area</span><span class="b-plot" data-bar="holdout_settled_median_ape" data-max="35" style="--w:50.91%"><span class="b-fill"></span><span class="b-val"><span data-f="holdout_settled_median_ape" data-fmt="pct1">17.8%</span></span></span></li>
+        <li><span class="b-label">WorldPop 2020, scaled to district totals</span><span class="b-plot" data-bar="holdout_wp2020_median_ape" data-max="35" style="--w:79.18%"><span class="b-fill"></span><span class="b-val"><span data-f="holdout_wp2020_median_ape" data-fmt="pct1">27.7%</span></span></span></li>
+        <li><span class="b-label">Total area</span><span class="b-plot" data-bar="holdout_areal_median_ape" data-max="35" style="--w:86.97%"><span class="b-fill"></span><span class="b-val"><span data-f="holdout_areal_median_ape" data-fmt="pct1">30.4%</span></span></span></li>
         <li class="b-axis" aria-hidden="true"><span class="b-label"></span><span class="b-plot"><span class="axis-l end" data-scale="35" data-unit="%">35%</span></span></li>
       </ul>
 
@@ -233,12 +233,12 @@
       <p>Average error (mean absolute percentage error) of the <span data-f="census_provinces" data-fmt="int">77</span> province totals:</p>
       <ul class="bars" aria-label="Average error of province totals, lower is better">
         <li class="ours"><span class="b-label">Registry, December 2024</span><span class="b-plot" data-bar="census_reg_mape" data-max="35" style="--w:25.07%"><span class="b-fill"></span><span class="b-val"><span data-f="census_reg_mape" data-fmt="pct1">8.8%</span></span></span></li>
-        <li><span class="b-label">House register, December 2024</span><span class="b-plot" data-bar="census_dopa_mape" data-max="35" style="--w:25.20%"><span class="b-fill"></span><span class="b-val"><span data-f="census_dopa_mape" data-fmt="pct1">8.8%</span></span></span></li>
+        <li><span class="b-label">Civil register, December 2024</span><span class="b-plot" data-bar="census_dopa_mape" data-max="35" style="--w:25.20%"><span class="b-fill"></span><span class="b-val"><span data-f="census_dopa_mape" data-fmt="pct1">8.8%</span></span></span></li>
         <li><span class="b-label">WorldPop 2025</span><span class="b-plot" data-bar="census_wp2025_mape" data-max="35" style="--w:54.74%"><span class="b-fill"></span><span class="b-val"><span data-f="census_wp2025_mape" data-fmt="pct1">19.2%</span></span></span></li>
         <li class="b-axis" aria-hidden="true"><span class="b-label"></span><span class="b-plot"><span class="axis-l end" data-scale="35" data-unit="%">35%</span></span></li>
       </ul>
       <p class="card-note">The census-adjusted layer matches the census by construction, so it is not shown.
-        The registry and the house register place people almost alike: <span data-f="d_reg_dopa_province" data-fmt="pct1">1.4%</span> of people would have to move
+        The registry and the civil register place people almost alike: <span data-f="d_reg_dopa_province" data-fmt="pct1">1.4%</span> of people would have to move
         between provinces for the two to match, and <span data-f="d_reg_dopa_district" data-fmt="pct1">3.3%</span> between districts.</p>
     </article>
 
@@ -273,13 +273,13 @@
     <p class="dl-now"><a class="btn-primary" href="bundle/provinces.csv" download>Province table (CSV)</a> <span class="dl-now-note">The table on this page, available now.</span></p>
     <p class="dl-status">Planned for Zenodo · DOI <span class="todo" title="Not yet reserved">❓</span> not yet reserved</p>
     <ul class="planned">
-      <li><span class="pl-name">Registry layer, 2020 and 2024</span><span class="pl-meta">GeoTIFF, about 100 m</span></li>
-      <li><span class="pl-name">UCS layer, 2020 and 2024</span><span class="pl-meta">GeoTIFF, about 100 m</span></li>
+      <li><span class="pl-name">Registry layer, 2019 and 2024</span><span class="pl-meta">GeoTIFF, about 100 m</span></li>
+      <li><span class="pl-name">UCS layer, 2019 and 2024</span><span class="pl-meta">GeoTIFF, about 100 m</span></li>
       <li><span class="pl-name">Census-adjusted layer, 2025</span><span class="pl-meta">GeoTIFF, about 100 m</span></li>
       <li><span class="pl-name">Summary tables</span><span class="pl-meta">CSV</span></li>
     </ul>
     <!-- No copy button until the DOI exists -->
-    <p class="cite"><strong>Planned citation (once released):</strong> Sitthirat P, et al. GridPop: a population grid of Thailand from the NHSO beneficiary registry, 2020–2025 [data set].
+    <p class="cite"><strong>Planned citation (once released):</strong> Sitthirat P, et al. GridPop: a population grid of Thailand from the NHSO beneficiary registry, 2019–2025 [data set].
       Zenodo; [year of release]. doi:10.5281/zenodo.<span class="todo">❓</span></p>
     <p class="cite">Code (MIT licence): the GridPop repository of the Health Policy and Systems Research team, Ramathibodi <span class="todo">❓</span> not yet public.</p>
     <p class="cite">The unit-level NHSO counts (by unit, right, sex and age) were obtained under a memorandum of understanding on data exchange for research and are not redistributed.
@@ -292,9 +292,9 @@
       <div>
         <h3>Data</h3>
         <ul>
-          <li>NHSO beneficiary registry, June 2020 and December 2024: registrants by unit, right, sex and age (aggregate counts, no individuals), obtained under a memorandum of understanding
+          <li>NHSO beneficiary registry, December 2019 and December 2024: registrants by unit, right, sex and age (aggregate counts, no individuals), obtained under a memorandum of understanding
             on data exchange for research. These unit-level counts are not redistributed; this page shows only their totals by province and modelled 1 km estimates.</li>
-          <li>House register (Department of Provincial Administration) by village, to train the weights and to check them.</li>
+          <li>Civil register (Department of Provincial Administration) by village, to train the weights and to check them.</li>
           <li>2025 Population and Housing Census (National Statistical Office), people by province of usual residence, 1 April 2025.</li>
           <li>Buildings: Google Open Buildings, gridded by WorldPop. Roads: OpenStreetMap. Urbanisation: GHSL. Night-time lights: VIIRS.</li>
           <li>For comparison: WorldPop 2020 (constrained and UN-adjusted: people placed only in mapped settlements, scaled to the UN national total)
@@ -307,9 +307,9 @@
           <li>Grid: about 100 m (3 arc-seconds). Only cells with at least one building hold people.</li>
           <li>Totals the grid must match: members of the UCS and people with unresolved status and rights (STP), by the district of their main unit
             (Bangkok as one zone; <span data-f="zones2024" data-fmt="int">877</span> zones in 2024); every other right, by province. The UCS layer holds UCS members only.</li>
-          <li>Weights: a model of people per building (a random forest; Stevens et al. 2015), trained on the house register's tambon counts, from building, road, urbanisation and night-time light covariates.</li>
-          <li>Hold-out test against the house register's tambon counts: the root mean square error was <span data-f="holdout_forest_pct_rmse" data-fmt="pct1">26.5%</span> of the mean tambon for the model and
-            <span data-f="holdout_bcount_pct_rmse" data-fmt="pct1">32.5%</span> for building counts alone; the model's R² was <span data-f="holdout_forest_r2" data-fmt="dec3">0.934</span>.</li>
+          <li>Weights: a model of people per building (a random forest; Stevens et al. 2015), trained on the civil register's tambon counts, from building, road, urbanisation and night-time light covariates.</li>
+          <li>Hold-out test against the civil register's tambon counts: the root mean square error was <span data-f="holdout_forest_pct_rmse" data-fmt="pct1">27.0%</span> of the mean tambon for the model and
+            <span data-f="holdout_bcount_pct_rmse" data-fmt="pct1">33.9%</span> for building counts alone; the model's R² was <span data-f="holdout_forest_r2" data-fmt="dec3">0.931</span>.</li>
           <li>Census-adjusted layer: each province scaled by its census count divided by its registry count; the registry's placement within the province is kept.</li>
           <li>This page: grid cells summed in blocks of ten by ten to 30 arc-seconds (about 1 km) and rounded to the nearest 10 people. Cells with fewer than 10 are shown as such.
             Zoomed out, the map and the tooltip show the average per 1 km cell over larger blocks, from the rounded cells, rounded to the nearest 10 again;

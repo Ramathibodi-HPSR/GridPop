@@ -10,9 +10,9 @@
   const BREAKS = [10, 50, 100, 250, 500, 1000, 2500, 5000, 10000];   // people per 1 km cell
   const TICKS = [0, 2, 5, 8];                                          // the breaks the legend labels
   const LAYERS = {
-    reg2020: { src: "registry", year: 2020, name: "Registry, June 2020", short: "Registry, Jun 2020", col: "reg2020" },
+    reg2019: { src: "registry", year: 2019, name: "Registry, December 2019", short: "Registry, Dec 2019", col: "reg2019" },
     reg2024: { src: "registry", year: 2024, name: "Registry, December 2024", short: "Registry, Dec 2024", col: "reg2024" },
-    ucs2020: { src: "ucs", year: 2020, name: "UCS members, June 2020", short: "UCS members, Jun 2020", col: "ucs2020" },
+    ucs2019: { src: "ucs", year: 2019, name: "UCS members, December 2019", short: "UCS members, Dec 2019", col: "ucs2019" },
     ucs2024: { src: "ucs", year: 2024, name: "UCS members, December 2024", short: "UCS members, Dec 2024", col: "ucs2024" },
     cen2025: { src: "census", year: 2025, name: "Census-adjusted, 2025", short: "Census-adjusted, 2025", col: "census2025" },
     wp2020: { src: "worldpop", year: 2020, name: "WorldPop 2020", short: "WorldPop 2020", col: "wp2020" },
@@ -482,13 +482,13 @@
       now: { note: "People placed in each province. UCS members: members of the Universal Coverage Scheme (the gold card). Census: 1 April 2025, by usual residence; the census-adjusted layer matches it in every province.",
         cols: [["reg2024", "Registry, Dec 2024", "int"], ["ucs2024", "UCS members, Dec 2024", "int"], ["census2025", "Census, Apr 2025", "int", "= census-adjusted layer"],
           ["factor", "Census / registry", "dec2"], ["wp2025", "WorldPop 2025", "int"]] },
-      y2020: { note: "People placed in each province, June 2020 registry, beside WorldPop 2020. UCS members: members of the Universal Coverage Scheme (the gold card).",
-        cols: [["reg2020", "Registry, Jun 2020", "int"], ["ucs2020", "UCS members, Jun 2020", "int"], ["wp2020", "WorldPop 2020", "int"]] },
+      y2019: { note: "People placed in each province, December 2019 registry, beside WorldPop 2020. UCS members: members of the Universal Coverage Scheme (the gold card).",
+        cols: [["reg2019", "Registry, Dec 2019", "int"], ["ucs2019", "UCS members, Dec 2019", "int"], ["wp2020", "WorldPop 2020", "int"]] },
       access: { note: "Share of people within 2 km, in a straight line, of a public primary care unit (NHSO class P, 2026 registry), under each layer.",
         cols: [["access2_reg2024", "Registry, Dec 2024", "pct1"], ["access2_ucs2024", "UCS members, Dec 2024", "pct1"], ["access2_cen2025", "Census-adjusted, 2025", "pct1"],
           ["access2_wp2020", "WorldPop 2020", "pct1"], ["access2_wp2025", "WorldPop 2025", "pct1"]] },
     };
-    const LAYER_COL = { reg2020: ["reg2020"], reg2024: ["reg2024", "access2_reg2024"], ucs2020: ["ucs2020"], ucs2024: ["ucs2024", "access2_ucs2024"],
+    const LAYER_COL = { reg2019: ["reg2019"], reg2024: ["reg2024", "access2_reg2024"], ucs2019: ["ucs2019"], ucs2024: ["ucs2024", "access2_ucs2024"],
       cen2025: ["census2025", "access2_cen2025"], wp2020: ["wp2020", "access2_wp2020"], wp2025: ["wp2025", "access2_wp2025"] };
     const table = document.getElementById("prov-table");
     const thead = table.tHead; const tbody = table.tBodies[0];

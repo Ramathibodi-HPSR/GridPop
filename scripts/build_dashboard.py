@@ -44,9 +44,9 @@ ROUND_TO = 10        # people; cells under this are shown as "fewer than 10"
 
 # The map layers, in the order of the layer picker
 LAYERS = [
-    {"key": "reg2020", "source": "registry", "year": 2020, "file": "gridpop_2020_all.tif"},
+    {"key": "reg2019", "source": "registry", "year": 2019, "file": "gridpop_2019_all.tif"},
     {"key": "reg2024", "source": "registry", "year": 2024, "file": "gridpop_2024_all.tif"},
-    {"key": "ucs2020", "source": "ucs", "year": 2020, "file": "gridpop_2020_uc.tif"},
+    {"key": "ucs2019", "source": "ucs", "year": 2019, "file": "gridpop_2019_uc.tif"},
     {"key": "ucs2024", "source": "ucs", "year": 2024, "file": "gridpop_2024_uc.tif"},
     {"key": "cen2025", "source": "census", "year": 2025, "file": "gridpop_2025_resident.tif"},
     {"key": "wp2020", "source": "worldpop", "year": 2020, "path": WORLDPOP_2020},
@@ -76,7 +76,7 @@ def jread(name):
 # ---------------------------------------------------------------- facts
 
 def population_facts(names):
-    for year in (2020, 2024):
+    for year in (2019, 2024):
         s = jread(f"04_summary_{year}.json")
         src = f"output/04_summary_{year}.json"
         fact(f"reg{year}_registry", s["nhso_total"], src, "nhso_total")
@@ -115,9 +115,9 @@ def errors(pred, obs):
 
 
 def accuracy_facts():
-    # Hold-out: DOPA 2020 district totals spread to tambons, against DOPA tambon counts
-    v3 = pd.read_csv(VAL / "v3_tambon_2020.csv", index_col=0)
-    src = "output/validation/v3_tambon_2020.csv"
+    # Hold-out: DOPA December 2019 district totals spread to tambons, against DOPA tambon counts
+    v3 = pd.read_csv(VAL / "v3_tambon_2019.csv", index_col=0)
+    src = "output/validation/v3_tambon_2019.csv"
     obs = v3.dopa.to_numpy()
     fact("holdout_tambons", len(v3), src, "rows")
     for key, col in [("forest", "rf_per_building_province_cv"), ("bcount", "building_count"),
@@ -172,7 +172,7 @@ def access_facts():
 # ---------------------------------------------------------------- provinces
 
 def province_table(names):
-    p20 = pd.read_csv(VAL / "province_2020.csv", dtype={"tambon": str}).set_index("tambon")
+    p20 = pd.read_csv(VAL / "province_2019.csv", dtype={"tambon": str}).set_index("tambon")
     p24 = pd.read_csv(VAL / "province_2024.csv", dtype={"tambon": str}).set_index("tambon")
     rf = pd.read_csv(VAL / "resident_factors.csv", index_col=0)
     rf.index = rf.index.astype(str)
@@ -181,8 +181,8 @@ def province_table(names):
     rows = []
     for code in p24.index:
         r = {"code": code, "name": names[code],
-             "reg2020": float(p20.loc[code, "nhso"]), "reg2024": float(p24.loc[code, "nhso"]),
-             "ucs2020": float(p20.loc[code, "uc"]), "ucs2024": float(p24.loc[code, "uc"]),
+             "reg2019": float(p20.loc[code, "nhso"]), "reg2024": float(p24.loc[code, "nhso"]),
+             "ucs2019": float(p20.loc[code, "uc"]), "ucs2024": float(p24.loc[code, "uc"]),
              "census2025": float(p24.loc[code, "census"]), "factor": float(rf.loc[code, "factor"]),
              "wp2020": float(p20.loc[code, "worldpop"]), "wp2025": float(p24.loc[code, "worldpop"])}
         for key in ("reg2024", "ucs2024", "cen2025", "wp2020", "wp2025"):
@@ -246,6 +246,10 @@ def province_index(geo, T, shape, codes):
 def build_layers(T, shape, prov_codes, geo):
     out = DOCS / "bundle" / "grid"
     out.mkdir(parents=True, exist_ok=True)
+    # drop layer files of earlier builds that no layer produces now (the early year moved to 2019 on 26 Nov 2026)
+    for old in out.glob("*.u16.gz"):
+        if old.name.split(".")[0] not in {L["key"] for L in LAYERS}:
+            old.unlink()
     meta = {"block_deg": T.a * BLOCK, "lon0": T.c, "lat0": T.f,
             "rows": -(-shape[0] // BLOCK), "cols": -(-shape[1] // BLOCK),
             "round_to": ROUND_TO, "layers": {}}
@@ -356,10 +360,10 @@ def main():
 
     (DOCS / "bundle" / "grid" / "meta.json").write_text(json.dumps(meta, indent=1))
     (DOCS / "bundle" / "provinces.json").write_text(json.dumps(rows, indent=0))
-    cols = ["code", "name", "reg2020", "reg2024", "ucs2020", "ucs2024", "census2025", "factor", "wp2020", "wp2025",
+    cols = ["code", "name", "reg2019", "reg2024", "ucs2019", "ucs2024", "census2025", "factor", "wp2020", "wp2025",
             "access2_reg2024", "access2_ucs2024", "access2_cen2025", "access2_wp2020", "access2_wp2025"]
     df = pd.DataFrame(rows)[cols]
-    for c in ["reg2020", "reg2024", "ucs2020", "ucs2024", "census2025", "wp2020", "wp2025"]:
+    for c in ["reg2019", "reg2024", "ucs2019", "ucs2024", "census2025", "wp2020", "wp2025"]:
         df[c] = df[c].round().astype("int64")
     df["factor"] = df.factor.round(4)
     for c in cols[10:]:

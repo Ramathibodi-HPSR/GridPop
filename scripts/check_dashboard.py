@@ -57,7 +57,7 @@ def expected_facts():
     """Each fact computed a second time, from the source files, without the build's code."""
     e = {}
     j = lambda n: json.loads((OUT / n).read_text())
-    for y in (2020, 2024):
+    for y in (2019, 2024):
         s = j(f"04_summary_{y}.json")
         e[f"reg{y}_registry"] = s["nhso_total"]
         e[f"reg{y}_placed"] = s["placed_nhso"]
@@ -88,7 +88,7 @@ def expected_facts():
     e["wp2020_placed"] = sm["worldpop_tha_ppp_2020_UNadj_constrained_total"]
     e["wp2025_placed"] = sm["worldpop_tha_pop_2025_CN_100m_R2025A_v1_total"]
 
-    v3 = pd.read_csv(VAL / "v3_tambon_2020.csv")
+    v3 = pd.read_csv(VAL / "v3_tambon_2019.csv")
     obs = v3["dopa"].to_numpy(float)
     e["holdout_tambons"] = len(v3)
 
@@ -138,7 +138,7 @@ def expected_facts():
 
 def pipeline_rounded(sm, acc):
     """Facts the pipeline also reports, rounded to 2 decimals (percentages) or 4 (fractions)."""
-    v3, v1, v4 = sm["V3_2020"], sm["V1_2024"], sm["V4_2024"]
+    v3, v1, v4 = sm["V3_2019"], sm["V1_2024"], sm["V4_2024"]
     acc = acc[acc.network == "class_P"].set_index("layer").within_2km_pct
     return {
         "holdout_forest_median_ape": v3["rf_per_building_province_cv"]["median_APE"],
@@ -177,7 +177,7 @@ def check_facts():
     for k, v in pipeline_rounded(sm, acc).items():
         if abs(facts[k] - v) > 0.0051:
             fail(f"fact {k} = {facts[k]:.4f} does not round to the pipeline's {v}")
-    r2 = sm["V3_2020"]["rf_per_building_province_cv"]["R2"]
+    r2 = sm["V3_2019"]["rf_per_building_province_cv"]["R2"]
     if abs(facts["holdout_forest_r2"] - r2) > 0.00006:
         fail(f"fact holdout_forest_r2 = {facts['holdout_forest_r2']:.5f} does not round to the pipeline's {r2}")
     print(f"facts: {len(e)} recomputed from output/, {len(pipeline_rounded(sm, acc)) + 1} also against the pipeline's rounded summaries")
@@ -359,16 +359,16 @@ def check_provinces():
         for k, v in r.items():
             if k in ("code", "name"):
                 continue
-            nd = 0 if k in ("reg2020", "reg2024", "ucs2020", "ucs2024", "census2025", "wp2020", "wp2025") else 4 if k == "factor" else 2
+            nd = 0 if k in ("reg2019", "reg2024", "ucs2019", "ucs2024", "census2025", "wp2020", "wp2025") else 4 if k == "factor" else 2
             if abs(round(v, nd) - c[k]) > 10 ** -nd / 2 + 1e-9:
                 fail(f"provinces.csv {r['code']} {k}: {c[k]} vs {v}")
         # the smallest number of people any row describes (privacy: no small counts)
-        if min(r["reg2020"], r["reg2024"], r["ucs2020"], r["ucs2024"]) < 1000:
+        if min(r["reg2019"], r["reg2024"], r["ucs2019"], r["ucs2024"]) < 1000:
             fail(f"provinces: {r['name']} has a registry total under 1,000")
     if BUNDLE_ONLY:
         print(f"provinces: {len(rows)} rows, csv matches json")
         return
-    p20 = pd.read_csv(VAL / "province_2020.csv", dtype={"tambon": str}).set_index("tambon")
+    p20 = pd.read_csv(VAL / "province_2019.csv", dtype={"tambon": str}).set_index("tambon")
     p24 = pd.read_csv(VAL / "province_2024.csv", dtype={"tambon": str}).set_index("tambon")
     rf = pd.read_csv(VAL / "resident_factors.csv")
     rf = rf.set_index(rf.iloc[:, 0].astype(str))
@@ -382,8 +382,8 @@ def check_provinces():
         fail("provinces.json does not list exactly the provinces of province_2024.csv")
     for r in rows:
         code = r["code"]
-        want = {"name": names[code], "reg2020": p20.at[code, "nhso"], "reg2024": p24.at[code, "nhso"],
-                "ucs2020": p20.at[code, "uc"], "ucs2024": p24.at[code, "uc"], "census2025": p24.at[code, "census"],
+        want = {"name": names[code], "reg2019": p20.at[code, "nhso"], "reg2024": p24.at[code, "nhso"],
+                "ucs2019": p20.at[code, "uc"], "ucs2024": p24.at[code, "uc"], "census2025": p24.at[code, "census"],
                 "factor": rf.at[code, "census"] / rf.at[code, "registered"],
                 "wp2020": p20.at[code, "worldpop"], "wp2025": p24.at[code, "worldpop"]}
         for k, lay in layer.items():
@@ -447,7 +447,7 @@ def check_grid():
 
 EXPECTED = {"index.html", "app.js", "style.css", "bundle/facts.json", "bundle/provinces.json",
             "bundle/provinces.csv", "bundle/provinces.geojson", "bundle/grid/meta.json", "bundle/grid/province.u8.gz"} | \
-           {f"bundle/grid/{k}.u16.gz" for k in ("reg2020", "reg2024", "ucs2020", "ucs2024", "cen2025", "wp2020", "wp2025")}
+           {f"bundle/grid/{k}.u16.gz" for k in ("reg2019", "reg2024", "ucs2019", "ucs2024", "cen2025", "wp2020", "wp2025")}
 
 
 def check_files():
@@ -487,12 +487,13 @@ def check_files():
         # the unplaced breakdown, whose "other" part is a single-digit group
         # (every number on the page is a fact, check 3, so the facts are what to search)
         whole = {round(x) for x in facts.values() if isinstance(x, (int, float)) and float(x).is_integer()}
-        for y in (2020, 2024):
+        for y in (2019, 2024):
             s = json.loads((OUT / f"04_summary_{y}.json").read_text())
             pl, un = s["placed"], s["unplaced"]
             # every part and pair below the registry's own placed and unplaced totals (which may show)
             parts = {pl["stp"], pl["other"], pl["uc"] + un["UC"], pl["stp"] + un["STP"], pl["other"] + un["OTHER"],
-                     un["UC"], un["STP"], un["OTHER"], un["UC"] + un["STP"], un["UC"] + un["OTHER"], un["STP"] + un["OTHER"]}
+                     un["UC"], un["STP"], un["OTHER"], un["UC"] + un["STP"], un["UC"] + un["OTHER"], un["STP"] + un["OTHER"],
+                     s.get("moved_to_province_pool", 0)}
             parts -= {sum(un.values())}
             if parts & whole:
                 fail(f"a published fact equals a part of the registry before or outside placement ({y})")

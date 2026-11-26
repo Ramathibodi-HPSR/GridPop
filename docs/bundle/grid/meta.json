@@ -6,35 +6,35 @@
  "cols": 996,
  "round_to": 10,
  "layers": {
-  "reg2020": {
-   "file": "bundle/grid/reg2020.u16.gz",
+  "reg2019": {
+   "file": "bundle/grid/reg2019.u16.gz",
    "cells": 465003,
-   "cells_under": 136928,
-   "shown_sum": 66502280,
-   "source_file": "gridpop_2020_all.tif",
+   "cells_under": 137990,
+   "shown_sum": 66424380,
+   "source_file": "gridpop_2019_all.tif",
    "source": "registry",
-   "year": 2020,
-   "total": 67092268
+   "year": 2019,
+   "total": 67017300
   },
   "reg2024": {
    "file": "bundle/grid/reg2024.u16.gz",
    "cells": 465003,
-   "cells_under": 135641,
-   "shown_sum": 66498620,
+   "cells_under": 135644,
+   "shown_sum": 66498570,
    "source_file": "gridpop_2024_all.tif",
    "source": "registry",
    "year": 2024,
    "total": 67086560
   },
-  "ucs2020": {
-   "file": "bundle/grid/ucs2020.u16.gz",
+  "ucs2019": {
+   "file": "bundle/grid/ucs2019.u16.gz",
    "cells": 464843,
-   "cells_under": 162114,
-   "shown_sum": 46820030,
-   "source_file": "gridpop_2020_uc.tif",
+   "cells_under": 163340,
+   "shown_sum": 46764290,
+   "source_file": "gridpop_2019_uc.tif",
    "source": "ucs",
-   "year": 2020,
-   "total": 47474104
+   "year": 2019,
+   "total": 47425352
   },
   "ucs2024": {
    "file": "bundle/grid/ucs2024.u16.gz",
@@ -49,8 +49,8 @@
   "cen2025": {
    "file": "bundle/grid/cen2025.u16.gz",
    "cells": 465003,
-   "cells_under": 138479,
-   "shown_sum": 69677620,
+   "cells_under": 138480,
+   "shown_sum": 69677580,
    "source_file": "gridpop_2025_resident.tif",
    "source": "census",
    "year": 2025,

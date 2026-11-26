@@ -23,13 +23,18 @@ cd pipeline
 ../.venv/bin/python 02_covariates.py # covariates on settled cells (~1 min)
 ../.venv/bin/python 03_weights.py    # random-forest weights, 2020 and 2024 (~1.5 min)
 ../.venv/bin/python 04_allocate.py   # NHSO counts spread within control units (~1.5 min)
-../.venv/bin/python 05_validate.py   # comparisons and hold-out test (~10 min)
-../.venv/bin/python 06_access.py     # PC-Map access under each population layer
-../.venv/bin/python 07_figures.py    # paper figures
+../.venv/bin/python 05_validate.py   # comparisons and hold-out test (~4 min)
 ../.venv/bin/python 08_resident.py   # second layer: registry grid adjusted to the 2025 census
+../.venv/bin/python 06_access.py     # PC-Map access under each population layer (after 08: it reads the census-adjusted layer)
+../.venv/bin/python 07_figures.py    # paper figures
 ../.venv/bin/python 09_holdout_extra.py   # province, Bangkok and 2024 hold-out tests
 ../.venv/bin/python 10_covariate_test.py  # night-time lights and built-up volume, added one at a time (~10 min)
+../.venv/bin/python 11_uncertainty.py     # tambon prediction intervals (conformal) and 95% intervals for the 2 km shares (~10 min)
+../.venv/bin/python 12_households_test.py # houses per tambon as a covariate, with the leakage check and a census test
+../.venv/bin/python ../scripts/diff_draft3_numbers.py  # every number of paper draft 3: v1 run against the current one
 ```
+
+Run 08 before 06; once, the run behind draft 3 had them the other way round, which left stale access figures. The v2 run of 25–26 Nov 2026 (December 2020 registry, PC-Map facility list, no Nong Khai–Bueng Kan merge) is logged in `output/run_v2_20261125.log`; the outputs behind draft 3 are kept in `output/xx_v1_20261125/` and `data/interim/xx_v1_20261125/`.
 
 - **Grid:** 3 arc-seconds (about 90 m), the grid of WorldPop's building rasters; only cells with at least one Google building hold people.
 - **Control units:** UCS, WEL and STP registrants by the district of their main unit (Bangkok as one zone); every other right by its own province. Until 25 Nov 2026 Nong Khai and Bueng Kan were one unit, because a Bueng Kan hospital still carries Nong Khai's code; Percy dropped the merge, since that code only touches UCS and STP registrants (placed by the unit's district) and the other rights carry a correct province (a civil servant's follows the house registration).
@@ -73,6 +78,7 @@ Since 2026-11-24 the inputs that cannot be downloaded again live on the Mac mini
 | `nhso_pop_202012.csv`, `nhso_pop_2024.csv` | Registered population by month, right, province, unit, sex and age (aggregate), December 2020 and December 2024. The pipeline uses these two since 25 Nov 2026 (Percy): December 2020 matches the month of the house register. `nhso_pop_202012.csv` is the rows with `month_no` 202012 of HRH's `data/pop/nhso/pop.csv` (387,900,575 bytes, December 2010–2025); `nhso_pop_2024.csv` equals that file's 202412 rows (579,244 rows, checked 25 Nov 2026) | NHSO ❓ request or extract |
 | `nhso_pop_2020.csv` | The same for June 2020, used until 25 Nov 2026 (draft 3 of the paper); kept | NHSO |
 | `dopa_pop_2020.csv`, `dopa_pop_2024.csv`, `data_dict-dopa_pop_*.xlsx` | Registered population by village | Department of Provincial Administration, stat.bora.dopa.go.th |
+| `../HRH/data/pop/grand/pop_2020.xlsx`, `pop_2024.xlsx` (read in place, step 12 only) | DOPA year-end registered population and houses (จำนวนบ้าน) by tambon, Dec 2563 and Dec 2567. Tambon populations and houses equal the `dopa_pop_*.csv` files, tambon for tambon (checked 26 Nov 2026) | Department of Provincial Administration, through the HRH project |
 | `hosmap_2026-11-20.csv` | NHSO unit registry of 20 Nov 2026, the one the pipeline uses since 25 Nov 2026 (Percy): copied from PC-Map `data/raw/`, archived in PC-Map's Zenodo release (https://doi.org/10.5281/zenodo.24533162). It holds every unit of the 2020 and 2024 registries; against `hosmap_gis.csv` one unit changes district | NHSO, through PC-Map |
 | `hosmap.csv` (2025-09-12), `hosmap_gis.csv` (2025-09-18) | Earlier NHSO unit registry snapshots, used until 25 Nov 2026. `hosmap_gis` has missing coordinates filled by Google geocoding in oneID `gis.ipynb` | NHSO |
 | `tha_adm.zip` | OCHA/RTSD boundaries, release 2022-01-21 (375,766,584 bytes) | HDX `cod-ab-tha`. HDX republished the set in Jan 2026 as `tha_admin_boundaries.shp.zip`, so this exact file may no longer be downloadable |

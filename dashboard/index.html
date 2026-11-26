@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0f15">
-  <meta name="description" content="GridPop: a population grid of Thailand at about 100 m (3 arc-seconds), built from the NHSO health-insurance registry, with a layer matched to the 2025 census, compared with WorldPop. Shown at 1 km.">
+  <meta name="description" content="GridPop: a gridded population of Thailand at about 100 m (3 arc-seconds), built from the NHSO healthcare beneficiary registry, with a layer matched to the 2025 census, compared with WorldPop. Shown at 1 km.">
   <!-- Built by scripts/build_dashboard.py from dashboard/index.html: every number is filled in from bundle/facts.json. Do not edit docs/ by hand. -->
   <title>GridPop · Registered here, living there</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +16,7 @@
 <body>
   <a class="skip" href="#explore">Skip to the map</a>
   <header class="topbar">
-    <a class="brand" href="#top"><span class="brand-name">GridPop</span><span class="brand-long"> · Thailand Population Grid</span></a>
+    <a class="brand" href="#top"><span class="brand-name">GridPop</span><span class="brand-long"> · Gridded Population of Thailand</span></a>
     <nav class="toc" aria-label="Sections">
       <a href="#explore">Map</a>
       <a href="#provinces">Provinces</a>
@@ -32,9 +32,9 @@
   <main id="main">
   <section class="hero container" id="top">
     <div class="hero-main">
-      <p class="kicker">GridPop · NHSO beneficiary registry · 2019–2025</p>
+      <p class="kicker">GridPop · NHSO healthcare beneficiary registry · 2019–2025</p>
       <h1>Registered here, living there</h1>
-      <p class="hero-sub">A population grid of Thailand at about 100 m (3 arc-seconds), built from the health-insurance registry and checked against the civil register, WorldPop and the 2025 census.</p>
+      <p class="hero-sub">A gridded population of Thailand at about 100 m (3 arc-seconds), built from the healthcare beneficiary registry and checked against the civil register, WorldPop and the 2025 census.</p>
       <p class="byline">Peerasit Sitthirat et al. · Health Policy and Systems Research, Ramathibodi · Built <span data-f="built" data-fmt="raw"></span> · v0.1, preliminary</p>
       <p class="lede">The National Health Security Office (NHSO) registry lists everyone with a health-insurance right and the unit they are registered with.
         GridPop spreads its registrants (<span data-f="reg2024_placed" data-fmt="m2"></span> in December 2024) over the buildings of each district and makes three layers from them:
@@ -335,7 +335,7 @@
       <div>
         <h3>Data</h3>
         <ul>
-          <li>NHSO beneficiary registry, December 2019 and December 2024: registrants by unit, right, sex and age (aggregate counts, no individuals), obtained under a memorandum of understanding
+          <li>NHSO healthcare beneficiary registry, December 2019 and December 2024: registrants by unit, right, sex and age (aggregate counts, no individuals), obtained under a memorandum of understanding
             on data exchange for research. These unit-level counts are not redistributed; this page shows only their totals by province and modelled 1 km estimates.</li>
           <li>Civil register (Department of Provincial Administration) by village, to train the weights and to check them.</li>
           <li>2025 Population and Housing Census (National Statistical Office), people by province of usual residence, 1 April 2025.</li>

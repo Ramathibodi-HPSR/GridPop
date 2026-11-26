@@ -1,7 +1,7 @@
 
 # GridPop
 
-A 100 m gridded population of Thailand built from the NHSO beneficiary registry: every right in the main grid, and a separate layer for the Universal Coverage Scheme (UC). Registry counts are spread over the grid by a random-forest dasymetric model with building, road and urbanisation covariates, and compared with the DOPA civil registry, WorldPop and the 2020 census. The 2025 notebooks (UC only) are kept for the record.
+A 100 m gridded population of Thailand built from the NHSO healthcare beneficiary registry: every right in the main grid, and a separate layer for the Universal Coverage Scheme (UC). Registry counts are spread over the grid by a random-forest dasymetric model with building, road and urbanisation covariates, and compared with the DOPA civil registry, WorldPop and the 2020 census. The 2025 notebooks (UC only) are kept for the record.
 
 Health Policy and Systems Research (HPSR) Unit, Faculty of Medicine Ramathibodi Hospital, Mahidol University.
 

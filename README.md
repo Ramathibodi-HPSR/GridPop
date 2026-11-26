@@ -135,12 +135,15 @@ git apply ../GridPop/patches/pypopRF-1277a23-cli-version.patch
 
 The patch hard-codes the CLI version string, because `from pypopRF import __version__` failed in that install.
 
-## Dashboard (since 2026-11-25, not yet public)
+## Dashboard and data release (public since 2026-11-26)
 
 A static page in `docs/`, built from the pipeline outputs, in the look of the PC-Map dashboard:
-the grid at 1 km with a layer picker (registry 2020 and 2024, UCS 2020 and 2024, census-adjusted 2025,
-WorldPop 2020 and 2025), a province table, the headline accuracy figures, the 2 km access figures and
-download buttons for the Zenodo release (DOI not yet reserved).
+the grid at 1 km with a layer picker (registry December 2019 and 2024, UCS December 2019 and 2024, census-adjusted
+2025, WorldPop 2020 and 2025) and a tab that maps the difference between any two layers, a province table, the
+headline accuracy figures, the 2 km access figures and links to the Zenodo record.
+
+- Dashboard: https://ramathibodi-hpsr.github.io/GridPop/ (GitHub Pages, published by the manual workflow `.github/workflows/pages.yml`)
+- Data: https://doi.org/10.5281/zenodo.24563784 (version 1.0; all versions: https://doi.org/10.5281/zenodo.24563783), built by `scripts/build_release.py`
 
 ```bash
 .venv/bin/python scripts/build_dashboard.py    # writes docs/ from output/ (~30 s)
@@ -161,11 +164,10 @@ python3 -m http.server 8817 --bind 127.0.0.1 --directory docs   # preview at htt
   display rule for model estimates, not the safeguard. Province totals are the smallest areas with exact registry sums.
 - The page reads nothing from `data/`. The build reads no NHSO input; it reads the pipeline's `output/` and one public
   file under `data/`, the WorldPop 2025 raster (`data/gridded_pop/worldpop/`), and writes only its file name.
-- Before anything from GridPop goes public: each Zenodo file gets its own review. NHSO publishes registry counts by
-  right and main contracting unit for every province itself (UC Info, https://ucinfo.nhso.go.th/ucinfo, report 04), and
-  Percy ruled on 25 Nov 2026 that releasing the grid raises no MOU problem. The notebooks' saved outputs (counts by
-  district, the same public figures) are cleared in a new commit when Percy orders the first push (his decision,
-  25 Nov 2026); the history is not rewritten.
+- Release (Percy, 26 Nov 2026): each Zenodo file gets its own privacy review before upload (Heimdall reviewed version 1.0).
+  NHSO publishes registry counts by right and main contracting unit for every province itself (UC Info,
+  https://ucinfo.nhso.go.th/ucinfo, report 04), and Percy ruled on 25 Nov 2026 that releasing the grid raises no MOU
+  problem. The notebooks' saved outputs were cleared before the first push; the history was not rewritten.
 - `--bundle-only` runs the checks that need only `docs/` (for CI, where `output/` does not exist). The privacy value
   guard and the recomputation from `output/` run only in the full check, so run the full check on the Mac that holds
   `output/` before every publication.

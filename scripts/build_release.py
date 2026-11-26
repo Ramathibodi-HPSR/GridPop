@@ -2,8 +2,8 @@
 
   .venv/bin/python scripts/build_release.py
 
-Copies the released grids under plain names, builds the summary tables in
-release/tables/ (tambon, district, province; 90% prediction intervals for the
+Copies the released grids under plain names, builds the summary tables
+(tambon, district, province; 90% prediction intervals for the
 December 2019 and 2024 tambon counts, recipe from the paper session, 26 Nov
 2026), and writes SHA256SUMS.txt and README.txt. Nothing here is uploaded; Percy orders the upload and publication,
 and Heimdall reviews every file first.
@@ -62,8 +62,8 @@ Files
   GridPop_census-adjusted_2025.tif  the registry layer of December 2024, scaled in each
                                     province to the 2025 Population and Housing Census
                                     (1 April 2025); placement within provinces kept
-  tables/                           summary tables by tambon, district and province
-                                    (see tables/README.txt)
+  gridpop_tambon.csv, gridpop_district.csv, gridpop_province.csv
+                                    summary tables (see README_tables.txt)
   SHA256SUMS.txt                    checksums
 
 Grid
@@ -162,8 +162,7 @@ def build_tables():
     cols.append("census_adjusted_2025")
     if t[cols].isna().any().any():
         sys.exit("tambon table: missing values")
-    out = REL / "tables"
-    out.mkdir(exist_ok=True)
+    out = REL  # Zenodo keeps files flat: the tables sit beside the grids
     keep = ["adm3_pcode", "name_th", "district_th", "province_th", "province_en"]
     tt = t[keep + cols].copy()
     tt[cols] = tt[cols].round().astype("int64")
@@ -175,7 +174,7 @@ def build_tables():
         g = t.groupby(by).agg({**{n: "first" for n in names}, **{k: "sum" for k in sums}}).reset_index()
         g[sums] = g[sums].round().astype("int64")
         g.to_csv(out / f"gridpop_{level}.csv", index=False)
-    (out / "README.txt").write_text(TABLES_README)
+    (out / "README_tables.txt").write_text(TABLES_README)
     print(f"tables: {len(tt)} tambons, columns {', '.join(cols)}")
 
 

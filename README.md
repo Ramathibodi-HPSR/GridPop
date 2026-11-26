@@ -34,7 +34,9 @@ cd pipeline
 ../.venv/bin/python ../scripts/diff_draft3_numbers.py  # every number of paper draft 3: v1 run against the current one
 ```
 
-Run 08 before 06; once, the run behind draft 3 had them the other way round, which left stale access figures. The v2 run of 25–26 Nov 2026 (December 2020 registry, PC-Map facility list, no Nong Khai–Bueng Kan merge) is logged in `output/run_v2_20261125.log`; the outputs behind draft 3 are kept in `output/xx_v1_20261125/` and `data/interim/xx_v1_20261125/`.
+Run 08 before 06; once, the run behind draft 3 had them the other way round, which left stale access figures. Runs and backups: v1, the run behind draft 3 (June 2020 registry), in `output/xx_v1_20261125/` and `data/interim/xx_v1_20261125/`; v2 (December 2020 registry, PC-Map facility list, no Nong Khai–Bueng Kan merge; log `output/run_v2_20261125.log`) in `output/xx_v2_20261126/` and `data/interim/xx_v2_20261126/`; v3, the current one (December 2019 for both registers; log `output/run_v3_20261126.log`). `output/` still holds v2's 2020-named files, which v3 does not overwrite.
+
+- **Years:** since 26 Nov 2026 (Percy) the paper's early year is December 2019 (31 Dec 2562) for both the registry and the house register, so that the two share a date; December 2020 held 1.5 million registrants with no right assigned (right code XXX, 2.25%, against 0.08% in December 2019). `config.EARLY` and `config.YEARS` set the years for every step. The 2019 counts use the 2020 night-time lights and built-up volume (no 2019 file is on disk; nothing was downloaded), the 2023 footprints, and WorldPop 2020 as the comparison layer.
 
 - **Grid:** 3 arc-seconds (about 90 m), the grid of WorldPop's building rasters; only cells with at least one Google building hold people.
 - **Control units:** UCS, WEL and STP registrants by the district of their main unit (Bangkok as one zone); every other right by its own province. Until 25 Nov 2026 Nong Khai and Bueng Kan were one unit, because a Bueng Kan hospital still carries Nong Khai's code; Percy dropped the merge, since that code only touches UCS and STP registrants (placed by the unit's district) and the other rights carry a correct province (a civil servant's follows the house registration).
@@ -51,6 +53,8 @@ Run 08 before 06; once, the run behind draft 3 had them the other way round, whi
 | `scripts/dasymetric.py` | Population models: random forest (`model_poprf`), linear (`model_poplr`), Bayesian (`model_pop_bayesian`, PyMC) |
 | `scripts/process.py` | Shared cleaning utilities, copied from oneID |
 | `scripts/check_repo_safety.py`, `.githooks/pre-commit` | Blocks commits of data, identifiers or files over 50 MB |
+| `scripts/nhso_month_from_hrh.py`, `scripts/dopa_csv_from_workbook.py` | Write one month of HRH's NHSO file, or one year of HRH's DOPA workbooks, in the format the pipeline reads |
+| `scripts/diff_draft3_numbers.py` | Every number of paper draft 3 recomputed from v1, v2 and v3 (`output/validation/v3_vs_draft3_numbers.csv`) |
 | `reference/covariates_2025-06.md` | Covariate sources of the notebooks, as written in June 2025 (moved out of `docs/`, which GitHub Pages serves) |
 | `dashboard/` | Source of the online dashboard: `index.html` (numbers left empty), `app.js`, `style.css`, province boundaries |
 | `scripts/build_dashboard.py`, `scripts/check_dashboard.py` | Build `docs/` from `output/`; check every number on the page against its source |
@@ -75,9 +79,10 @@ Since 2026-11-24 the inputs that cannot be downloaded again live on the Mac mini
 
 | File | What it is | Source |
 |---|---|---|
-| `nhso_pop_202012.csv`, `nhso_pop_2024.csv` | Registered population by month, right, province, unit, sex and age (aggregate), December 2020 and December 2024. The pipeline uses these two since 25 Nov 2026 (Percy): December 2020 matches the month of the house register. `nhso_pop_202012.csv` is the rows with `month_no` 202012 of HRH's `data/pop/nhso/pop.csv` (387,900,575 bytes, December 2010–2025); `nhso_pop_2024.csv` equals that file's 202412 rows (579,244 rows, checked 25 Nov 2026) | NHSO ❓ request or extract |
+| `nhso_pop_201912.csv`, `nhso_pop_2024.csv` | Registered population by month, right, province, unit, sex and age (aggregate), December 2019 and December 2024, the two the pipeline reads since 26 Nov 2026 (Percy). `nhso_pop_201912.csv` is the rows with `month_no` 201912 of HRH's `data/pop/nhso/pop.csv` (387,900,575 bytes, December 2010–2025), written by `scripts/nhso_month_from_hrh.py` (601,198 rows); `nhso_pop_2024.csv` equals that file's 202412 rows (579,244 rows, checked 25 Nov 2026) | NHSO ❓ request or extract |
+| `nhso_pop_202012.csv` | December 2020, the same way; used in v2 (25–26 Nov 2026); kept | NHSO |
 | `nhso_pop_2020.csv` | The same for June 2020, used until 25 Nov 2026 (draft 3 of the paper); kept | NHSO |
-| `dopa_pop_2020.csv`, `dopa_pop_2024.csv`, `data_dict-dopa_pop_*.xlsx` | Registered population by village | Department of Provincial Administration, stat.bora.dopa.go.th |
+| `dopa_pop_2019.csv`, `dopa_pop_2020.csv`, `dopa_pop_2024.csv`, `data_dict-dopa_pop_*.xlsx` | Registered population and houses by registry office and tambon (no village rows), 31 December. `dopa_pop_2019.csv` was written on 26 Nov 2026 from HRH's `data/pop/grand/pop_2019.xlsx` by `scripts/dopa_csv_from_workbook.py`, after the same route reproduced every row of the 2020 and 2024 CSVs (they add four registry-office subtotal rows that no step reads). `data_dict-dopa_pop_2020.xlsx` is not a readable workbook (not a zip file) | Department of Provincial Administration, stat.bora.dopa.go.th |
 | `../HRH/data/pop/grand/pop_2020.xlsx`, `pop_2024.xlsx` (read in place, step 12 only) | DOPA year-end registered population and houses (จำนวนบ้าน) by tambon, Dec 2563 and Dec 2567. Tambon populations and houses equal the `dopa_pop_*.csv` files, tambon for tambon (checked 26 Nov 2026) | Department of Provincial Administration, through the HRH project |
 | `hosmap_2026-11-20.csv` | NHSO unit registry of 20 Nov 2026, the one the pipeline uses since 25 Nov 2026 (Percy): copied from PC-Map `data/raw/`, archived in PC-Map's Zenodo release (https://doi.org/10.5281/zenodo.24533162). It holds every unit of the 2020 and 2024 registries; against `hosmap_gis.csv` one unit changes district | NHSO, through PC-Map |
 | `hosmap.csv` (2025-09-12), `hosmap_gis.csv` (2025-09-18) | Earlier NHSO unit registry snapshots, used until 25 Nov 2026. `hosmap_gis` has missing coordinates filled by Google geocoding in oneID `gis.ipynb` | NHSO |

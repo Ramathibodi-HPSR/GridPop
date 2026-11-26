@@ -30,7 +30,7 @@ import rasterio
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.model_selection import GroupKFold
 
-from config import GRID_TIF, INTERIM, NIGHT_LIGHTS, SEED
+from config import GRID_TIF, INTERIM, NIGHT_LIGHTS, SEED, YEARS
 
 N_TREES = 500
 # Production target, chosen by the hold-out test in 05_validate.py (V3)
@@ -40,8 +40,8 @@ TARGET = "per_building"
 def load_covariates(settled, year):
     """The 17 covariates of step 2 plus night-time lights for the year (VIIRS
     annual radiance, gas flares and volcanoes filtered, from WorldPop's
-    covariate archive; 2023 with the 2024 counts), missing values set to the
-    median. Percy chose to add the lights on 25 Nov 2026 after step 10 showed
+    covariate archive; 2023 with the 2024 counts, 2020 with the 2019 counts),
+    missing values set to the median. Percy chose to add the lights on 25 Nov 2026 after step 10 showed
     small gains outside Bangkok."""
     cov = pd.read_parquet(INTERIM / "covariates.parquet")
     with rasterio.open(GRID_TIF) as g, rasterio.open(NIGHT_LIGHTS[year]) as src:
@@ -105,7 +105,7 @@ def predict_weights(rf, cov, base, batch=1_000_000):
     return out
 
 
-def main(years=(2020, 2024)):
+def main(years=YEARS):
     settled = pd.read_parquet(INTERIM / "settled.parquet")
     tambons = pd.read_parquet(INTERIM / "tambons.parquet")
     dopa_all = pd.read_parquet(INTERIM / "dopa_tambon.parquet")
@@ -137,4 +137,4 @@ def main(years=(2020, 2024)):
 
 
 if __name__ == "__main__":
-    main(tuple(int(a) for a in sys.argv[1:]) or (2020, 2024))
+    main(tuple(int(a) for a in sys.argv[1:]) or YEARS)

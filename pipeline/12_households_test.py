@@ -2,8 +2,8 @@
 
 Percy asked (25 Nov 2026) to add the number of houses per tambon as a
 covariate. Source: DOPA's year-end counts, column จำนวนบ้าน (หลังคาเรือน), in
-HRH's data/pop/grand/pop_2020.xlsx (December 2563) and pop_2024.xlsx (December
-2567). Tambon rows only (province, registry-office and national rows have 0 in
+HRH's data/pop/grand/pop_<year>.xlsx for the years of config.YEARS (December
+2562 and 2567 since 26 Nov 2026; 2563 and 2567 in the first run). Tambon rows only (province, registry-office and national rows have 0 in
 the lower codes), summed by tambon code, since a tambon split between a
 district and a municipal registry office appears once per office.
 
@@ -14,7 +14,7 @@ Degree of Urbanisation shares):
 
 Each set is added to the production forest (the 18 covariates of step 3) and
 tested as step 10 tests night-time lights: district -> tambon,
-province -> tambon and Bangkok -> khwaeng, 2020 and 2024, forests fitted with
+province -> tambon and Bangkok -> khwaeng, both years, forests fitted with
 whole provinces held out, N_SEEDS seeds with the same folds, the district test
 broken down by footprint-density quintile.
 
@@ -50,7 +50,7 @@ import time
 import numpy as np
 import pandas as pd
 
-from config import BANGKOK, CENSUS_2025, HOUSES, INTERIM, OUT, SEED
+from config import BANGKOK, CENSUS_2025, HOUSES, INTERIM, OUT, SEED, YEARS
 
 w3 = importlib.import_module("03_weights")
 v = importlib.import_module("05_validate")
@@ -94,7 +94,7 @@ def main():
     out = {"sets": SETS, "n_seeds": N_SEEDS, "seeds": [SEED + k for k in range(N_SEEDS)],
            "judgeable_by_holdout": JUDGEABLE, "files": {}}
 
-    for year in (2020, 2024):
+    for year in YEARS:
         hh = read_houses(HOUSES[year])
         dopa = dopa_all[dopa_all.year == year]
         same = dopa.set_index("tambon")["pop"].reindex(hh.index)
@@ -187,7 +187,7 @@ def summarise(out):
     """Step 10's summary (mean, sd, min, max over seeds; change of the mean from
     the base set's mean), plus the same for the district test's density quintiles."""
     summ = t10.summarise(out)
-    for year in (2020, 2024):
+    for year in YEARS:
         key = f"district_to_tambon_{year}"
         base = out[key]["base"]
         for name, by_seed in out[key].items():

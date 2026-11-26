@@ -3,7 +3,7 @@
 (a) Prediction intervals for tambon counts in the hold-out tests
 
 The tests are those of steps 5 and 9: district totals and province totals
-spread to tambons, with the 2020 and the 2024 house register, by forests that
+spread to tambons, with the early (2019) and the 2024 house register, by forests that
 never saw the province they predict (GroupKFold over provinces, 5 folds,
 people per building, the production covariates, seed SEED). GroupKFold does not
 shuffle, so the folds, the forests and the point predictions are those of
@@ -101,7 +101,7 @@ import rasterio
 from scipy.spatial import cKDTree
 from sklearn.model_selection import GroupKFold
 
-from config import BANGKOK, CENSUS_2025, FACILITIES, GRID_TIF, INTERIM, OUT, SEED
+from config import BANGKOK, CENSUS_2025, FACILITIES, GRID_TIF, INTERIM, OUT, SEED, YEARS
 
 w3 = importlib.import_module("03_weights")
 v = importlib.import_module("05_validate")
@@ -407,7 +407,7 @@ def main():
                       "part_b_km": KM, "network": "class P, 2026, public, with coordinates (as step 6)"},
            "a_tambon_intervals": {}}
     signed24 = None
-    for year in (2020, 2024):
+    for year in YEARS:
         res, signed, quint, idx = part_a(year, cov_base, settled, tambons, dopa_all, keys, dens)
         out["a_tambon_intervals"].update(res)
         OUTFILE.write_text(json.dumps(out, indent=1))

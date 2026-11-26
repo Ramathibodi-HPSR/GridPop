@@ -35,7 +35,7 @@ import numpy as np
 import pandas as pd
 import rasterio
 
-from config import BANGKOK, GRID_TIF, INTERIM, OUT
+from config import BANGKOK, GRID_TIF, INTERIM, OUT, YEARS
 
 
 def spread(total_by_unit, unit_of_cell, w):
@@ -59,7 +59,7 @@ def write_grid(path, values, cells, profile):
         dst.write(a.reshape(H, W), 1)
 
 
-def main(years=(2020, 2024)):
+def main(years=YEARS):
     OUT.mkdir(exist_ok=True)
     with rasterio.open(GRID_TIF) as src:
         profile = src.profile
@@ -126,4 +126,4 @@ def main(years=(2020, 2024)):
 
 
 if __name__ == "__main__":
-    main(tuple(int(a) for a in sys.argv[1:]) or (2020, 2024))
+    main(tuple(int(a) for a in sys.argv[1:]) or YEARS)

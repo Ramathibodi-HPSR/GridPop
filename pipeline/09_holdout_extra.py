@@ -1,15 +1,17 @@
 """Step 9: hold-out tests added after review (Heimdall H18, H29), 25 Nov 2026.
 
 V3b  province totals spread to tambons (the step that places other rights and
-     all of Bangkok), DOPA 2020, forest fitted with whole provinces held out
-V3c  Bangkok's total spread over the whole city to its khwaeng (DOPA 2020)
+     all of Bangkok), DOPA of the early year (December 2019 since 26 Nov 2026;
+     2020 before), forest fitted with whole provinces held out
+V3c  Bangkok's total spread over the whole city to its khwaeng (the same year)
 V3d  district totals spread to tambons with DOPA 2024, against WorldPop
      R2025A 2025, which shares the grid's building footprints
 
 Each test compares the cross-validated forest (people per building), building
 counts alone and, where it exists, WorldPop rescaled to the same totals.
 
-Output: output/validation/holdout_extra.json
+Output: output/validation/holdout_extra.json, and holdout_extra_tambon.csv (each
+test's tambon predictions and house-register counts, unrounded; since 26 Nov 2026)
 """
 import json
 
@@ -18,7 +20,7 @@ import pandas as pd
 import rasterio
 from sklearn.model_selection import GroupKFold
 
-from config import BANGKOK, GRID_TIF, INTERIM, OUT, SEED, WORLDPOP_R2025A
+from config import BANGKOK, EARLY, GRID_TIF, INTERIM, OUT, SEED, WORLDPOP_R2025A
 import importlib
 
 w3 = importlib.import_module("03_weights")
@@ -69,13 +71,13 @@ def main():
     area = w3.cell_area(settled, tambons)
     base = w3.base_measure(cov, area, "per_building")
     bcount = cov.bcount.to_numpy()
-    out = {}
+    out, tables = {}, []
 
     def wp_tambons(path):
         c, val = v.worldpop_on_grid(shape, T, path)
         return pd.Series(val).groupby(by_idx.tambon.reindex(tidx_flat[c]).fillna("outside").to_numpy()).sum()
 
-    for year, wp_path, tests in [(2020, v.WORLDPOP_2020, ["province", "bangkok"]),
+    for year, wp_path, tests in [(EARLY, v.WORLDPOP_2020, ["province", "bangkok"]),
                                  (2024, WORLDPOP_R2025A[2025], ["district"])]:
         dopa = dopa_all[dopa_all.year == year]
         bad = set(dopa.loc[~dopa.in_polygons & (dopa["pop"] > 0), "tambon"].str[:4])
@@ -98,10 +100,13 @@ def main():
             methods = {
                 "rf_per_building_province_cv": spread_to_tambons(w_rf, key_cell, tam_of_cell, totals, obs.index, keep),
                 "building_count": spread_to_tambons(bcount, key_cell, tam_of_cell, totals, obs.index, keep),
-                f"worldpop_{'2020' if year == 2020 else 'r2025a_2025'}": rescale(wp_tam, key_obs, totals),
+                f"worldpop_{'2020' if year == EARLY else 'r2025a_2025'}": rescale(wp_tam, key_obs, totals),
             }
             out[label] = {k: v.errors(np.nan_to_num(m.to_numpy()[sel]), obs.to_numpy()[sel]) for k, m in methods.items()}
+            tables.append(pd.DataFrame({"test": label, "tambon": obs.index[sel], "dopa": obs.to_numpy()[sel],
+                                        **{k: np.nan_to_num(m.to_numpy()[sel]) for k, m in methods.items()}}))
     (OUT / "validation" / "holdout_extra.json").write_text(json.dumps(out, indent=1))
+    pd.concat(tables, ignore_index=True).to_csv(OUT / "validation" / "holdout_extra_tambon.csv", index=False)
     for k, d in out.items():
         print(k)
         print(pd.DataFrame(d).T[["median_APE", "pct_RMSE", "R2", "D"]].to_string())

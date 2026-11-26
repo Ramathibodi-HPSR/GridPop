@@ -5,7 +5,8 @@ V1  province totals: NHSO grid, DOPA and WorldPop against the 2025 census
     and WorldPop R2025A for 2025, when those files are present
 V2  unit-anchored registrants (UC + STP) per control zone against DOPA
 V3  hold-out test of the disaggregation: district totals spread to tambons,
-    compared with DOPA tambon counts, for several weightings
+    compared with DOPA tambon counts, for several weightings (the early year,
+    December 2019 since 26 Nov 2026; WorldPop's 2020 layers stand in for 2019)
 V4  dissimilarity between the three populations at province, district,
     tambon and 1 km level
 
@@ -18,7 +19,7 @@ import pandas as pd
 import rasterio
 from sklearn.model_selection import GroupKFold
 
-from config import BANGKOK, CENSUS_2025, GRID_TIF, INTERIM, OUT, SEED, WORLDPOP_2020, WORLDPOP_R2025A
+from config import BANGKOK, CENSUS_2025, EARLY, GRID_TIF, INTERIM, OUT, SEED, WORLDPOP_2020, WORLDPOP_R2025A, YEARS
 import importlib
 
 w3 = importlib.import_module("03_weights")
@@ -74,7 +75,7 @@ def main():
     tambons = pd.read_parquet(INTERIM / "tambons.parquet")
     by_idx = tambons.set_index("idx")
     settled = pd.read_parquet(INTERIM / "settled.parquet")
-    cov = w3.load_covariates(settled, 2020)  # the hold-out test (V3) uses the 2020 counts
+    cov = w3.load_covariates(settled, EARLY)  # the hold-out test (V3) uses the early year's counts
     dopa_all = pd.read_parquet(INTERIM / "dopa_tambon.parquet")
     zones_all = pd.read_parquet(INTERIM / "zones.parquet")
     units_all = pd.read_parquet(INTERIM / "nhso_units.parquet")
@@ -84,8 +85,9 @@ def main():
     summary = {}
 
     # WorldPop by tambon and on the grid: 2020 (the file PC-Map uses) for the
-    # 2020 registries, R2025A 2025 (1 January 2025) for the December 2024 ones
-    wp_files = {2020: WORLDPOP_2020, 2024: WORLDPOP_R2025A[2025]}
+    # early registries (December 2019 since 26 Nov 2026), R2025A 2025 (1 January
+    # 2025) for the December 2024 ones
+    wp_files = {EARLY: WORLDPOP_2020, 2024: WORLDPOP_R2025A[2025]}
     wp = {}
     for year, path in wp_files.items():
         if not path.exists():
@@ -95,9 +97,9 @@ def main():
         summary[f"worldpop_{path.stem}_total"] = round(float(val_.sum()))
         summary[f"worldpop_{path.stem}_outside_tambons"] = round(float(tam_.get("outside", 0)))
         wp[year] = (cell_, val_, tam_.drop("outside", errors="ignore"))
-    wp_cell, wp_val, wp_tam = wp[2020]
+    wp_cell, wp_val, wp_tam = wp[EARLY]
 
-    for year in (2020, 2024):
+    for year in YEARS:
         a = pd.read_parquet(INTERIM / f"alloc_{year}.parquet")
         a["nhso"] = a.uc + a.stp + a.other
         t = a.groupby(tam_of_cell)[["nhso", "uc", "stp", "other", "dopa"]].sum()
@@ -120,7 +122,7 @@ def main():
                 v1[src + "_shares"] = errors((p[src] / p[src].sum() * p.census.sum()).to_numpy(), p.census.to_numpy())
             summary[f"V1_{year}"] = v1
 
-        # V4 dissimilarity at each level (and 1 km for 2020 against WorldPop)
+        # V4 dissimilarity at each level (and 1 km against WorldPop)
         pairs = [("nhso", "dopa")] + ([("nhso", "worldpop"), ("dopa", "worldpop")] if year in wp else [])
         if "census" in p:
             pairs += [(x, "census") for x in ["nhso", "dopa", "worldpop"] if x in p]
@@ -157,8 +159,8 @@ def main():
             "dopa_pop_in_those_zones_pct": round(float(100 * tz.dopa[np.abs(r - 1) > 0.10].sum() / tz.dopa.sum()), 2),
         }
 
-    # V3 hold-out: spread DOPA 2020 district totals to tambons
-    dopa = dopa_all[dopa_all.year == 2020]
+    # V3 hold-out: spread the early year's DOPA district totals to tambons
+    dopa = dopa_all[dopa_all.year == EARLY]
     bad = set(dopa.loc[~dopa.in_polygons & (dopa["pop"] > 0), "tambon"].str[:4])
     obs = dopa[dopa.in_polygons & ~dopa.tambon.str[:4].isin(bad)].set_index("tambon")["pop"]
     dist_tot = obs.groupby(obs.index.str[:4]).sum()
@@ -214,9 +216,9 @@ def main():
     v3 = {k: errors(np.nan_to_num(v.to_numpy()), obs.to_numpy()) for k, v in methods.items()}
     bkk = obs.index.str[:2] == BANGKOK
     v3_bkk = {k: errors(np.nan_to_num(v.to_numpy()[bkk]), obs.to_numpy()[bkk]) for k, v in methods.items()}
-    pd.DataFrame({k: v for k, v in methods.items()} | {"dopa": obs}).to_csv(VAL / "v3_tambon_2020.csv")
-    summary["V3_2020"] = v3
-    summary["V3_2020_bangkok"] = v3_bkk
+    pd.DataFrame({k: v for k, v in methods.items()} | {"dopa": obs}).to_csv(VAL / f"v3_tambon_{EARLY}.csv")
+    summary[f"V3_{EARLY}"] = v3
+    summary[f"V3_{EARLY}_bangkok"] = v3_bkk
     (VAL / "summary.json").write_text(json.dumps(summary, indent=1))
     print(json.dumps(summary, indent=1))
 

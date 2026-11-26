@@ -19,7 +19,7 @@ import pyogrio
 import rasterio
 from matplotlib.colors import LinearSegmentedColormap, LogNorm, TwoSlopeNorm
 
-from config import ADM3_SHP, GRID_TIF, INTERIM, OUT
+from config import ADM3_SHP, EARLY, GRID_TIF, INTERIM, OUT
 
 FIG = OUT / "figures"
 VAL = OUT / "validation"
@@ -115,7 +115,7 @@ def main():
     ax.legend(loc="lower right", fontsize=8)
     save(fig, "fig2_provinces")
 
-    # Figure 3: hold-out test, district totals spread to tambons (DOPA 2020).
+    # Figure 3: hold-out test, district totals spread to tambons (DOPA, early year).
     # Errors are computed from the tambon table, not read from summary.json,
     # whose two-decimal values can round the wrong way at one decimal
     # (WorldPop's 27.945 is stored as 27.95).
@@ -125,7 +125,7 @@ def main():
             ("rf_density_province_cv", "Random forest, people per settled km²"),
             ("rf_per_area_province_cv", "Random forest, people per m² of footprint"),
             ("rf_per_building_province_cv", "Random forest, people per building")]
-    t3 = pd.read_csv(VAL / "v3_tambon_2020.csv")
+    t3 = pd.read_csv(VAL / f"v3_tambon_{EARLY}.csv")
     obs3 = t3.dopa.to_numpy()
     s = {}
     for k, _ in show:

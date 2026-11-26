@@ -4,14 +4,16 @@ Percy asked to try night-time lights (Heimdall H17). WorldPop's covariate
 archive has them on this 3" grid, so no VIIRS account is needed, and it has
 GHSL built-up volume as well, which may help where tall buildings hold many
 people per footprint:
-  ntl                 VIIRS night-time lights, gas flares filtered (2020; 2023,
-                      the latest year, for the 2024 model)
+  ntl                 VIIRS night-time lights, gas flares filtered (2020, also
+                      for the 2019 counts since 26 Nov 2026; 2023, the latest
+                      year, for the 2024 model)
   bvol, bvol_per_b    GHSL built-up volume (m3) in the cell, and per building
 
 Each is added to the 17 covariates of step 2 on its own, then both together,
 one change at a time against the same baseline. The tests are those of steps 5
 and 9, with forests fitted with whole provinces held out:
-  district -> tambon, province -> tambon, Bangkok -> khwaeng (2020 and 2024)
+  district -> tambon, province -> tambon, Bangkok -> khwaeng (the years of
+  config.YEARS: 2019 and 2024 since 26 Nov 2026, 2020 and 2024 before)
 Every set is fitted under N_SEEDS random seeds with the same folds (GroupKFold
 does not shuffle), so the spread across seeds is the forest's own randomness,
 and each set's mean can be set against the baseline's mean and spread. The
@@ -30,7 +32,7 @@ import pandas as pd
 import rasterio
 from rasterio.windows import Window
 
-from config import BANGKOK, BUILT_VOLUME, GRID_TIF, INTERIM, NIGHT_LIGHTS, OUT, SEED
+from config import BANGKOK, BUILT_VOLUME, GRID_TIF, INTERIM, NIGHT_LIGHTS, OUT, SEED, YEARS
 
 w3 = importlib.import_module("03_weights")
 v = importlib.import_module("05_validate")
@@ -71,7 +73,7 @@ def summarise(out):
     the change of the mean from the baseline's mean (negative is better for
     errors, positive for R2)."""
     summ = {}
-    for year in (2020, 2024):
+    for year in YEARS:
         for test in TESTS:
             key = f"{test}_{year}"
             base = out[key]["base"]
@@ -108,7 +110,7 @@ def main():
     out = {"predicted_before_run": PREDICTED, "n_seeds": N_SEEDS, "seeds": [SEED + k for k in range(N_SEEDS)],
            "files": {}}
 
-    for year in (2020, 2024):
+    for year in YEARS:
         dopa = dopa_all[dopa_all.year == year]
         bad = set(dopa.loc[~dopa.in_polygons & (dopa["pop"] > 0), "tambon"].str[:4])
         obs = dopa[dopa.in_polygons & ~dopa.tambon.str[:4].isin(bad)].set_index("tambon")["pop"]

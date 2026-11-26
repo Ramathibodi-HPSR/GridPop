@@ -90,6 +90,8 @@ def compute(out, interim, early):
     for y, g in years:
         k[f"reg_total_{g}"] = S04[g]["nhso_total"]
         k[f"dopa_total_{g}"] = float(dopa[dopa.year == y]["pop"].sum())
+        dy = dopa[dopa.year == y]
+        k[f"bad_districts_{g}"] = len(set(dy.loc[~dy.in_polygons & (dy["pop"] > 0), "tambon"].str[:4]))
         k[f"zones_{g}"] = S04[g]["zones"]
         zz = zones[zones.year == y]
         k[f"districts_without_unit_{g}"] = int((~zz.unit_present & (zz.province != "10")).sum())
@@ -504,6 +506,8 @@ ROWS += [
     ("4.2 rule", "Northeast: median, house register vs census (%)", "(new)", "ne_dopa_median", 1, 1, P + "province_2024.csv", ""),
     ("4.2 rule", "Northeast: median, WorldPop vs census (%)", "(new)", "ne_worldpop_median", 1, 1, P + "province_2024.csv", ""),
     ("3.4", "tambons trained, early year", "7,424", "tambons_trained_early", 0, 1, "data/interim/rf_<early>.json", ""),
+    ("3.4", "Bangkok districts left out of training, early year", "five", "bad_districts_early", 0, 1, "data/interim/dopa_tambon.parquet", "2019 adds 1047 and 1050 (khwaeng codes 10470100, 10500100 not in the boundary layer)"),
+    ("3.4", "Bangkok districts left out of training, 2024", "five", "bad_districts_2024", 0, 1, "data/interim/dopa_tambon.parquet", ""),
     ("3.6, 4.3", "hold-out tests 'with the 2020 counts'; Table 3 panels A-C, Table 4 rows and Figure 3 say 2020", "2020", None, None, None, "text", "v3: 2019"),
     ("3.6 item 5", "night-time lights: 2020 layer with the 2020 counts", "2020 with 2020", None, None, None, "text", "v3: the 2020 layer with the 2019 counts (no 2019 layer on disk); built-up volume likewise"),
     ("4.4", "the 2020 registry layer and WorldPop 2020 correlated at 0.71", "2020 registry layer", None, None, None, "text", "v3: the December 2019 registry layer"),

@@ -36,6 +36,7 @@ cd pipeline
 #   ../.venv/bin/python ../scripts/nhso_month_from_hrh.py --outdir data/interim/annual/inputs 201312 ... 202512
 #   ../.venv/bin/python ../scripts/dopa_csv_from_workbook.py --outdir data/interim/annual/inputs 2013 ... 2025
 ../.venv/bin/python 14_agesex.py    # age-sex layers 2019 and 2024 (1 km), validated against DOPA by tambon, output/agesex/
+../.venv/bin/python 15_urbanisation_boundaries.py  # urbanisation shares on OCHA tambons against JRC's GADM-based shares (~20 min); a sensitivity test, the grid keeps JRC's shares; needs GHS-SMOD and GHS-POP E2025 1 km from JRC (see the script)
 ```
 
 Run 08 before 06; once, the run behind draft 3 had them the other way round, which left stale access figures. Runs and backups: v1, the run behind draft 3 (June 2020 registry), in `output/xx_v1_20261125/` and `data/interim/xx_v1_20261125/`; v2 (December 2020 registry, PC-Map facility list, no Nong Khai–Bueng Kan merge; log `output/run_v2_20261125.log`) in `output/xx_v2_20261126/` and `data/interim/xx_v2_20261126/`; v3, the current one (December 2019 for both registers; log `output/run_v3_20261126.log`). `output/` still holds v2's 2020-named files, which v3 does not overwrite.
@@ -143,7 +144,7 @@ the grid at 1 km with a layer picker (registry December 2019 and 2024, UCS Decem
 headline accuracy figures, the 2 km access figures and links to the Zenodo record.
 
 - Dashboard: https://ramathibodi-hpsr.github.io/GridPop/ (GitHub Pages, published by the manual workflow `.github/workflows/pages.yml`)
-- Data: https://doi.org/10.5281/zenodo.24563784 (version 1.0; all versions: https://doi.org/10.5281/zenodo.24563783), built by `scripts/build_release.py`
+- Data: https://doi.org/10.5281/zenodo.24563783 (all versions; version 1.0 is https://doi.org/10.5281/zenodo.24563784; version 1.1, https://doi.org/10.5281/zenodo.25447806, widens the Bangkok intervals of the tambon table), built by `scripts/build_release.py`
 
 ```bash
 .venv/bin/python scripts/build_dashboard.py    # writes docs/ from output/ (~30 s)
@@ -164,7 +165,7 @@ python3 -m http.server 8817 --bind 127.0.0.1 --directory docs   # preview at htt
   display rule for model estimates, not the safeguard. Province totals are the smallest areas with exact registry sums.
 - The page reads nothing from `data/`. The build reads no NHSO input; it reads the pipeline's `output/` and one public
   file under `data/`, the WorldPop 2025 raster (`data/gridded_pop/worldpop/`), and writes only its file name.
-- Release (Percy, 26 Nov 2026): each Zenodo file gets its own privacy review before upload (Heimdall reviewed version 1.0).
+- Release (Percy, 26 Nov 2026): each Zenodo file gets its own privacy review before upload (Heimdall reviewed version 1.0). Version 1.1 (20 Dec 2026) changes only the 90% interval columns of Bangkok's 173 khwaeng, the same counts divided and multiplied by a wider factor, so it releases no new count; Heimdall checked the fix.
   NHSO publishes registry counts by right and main contracting unit for every province itself (UC Info,
   https://ucinfo.nhso.go.th/ucinfo, report 04), and Percy ruled on 25 Nov 2026 that releasing the grid raises no MOU
   problem. The notebooks' saved outputs were cleared before the first push; the history was not rewritten.

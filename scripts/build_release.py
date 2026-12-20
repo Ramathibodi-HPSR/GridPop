@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output"
 REL = ROOT / "release"
-DOI = "10.5281/zenodo.24563784"
+DOI = "10.5281/zenodo.24563783"  # concept DOI, all versions (v1.0 is 10.5281/zenodo.24563784)
 
 GRIDS = {f"GridPop_registry_{y}12.tif": OUT / "annual" / f"gridpop_{y}_all.tif" for y in range(2013, 2026)}
 GRIDS |= {
@@ -30,7 +30,8 @@ GRIDS |= {
 }
 
 README = f"""GridPop: a gridded population of Thailand from the healthcare beneficiary registry, 2013-2025
-DOI: https://doi.org/{DOI}
+DOI: https://doi.org/{DOI} (all versions)
+Version: 1.1 (December 2026); the change is described in README_tables.txt
 Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
 Author: Peerasit Sitthirat (ORCID 0000-0002-7984-4745), Chakri Naruebodindra Medical
 Institute, Faculty of Medicine Ramathibodi Hospital, Mahidol University
@@ -87,7 +88,7 @@ Code and dashboard
 
 Cite as
   Sitthirat P. GridPop: a gridded population of Thailand from the healthcare
-  beneficiary registry, 2013-2025 [data set]. Zenodo; 2026. doi:{DOI}
+  beneficiary registry, 2013-2025 [data set]. Version 1.1. Zenodo; 2026. doi:{DOI}
 """
 
 
@@ -109,16 +110,25 @@ Columns
   *_lo90, *_hi90         (tambon table only) 90% prediction interval of the tambon count
 
 Prediction intervals (tambon table, December 2019 and December 2024 only)
-  The interval for a tambon count c is [c / f, c x f]. f is the 90% half-width factor of
-  split conformal intervals for district totals spread to tambons (pipeline step 11, hold-out
-  by province against the civil register's tambon counts). Bangkok khwaeng use a separate
-  factor, because with the national factor the coverage there was only 83-84%.
-  The same factor is applied to the registry (all rights) and to the UCS layer. In the
-  registry layer only the UCS, WEL and STP registrants are spread within districts; every
-  other right is spread within its province, which the interval does not cover, so for the
-  registry layer the interval describes the district-to-tambon allocation step only.
+  The interval for a tambon count c is [c / f, c x f]. Outside Bangkok, f is the 90%
+  half-width factor of split conformal intervals for district totals spread to tambons
+  (pipeline step 11, hold-out by province against the civil register's tambon counts), the
+  step that places UCS, WEL and STP registrants. Bangkok is one control zone: all of its
+  registrants are spread from one city total. Its khwaeng therefore take f from the test
+  that spreads the city total to its khwaeng: the factor at the 90th percentile of
+  Bangkok's own hold-out errors there, 1.78 for 2019 and 1.70 for 2024.
+  The same factor is applied to the registry (all rights) and to the UCS layer. Outside
+  Bangkok, the registry layer spreads only UCS, WEL and STP registrants within districts;
+  every other right is spread within its province, which the interval does not cover, so
+  for the registry layer the interval describes the district-to-tambon allocation step only.
   The census-adjusted layer has no interval: its province factor and placement were not
   tested this way. District and province totals have no interval.
+  Changed in version 1.1 (December 2026): version 1.0 took Bangkok's factor from the
+  district test (1.44 for 2019, 1.40 for 2024), a step never used in Bangkok; in the 2019
+  city test that factor held only 75% of khwaeng counts. Only the eight interval columns
+  of Bangkok's 173 khwaeng changed. The counts, the grids and the district and province
+  tables are as in version 1.0. README.txt now carries the data set's current title and
+  the DOI for all versions.
 
 Where the totals come from
   Province totals of both layers are registry counts placed by unit and province. District
@@ -151,7 +161,10 @@ def build_tables():
     for y in (2019, 2024):
         c = pd.read_csv(val / f"tambon_{y}.csv", dtype={"tambon": str}).set_index("tambon")
         d = u[f"district_to_tambon_{y}"]
-        f = t.province.map(lambda p: d["production_halfwidth_factor_bangkok"]["90%"] if p == "10" else d["production_halfwidth_factor"]["90%"])
+        # Bangkok is one control zone, so its khwaeng are placed from the city total: take its
+        # factor from the city-to-khwaeng test (v1.1, 20 Dec 2026; v1.0 used the district test)
+        bkk = u[f"province_to_tambon_{y}"]["production_halfwidth_factor_bangkok"]["90%"]
+        f = t.province.map(lambda p: bkk if p == "10" else d["production_halfwidth_factor"]["90%"])
         for layer, col in (("registry", "nhso"), ("ucs", "uc")):
             v = c[col].reindex(t.tambon).to_numpy()
             k = f"{layer}_{y}12"

@@ -37,6 +37,7 @@ cd pipeline
 #   ../.venv/bin/python ../scripts/dopa_csv_from_workbook.py --outdir data/interim/annual/inputs 2013 ... 2025
 ../.venv/bin/python 14_agesex.py    # age-sex layers 2019 and 2024 (1 km), validated against DOPA by tambon, output/agesex/
 ../.venv/bin/python 15_urbanisation_boundaries.py  # urbanisation shares on OCHA tambons against JRC's GADM-based shares (~20 min); a sensitivity test, the grid keeps JRC's shares; needs GHS-SMOD and GHS-POP E2025 1 km from JRC (see the script)
+../.venv/bin/python 15b_duc_epoch.py   # which epoch JRC's GHS-DUC shares are: recomputes them with the GHS-SMOD 2020 and 2025 layers (~10 s), output/validation/duc_epoch_check.json; also needs GHS-SMOD E2020 1 km
 ```
 
 Run 08 before 06; once, the run behind draft 3 had them the other way round, which left stale access figures. Runs and backups: v1, the run behind draft 3 (June 2020 registry), in `output/xx_v1_20261125/` and `data/interim/xx_v1_20261125/`; v2 (December 2020 registry, PC-Map facility list, no Nong Khai–Bueng Kan merge; log `output/run_v2_20261125.log`) in `output/xx_v2_20261126/` and `data/interim/xx_v2_20261126/`; v3, the current one (December 2019 for both registers; log `output/run_v3_20261126.log`). `output/` still holds v2's 2020-named files, which v3 does not overwrite.

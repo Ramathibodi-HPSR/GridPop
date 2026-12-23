@@ -103,6 +103,8 @@ from sklearn.model_selection import GroupKFold
 
 from config import BANGKOK, CENSUS_2025, FACILITIES, GRID_TIF, INTERIM, OUT, SEED, YEARS
 
+import placement
+
 w3 = importlib.import_module("03_weights")
 v = importlib.import_module("05_validate")
 a6 = importlib.import_module("06_access")
@@ -289,6 +291,8 @@ def part_b(cov_base, settled, tambons, keys, signed, dens_q, T, shape):
     f = pd.read_csv(FACILITIES, low_memory=False)
     f = f[(f.in_2026 == True) & (f.public_access == True) & (f.class_z_2026 != True) & f.lon.notna()]
     f = f[f.type_2026 == "P"]
+    # Units without a registry coordinate: centre of the buildings, as in step 6
+    f = placement.place(f, placement.building_centres(settled, tambons, base, lon, lat))
     near = (a6.nearest_km(cKDTree(a6.unit_xyz(f.lon.to_numpy(), f.lat.to_numpy())), lon, lat) <= KM).astype("float64")
 
     # Control units and totals, as in step 4
@@ -404,7 +408,7 @@ def main():
     dens = (pd.Series(cov_base.barea.to_numpy()).groupby(tam_of_cell).sum() / by_idx.set_index("tambon").area_km2)
     out = {"method": {"score": "|log(1+y) - log(1+yhat)|", "nominal": list(NOMINAL), "folds": N_FOLDS,
                       "seed": SEED, "part_b_seeds": [SEED + s for s in range(N_SEEDS)], "part_b_draws_per_seed": N_DRAWS,
-                      "part_b_km": KM, "network": "class P, 2026, public, with coordinates (as step 6)"},
+                      "part_b_km": KM, "network": "class P, 2026, open to the public (as step 6; units without a registry coordinate at the building centre of their tambon)"},
            "a_tambon_intervals": {}}
     signed24 = None
     for year in YEARS:

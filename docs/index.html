@@ -35,7 +35,7 @@
       <p class="kicker">GridPop · NHSO healthcare beneficiary registry · 2019–2025</p>
       <h1>Registered here, living there</h1>
       <p class="hero-sub">A gridded population of Thailand at about 100 m (3 arc-seconds), built from the healthcare beneficiary registry and checked against the civil register, WorldPop and the 2025 census.</p>
-      <p class="byline">Peerasit Sitthirat et al. · Health Policy and Systems Research, Ramathibodi · Built <span data-f="built" data-fmt="raw">27 November 2026</span> · v0.1, preliminary</p>
+      <p class="byline">Peerasit Sitthirat et al. · Health Policy and Systems Research, Ramathibodi · Built <span data-f="built" data-fmt="raw">24 December 2026</span> · v0.1, preliminary</p>
       <p class="lede">The National Health Security Office (NHSO) registry lists everyone with a health-insurance right and the unit they are registered with.
         GridPop spreads its registrants (<span data-f="reg2024_placed" data-fmt="m2">67.09 million</span> in December 2024) over the buildings of each district and makes three layers from them:
         everyone registered, members of the Universal Coverage Scheme (the gold card) only, and everyone matched to the 2025 census, which counts people where they usually live.
@@ -55,7 +55,7 @@
           tested on <span data-f="holdout_tambons" data-fmt="int">7,418</span> tambons of the December 2019 civil register</div>
       </div>
       <div class="kpi">
-        <div class="kpi-num"><span data-f="access2_cen2025" data-fmt="pct1">64.0%</span> <small>vs</small> <span data-f="access2_wp2020" data-fmt="pct1">70.8%</span></div>
+        <div class="kpi-num"><span data-f="access2_cen2025" data-fmt="pct1">64.0%</span> <small>vs</small> <span data-f="access2_wp2020" data-fmt="pct1">70.1%</span></div>
         <div class="kpi-label">of people live within 2 km of a public primary care unit, on the census-adjusted layer and on WorldPop 2020, the layer of the national access map</div>
       </div>
     </div>
@@ -247,8 +247,8 @@
               <td><span data-f="census2025" data-fmt="int">70,275,749</span></td><td><span data-f="factor_national" data-fmt="dec2">1.05</span></td><td><span data-f="wp2025_placed" data-fmt="int">71,646,814</span></td></tr>
             <tr data-view="y2019" hidden><th scope="row">Thailand</th><td><span data-f="reg2019_placed" data-fmt="int">67,017,300</span></td><td><span data-f="ucs2019_placed" data-fmt="int">47,425,352</span></td>
               <td><span data-f="wp2020_placed" data-fmt="int">69,799,978</span></td></tr>
-            <tr data-view="access" hidden><th scope="row">Thailand</th><td><span data-f="access2_reg2024" data-fmt="pct1">62.1%</span></td><td><span data-f="access2_ucs2024" data-fmt="pct1">61.3%</span></td>
-              <td><span data-f="access2_cen2025" data-fmt="pct1">64.0%</span></td><td><span data-f="access2_wp2020" data-fmt="pct1">70.8%</span></td><td><span data-f="access2_wp2025" data-fmt="pct1">69.7%</span></td></tr>
+            <tr data-view="access" hidden><th scope="row">Thailand</th><td><span data-f="access2_reg2024" data-fmt="pct1">62.1%</span></td><td><span data-f="access2_ucs2024" data-fmt="pct1">61.2%</span></td>
+              <td><span data-f="access2_cen2025" data-fmt="pct1">64.0%</span></td><td><span data-f="access2_wp2020" data-fmt="pct1">70.1%</span></td><td><span data-f="access2_wp2025" data-fmt="pct1">69.6%</span></td></tr>
             <tr data-view="ab" hidden><th scope="row">All provinces</th><td id="foot-a"></td><td id="foot-b"></td><td id="foot-d"></td></tr>
           </tfoot>
         </table>
@@ -289,19 +289,19 @@
       <h2 id="ax-h">The layer changes measured access</h2>
       <p class="key" aria-hidden="true"><span class="sw ours"></span>GridPop <span class="sw cmp"></span>For comparison</p>
       <p>Share of people within 2 km, in a straight line, of a public primary care unit (NHSO class P: <span data-f="class_p_units" data-fmt="int">11,804</span> units
-        in the 2026 registry), under each population layer:</p>
-      <ul class="dots" aria-label="Share of people within 2 km of a public primary care unit, by population layer" data-guide="access2_wp2020" data-min="55" data-max="80" style="--g:63.31%">
-        <li data-dot="access2_wp2020" data-min="55" data-max="80" style="--x:63.31%"><span class="b-label">WorldPop 2020</span><span class="d-plot"><span class="d-dot"></span><span class="d-val"><span data-f="access2_wp2020" data-fmt="pct1">70.8%</span></span></span></li>
-        <li data-dot="access2_wp2025" data-min="55" data-max="80" style="--x:58.91%"><span class="b-label">WorldPop 2025</span><span class="d-plot"><span class="d-dot"></span><span class="d-val"><span data-f="access2_wp2025" data-fmt="pct1">69.7%</span></span></span></li>
-        <li class="ours" data-dot="access2_cen2025" data-min="55" data-max="80" style="--x:36.12%"><span class="b-label">Census-adjusted, 2025</span><span class="d-plot"><span class="d-dot"></span><span class="d-val"><span data-f="access2_cen2025" data-fmt="pct1">64.0%</span></span></span></li>
-        <li class="ours" data-dot="access2_reg2024" data-min="55" data-max="80" style="--x:28.51%"><span class="b-label">Registry, December 2024</span><span class="d-plot"><span class="d-dot"></span><span class="d-val"><span data-f="access2_reg2024" data-fmt="pct1">62.1%</span></span></span></li>
-        <li class="ours" data-dot="access2_ucs2024" data-min="55" data-max="80" style="--x:25.16%"><span class="b-label">UCS members, December 2024</span><span class="d-plot"><span class="d-dot"></span><span class="d-val"><span data-f="access2_ucs2024" data-fmt="pct1">61.3%</span></span></span></li>
+        in the 2026 registry), under each population layer. Units without a usable coordinate in the registry are placed at the mean location of the buildings in their tambon:</p>
+      <ul class="dots" aria-label="Share of people within 2 km of a public primary care unit, by population layer" data-guide="access2_wp2020" data-min="55" data-max="80" style="--g:60.22%">
+        <li data-dot="access2_wp2020" data-min="55" data-max="80" style="--x:60.22%"><span class="b-label">WorldPop 2020</span><span class="d-plot"><span class="d-dot"></span><span class="d-val"><span data-f="access2_wp2020" data-fmt="pct1">70.1%</span></span></span></li>
+        <li data-dot="access2_wp2025" data-min="55" data-max="80" style="--x:58.40%"><span class="b-label">WorldPop 2025</span><span class="d-plot"><span class="d-dot"></span><span class="d-val"><span data-f="access2_wp2025" data-fmt="pct1">69.6%</span></span></span></li>
+        <li class="ours" data-dot="access2_cen2025" data-min="55" data-max="80" style="--x:35.93%"><span class="b-label">Census-adjusted, 2025</span><span class="d-plot"><span class="d-dot"></span><span class="d-val"><span data-f="access2_cen2025" data-fmt="pct1">64.0%</span></span></span></li>
+        <li class="ours" data-dot="access2_reg2024" data-min="55" data-max="80" style="--x:28.26%"><span class="b-label">Registry, December 2024</span><span class="d-plot"><span class="d-dot"></span><span class="d-val"><span data-f="access2_reg2024" data-fmt="pct1">62.1%</span></span></span></li>
+        <li class="ours" data-dot="access2_ucs2024" data-min="55" data-max="80" style="--x:24.90%"><span class="b-label">UCS members, December 2024</span><span class="d-plot"><span class="d-dot"></span><span class="d-val"><span data-f="access2_ucs2024" data-fmt="pct1">61.2%</span></span></span></li>
         <li class="d-axis" aria-hidden="true"><span class="b-label"></span><span class="d-plot"><span class="axis-break"></span><span class="axis-l" data-scale="55" data-unit="%">55%</span><span class="axis-l end" data-scale="80" data-unit="%">80%</span></span></li>
       </ul>
-      <p class="card-note">The axis does not start at zero. The dashed line marks WorldPop 2020: the census-adjusted layer sits <span data-f="access2_gap" data-fmt="pt1">6.8</span> points below it.
+      <p class="card-note">The axis does not start at zero. The dashed line marks WorldPop 2020: the census-adjusted layer sits <span data-f="access2_gap" data-fmt="pt1">6.1</span> points below it.
         Of that gap, <span data-f="access2_between" data-fmt="pt1">1.9</span> points come from province totals, which the census confirms, and
-        <span data-f="access2_within" data-fmt="pt1">4.9</span> from where people are placed within provinces. Building counts alone, scaled to the census, give
-        <span data-f="access2_bcount_census" data-fmt="pct1">63.1%</span>.</p>
+        <span data-f="access2_within" data-fmt="pt1">4.1</span> from where people are placed within provinces. Building counts alone, scaled to the census, give
+        <span data-f="access2_bcount_census" data-fmt="pct1">63.0%</span>.</p>
       <p class="card-note">The full access analysis, with travel time and wealth, is in the
         <a href="https://ramathibodi-hpsr.github.io/thailand-primary-care/">Thailand Primary Care Access</a> dashboard. Its source is archived as
         <a href="https://doi.org/10.5281/zenodo.24533162">PC-Map on Zenodo</a>.</p>

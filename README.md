@@ -25,7 +25,7 @@ cd pipeline
 ../.venv/bin/python 04_allocate.py   # NHSO counts spread within control units (~1.5 min)
 ../.venv/bin/python 05_validate.py   # comparisons and hold-out test (~4 min)
 ../.venv/bin/python 08_resident.py   # second layer: registry grid adjusted to the 2025 census
-../.venv/bin/python 06_access.py     # PC-Map access under each population layer (after 08: it reads the census-adjusted layer)
+../.venv/bin/python 06_access.py     # access under each population layer (after 08: it reads the census-adjusted layer); units without a usable coordinate go to the mean location of the buildings in their tambon (placement.py)
 ../.venv/bin/python 07_figures.py    # paper figures
 ../.venv/bin/python 09_holdout_extra.py   # province, Bangkok and 2024 hold-out tests
 ../.venv/bin/python 10_covariate_test.py  # night-time lights and built-up volume, added one at a time (~10 min)
@@ -38,9 +38,12 @@ cd pipeline
 ../.venv/bin/python 14_agesex.py    # age-sex layers 2019 and 2024 (1 km), validated against DOPA by tambon, output/agesex/
 ../.venv/bin/python 15_urbanisation_boundaries.py  # urbanisation shares on OCHA tambons against JRC's GADM-based shares (~20 min); a sensitivity test, the grid keeps JRC's shares; needs GHS-SMOD and GHS-POP E2025 1 km from JRC (see the script)
 ../.venv/bin/python 15b_duc_epoch.py   # which epoch JRC's GHS-DUC shares are: recomputes them with the GHS-SMOD 2020 and 2025 layers (~10 s), output/validation/duc_epoch_check.json; also needs GHS-SMOD E2020 1 km
+../.venv/bin/python 16_unit_placement.py  # does the rule for units without a usable coordinate change the access results: four rules and a hidden-location test (~1 min), output/validation/unit_placement.json
 ```
 
 Run 08 before 06; once, the run behind draft 3 had them the other way round, which left stale access figures. Runs and backups: v1, the run behind draft 3 (June 2020 registry), in `output/xx_v1_20261125/` and `data/interim/xx_v1_20261125/`; v2 (December 2020 registry, PC-Map facility list, no Nong Khai–Bueng Kan merge; log `output/run_v2_20261125.log`) in `output/xx_v2_20261126/` and `data/interim/xx_v2_20261126/`; v3, the current one (December 2019 for both registers; log `output/run_v3_20261126.log`). `output/` still holds v2's 2020-named files, which v3 does not overwrite.
+
+- **Access (23 Dec 2026, Percy):** 1,661 of the 11,804 class P units have no usable registry coordinate. They used to sit at PC-Map's centre of population on WorldPop 2020, which favoured that layer; they now sit at the mean location of the buildings in their tambon. Within 2 km, WorldPop 2020 goes from 70.8% to 70.1% and the census-adjusted layer stays at 64.0%. The figures of the old rule are in `output/xx_access_wp2020centre_20261126/`. The dashboard carries the new ones since its build of 24 Dec 2026. The Zenodo files hold no access figures.
 
 - **Years:** since 26 Nov 2026 (Percy) the paper's early year is December 2019 (31 Dec 2562) for both the registry and the civil register, so that the two share a date; December 2020 held 1.5 million registrants with no right assigned (right code XXX, 2.25%, against 0.08% in December 2019). `config.EARLY` and `config.YEARS` set the years for every step. The 2019 counts use the 2020 night-time lights and built-up volume (no 2019 file is on disk; nothing was downloaded), the 2023 footprints, and WorldPop 2020 as the comparison layer.
 

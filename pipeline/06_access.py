@@ -13,8 +13,13 @@ registry, units open to the public, class Z left out.
 A fourth layer, WorldPop rescaled to GridPop's province totals, splits the
 gap into a between-province part and a within-province (placement) part.
 
-Output: output/validation/access.csv, access_by_province.csv and
-access_curves.csv (share within each distance, 0.1 to 10 km)
+Units without a usable registry coordinate go to the mean location of the
+buildings in their tambon (placement.py, 23 Dec 2026); until then they sat at
+PC-Map's centre of population on WorldPop 2020 (old results in
+output/xx_access_wp2020centre_20261126/).
+
+Output: output/validation/access.csv, access_by_province.csv, access_by_region.csv
+(five regions of the paper) and access_curves.csv (share within each distance, 0.1 to 10 km)
 """
 import numpy as np
 import pandas as pd
@@ -25,6 +30,7 @@ from config import CENSUS_2025, EARTH_RADIUS_M, FACILITIES, GRID_TIF, INTERIM, O
 import importlib
 
 v = importlib.import_module("05_validate")
+import placement
 RADII_KM = [1, 2, 5]
 CURVE_KM = np.round(np.arange(0, 10.05, 0.1), 1)
 
@@ -37,6 +43,19 @@ def unit_xyz(lon, lat):
 def nearest_km(tree, lon, lat):
     d, _ = tree.query(unit_xyz(lon, lat), k=1, workers=-1)
     return 2 * np.arcsin(np.minimum(d / 2, 1)) * EARTH_RADIUS_M / 1000
+
+
+# Regions of the paper: the metropolitan region is Bangkok and its five neighbours
+BMR = {"10", "11", "12", "13", "73", "74"}
+
+
+def region(p):
+    if p in BMR:
+        return "Bangkok metropolitan region"
+    if not str(p).isdigit():
+        return None
+    return {"3": "Northeast", "4": "Northeast", "5": "North", "6": "North", "8": "South", "9": "South"}.get(
+        p[0], "Other central, eastern and western provinces")
 
 
 def main():
@@ -65,6 +84,8 @@ def main():
 
     f = pd.read_csv(FACILITIES, low_memory=False)
     f = f[(f.in_2026 == True) & (f.public_access == True) & (f.class_z_2026 != True) & f.lon.notna()]
+    f = placement.place(f, placement.building_centres(settled, tambons.reset_index(), cov_bcount, lon, lat))
+    print(f[f.type_2026 == "P"].xy_source.value_counts().to_string())
     nets = {"class_P": f[f.type_2026 == "P"], "all_types": f[f.type_2026.notna()]}
 
     rows, prov_rows, curves = [], [], []
@@ -73,8 +94,9 @@ def main():
         d_cell = nearest_km(tree, lon, lat)
         all_pop = (a.uc + a.stp + a.other).to_numpy()
         layers = {}
+        wp_km = {wname: nearest_km(tree, w[0], w[1]) for wname, w in wps.items()}
         for wname, (wlon, wlat, wval, wprov) in wps.items():
-            d_wp = nearest_km(tree, wlon, wlat)
+            d_wp = wp_km[wname]
             # WorldPop rescaled to GridPop's province totals: keeps WorldPop's placement
             # within provinces, so the gap to it from WorldPop is the between-province part
             scale = pd.Series(all_pop).groupby(prov).sum() / pd.Series(wval).groupby(wprov).sum()
@@ -85,7 +107,7 @@ def main():
         census = pd.read_csv(CENSUS_2025, dtype={"province": str}).set_index("province")["pop"]
         for wname, (wlon, wlat, wval, wprov) in wps.items():
             sc = census / pd.Series(wval).groupby(wprov).sum()
-            layers[f"{wname}_at_census_province_totals"] = (nearest_km(tree, wlon, wlat), wval * sc.reindex(wprov).fillna(0).to_numpy(), wprov)
+            layers[f"{wname}_at_census_province_totals"] = (wp_km[wname], wval * sc.reindex(wprov).fillna(0).to_numpy(), wprov)
         bc = cov_bcount
         layers["building_count_at_census_province_totals"] = (d_cell, bc * (census / pd.Series(bc).groupby(prov).sum()).reindex(prov).to_numpy(), prov)
         layers["gridpop_all_2024"] = (d_cell, all_pop, prov)
@@ -101,14 +123,22 @@ def main():
             rows.append(r)
             h = np.histogram(d, bins=CURVE_KM, weights=pop)[0].cumsum() / pop.sum() * 100
             curves.append(pd.DataFrame({"network": net, "layer": name, "km": CURVE_KM[1:], "within_pct": h}))
-            g = pd.DataFrame({"prov": pv, "pop": pop, "in2": pop * (d <= 2), "in5": pop * (d <= 5)}).groupby("prov").sum()
+            g = pd.DataFrame({"prov": pv, "pop": pop, "in1": pop * (d <= 1), "in2": pop * (d <= 2), "in5": pop * (d <= 5)}).groupby("prov").sum()
             g["within_2km_pct"] = 100 * g.in2 / g["pop"]
             g["within_5km_pct"] = 100 * g.in5 / g["pop"]
             g["network"], g["layer"] = net, name
             prov_rows.append(g.reset_index())
     out = pd.DataFrame(rows)
     out.to_csv(OUT / "validation" / "access.csv", index=False)
-    pd.concat(prov_rows).to_csv(OUT / "validation" / "access_by_province.csv", index=False)
+    pr = pd.concat(prov_rows)
+    pr.to_csv(OUT / "validation" / "access_by_province.csv", index=False)
+    rg = pr.assign(region=pr["prov"].map(region)).dropna(subset=["region"])
+    assert rg.groupby("region")["prov"].nunique().sum() == 77
+    rg = rg.groupby(["network", "layer", "region"])[["pop", "in1", "in2", "in5"]].sum()
+    for km in RADII_KM:
+        rg[f"within_{km}km_pct"] = (100 * rg[f"in{km}"] / rg["pop"]).round(2)
+    rg["outside_2km"] = (rg["pop"] - rg["in2"]).round()
+    rg.reset_index().to_csv(OUT / "validation" / "access_by_region.csv", index=False)
     pd.concat(curves).to_csv(OUT / "validation" / "access_curves.csv", index=False)
     print(out.to_string())
 

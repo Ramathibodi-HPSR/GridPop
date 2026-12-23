@@ -47,7 +47,7 @@ not exchangeable across provinces (errors cluster by province), so coverage
 is an empirical result here, not a guarantee. "production" gives the
 quantiles of all out-of-fold scores: the width a tambon of the grid would get.
 
-(b) 95% intervals for the share within 2 km of a class P unit (Table 5)
+(b) 95% intervals for the share within 2 km of a class P unit (Table 4 of the paper)
 
 Two sources of error are propagated to the national share for the layers this
 pipeline builds (registry, all rights and UCS, December 2024; census-adjusted,
@@ -78,15 +78,14 @@ province would widen the interval, so it is a lower bound on placement
 uncertainty, and it says nothing about the house register being the training
 truth (limitation 1) or about the census itself (limitation 2).
 
-References (checked from memory, 26 Nov 2026; ❓ marks what to verify):
+References:
   Lei, Jing, Max G'Sell, Alessandro Rinaldo, Ryan J. Tibshirani, and Larry
     Wasserman. 2018. "Distribution-Free Predictive Inference for Regression."
     Journal of the American Statistical Association 113 (523): 1094-1111.
-    https://doi.org/10.1080/01621459.2017.1307116 (❓ DOI and pages)
+    https://doi.org/10.1080/01621459.2017.1307116
   Barber, Rina Foygel, Emmanuel J. Candes, Aaditya Ramdas, and Ryan J.
     Tibshirani. 2021. "Predictive Inference with the Jackknife+." Annals of
     Statistics 49 (1): 486-507. https://doi.org/10.1214/20-AOS1965
-    (❓ DOI; the CV+ bound is their Theorem 4 ❓ number)
 
 Usage: ../.venv/bin/python 11_uncertainty.py
 Output: output/validation/uncertainty.json
@@ -423,7 +422,7 @@ def main():
             edges[0], edges[-1] = -np.inf, np.inf
             dens_q = pd.Series(pd.cut(dens, edges, labels=False), index=dens.index)
     b, draws = part_b(cov_base, settled, tambons, keys, signed24, dens_q, T, shape)
-    # Gap split (Table 5): placement part = WorldPop at census totals minus the census-adjusted layer
+    # Gap split (Table 4 of the paper): placement part = WorldPop at census totals minus the census-adjusted layer
     acc = pd.read_csv(OUT / "validation" / "access.csv")
     acc = acc[acc.network == "class_P"].set_index("layer")[f"within_{KM}km_pct"]
     gap = {}

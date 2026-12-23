@@ -666,7 +666,7 @@
       y2019: { note: "People placed in each province, December 2019 registry, beside WorldPop 2020. UCS members: members of the Universal Coverage Scheme (the gold card).",
         cols: [["reg2019", "Registry, Dec 2019", "int"], ["ucs2019", "UCS members, Dec 2019", "int"], ["wp2020", "WorldPop 2020", "int"]] },
       ab: { note: "The two layers on the map, province by province, and their difference. Province totals are not rounded; the map's cells are. The last row adds up the provinces; for WorldPop that is a little less than the layer's national total in the compare card.", cols: [] },
-      access: { note: "Share of people within 2 km, in a straight line, of a public primary care unit (NHSO class P, 2026 registry), under each layer.",
+      access: { note: "Share of people within 2 km, in a straight line, of a primary care unit (NHSO class P, 2026 registry), under each layer.",
         cols: [["access2_reg2024", "Registry, Dec 2024", "pct1"], ["access2_ucs2024", "UCS members, Dec 2024", "pct1"], ["access2_cen2025", "Census-adjusted, 2025", "pct1"],
           ["access2_wp2020", "WorldPop 2020", "pct1"], ["access2_wp2025", "WorldPop 2025", "pct1"]] },
     };

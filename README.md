@@ -43,7 +43,7 @@ cd pipeline
 
 Run 08 before 06; once, the run behind draft 3 had them the other way round, which left stale access figures. Runs and backups: v1, the run behind draft 3 (June 2020 registry), in `output/xx_v1_20261125/` and `data/interim/xx_v1_20261125/`; v2 (December 2020 registry, PC-Map facility list, no Nong Khai–Bueng Kan merge; log `output/run_v2_20261125.log`) in `output/xx_v2_20261126/` and `data/interim/xx_v2_20261126/`; v3, the current one (December 2019 for both registers; log `output/run_v3_20261126.log`). `output/` still holds v2's 2020-named files, which v3 does not overwrite.
 
-- **Access (23 Dec 2026, Percy):** 1,661 of the 11,804 class P units have no usable registry coordinate. They used to sit at PC-Map's centre of population on WorldPop 2020, which favoured that layer; they now sit at the mean location of the buildings in their tambon. Within 2 km, WorldPop 2020 goes from 70.8% to 70.1% and the census-adjusted layer stays at 64.0%. The figures of the old rule are in `output/xx_access_wp2020centre_20261126/`. The dashboard carries the new ones since its build of 24 Dec 2026. The Zenodo files hold no access figures.
+- **Access (23 Dec 2026, Percy):** 1,661 of the 11,804 class P units have no usable registry coordinate. They used to sit at PC-Map's centre of population on WorldPop 2020, which favoured that layer; they now sit at the mean location of the buildings in their tambon (two of them, whose tambon is not in the boundary layer, in their district). Within 2 km, WorldPop 2020 goes from 70.8% to 70.1% and the census-adjusted layer stays at 64.0%. The figures of the old rule are in `output/xx_access_wp2020centre_20261126/`. The dashboard carries the new ones since its build of 24 Dec 2026. The Zenodo files hold no access figures.
 
 - **Years:** since 26 Nov 2026 (Percy) the paper's early year is December 2019 (31 Dec 2562) for both the registry and the civil register, so that the two share a date; December 2020 held 1.5 million registrants with no right assigned (right code XXX, 2.25%, against 0.08% in December 2019). `config.EARLY` and `config.YEARS` set the years for every step. The 2019 counts use the 2020 night-time lights and built-up volume (no 2019 file is on disk; nothing was downloaded), the 2023 footprints, and WorldPop 2020 as the comparison layer.
 
@@ -176,9 +176,9 @@ python3 -m http.server 8817 --bind 127.0.0.1 --directory docs   # preview at htt
 - `--bundle-only` runs the checks that need only `docs/` (for CI, where `output/` does not exist). The privacy value
   guard and the recomputation from `output/` run only in the full check, so run the full check on the Mac that holds
   `output/` before every publication.
-- `.github/workflows/pages.yml` is ready for GitHub Pages; it does nothing until the repository exists on GitHub.
+- `.github/workflows/pages.yml` publishes `docs/` to GitHub Pages; it is started by hand.
 
 ## Data and privacy
 
 - `nhso_pop_*` holds aggregate counts, not individuals. It is still NHSO data: keep it off git and off public pages.
-- Run `python3 scripts/check_repo_safety.py` before any push. Nothing has been pushed yet. Creating a GitHub repository needs Percy's approval.
+- Run `python3 scripts/check_repo_safety.py` before any push.

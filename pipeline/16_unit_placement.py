@@ -26,7 +26,7 @@ from config import CENSUS_2025, FACILITIES, GRID_TIF, INTERIM, OUT, SEED, WORLDP
 a6 = importlib.import_module("06_access")
 v = a6.v
 KMS, DRAWS, STEP = (1, 2, 5), 25, 5
-HEALTH_CENTRE = "สถานีอนามัย|อปท"   # sub_type_name of subdistrict health centres, MoPH and transferred
+HEALTH_CENTRE = "สถานีอนามัย|อปท"   # sub_type_name: subdistrict health centres (MoPH) and all local-government units, some of them municipal
 
 
 def main():
@@ -66,7 +66,7 @@ def main():
     cen_b = placement.centres(bc, lon, lat, idx, tambons)
     cen_r = placement.centres(res, lon, lat, idx, tambons)
     w20 = wps["worldpop_2020"]
-    inside = w20[4] > 0 if (w20[4] <= 0).any() else np.ones(len(w20[4]), bool)
+    inside = w20[4] > 0
     cen_w = placement.centres(w20[2][inside], w20[0][inside], w20[1][inside], w20[4][inside], tambons)
 
     def shares(ff, step=1):

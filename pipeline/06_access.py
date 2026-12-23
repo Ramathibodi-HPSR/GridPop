@@ -1,17 +1,19 @@
-"""Step 6 (V5): does the population layer change PC-Map's access figures?
+"""Step 6 (V5): does the population layer change measured access to primary care?
 
-Share of people within 2 km and 5 km (straight line) of the nearest primary
+Share of people within 1, 2 and 5 km (straight line) of the nearest primary
 care unit, for the PC-Map v2 networks of 2026 (class P alone, and all types),
-under three population layers:
-  worldpop_2020   WorldPop 2020, as PC-Map v2 uses now
-  gridpop_all     GridPop 2024, all NHSO rights
-  gridpop_uc      GridPop 2024, UCS + WEL only (the people the network serves)
+under each population layer:
+  worldpop_2020, worldpop_2025   WorldPop, as published
+  gridpop_all_2024               GridPop, all NHSO rights
+  gridpop_uc_2024                GridPop, UCS + WEL only (the people the network serves)
+  gridpop_resident_2025          GridPop adjusted to the 2025 census
 
 Facility rules follow PC-Map (decisions D1-D3 of 20 Nov 2026): the 2026
 registry, units open to the public, class Z left out.
 
-A fourth layer, WorldPop rescaled to GridPop's province totals, splits the
-gap into a between-province part and a within-province (placement) part.
+WorldPop and building counts rescaled to GridPop's or the census's province
+totals split the gap into a between-province part and a within-province
+(placement) part.
 
 Units without a usable registry coordinate go to the mean location of the
 buildings in their tambon (placement.py, 23 Dec 2026); until then they sat at

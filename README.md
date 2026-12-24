@@ -16,6 +16,8 @@ Health Policy and Systems Research (HPSR) Unit, Faculty of Medicine Ramathibodi 
 | UCS | Members of the Universal Coverage Scheme | December 2019 and December 2024 |
 | Census-adjusted | The December 2024 registry layer, scaled in each province to the 2025 census | April 2025 |
 
+The people who could not be placed have no province in the registry. In December 2024 they numbered 60,023, nearly all in the hospital networks of the Naval and Air Force Medical Departments. The areas these hospitals serve may therefore be undercounted in the registry and UCS layers. The census-adjusted layer matches each province's census total, so any undercount there is within provinces.
+
 In the December 2020 layer, 2.25% of registrants had no right assigned. They are spread within their province, not within their unit's district.
 
 The Zenodo record also holds summary tables by tambon (subdistrict), district and province.

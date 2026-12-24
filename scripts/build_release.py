@@ -74,6 +74,11 @@ Grid
 
 Not included
   No unit-level NHSO counts (by unit, right, sex and age) are redistributed.
+  People the registry gives no province are left out of the registry and UCS layers:
+  60,023 (0.09%) in December 2024, nearly all in the hospital networks of the Naval and
+  Air Force Medical Departments. The areas these hospitals serve may therefore be
+  undercounted. The census-adjusted layer matches each province's census total, so any
+  undercount there is within provinces.
 
 Sources and credits
   NHSO beneficiary registry (aggregate counts). Civil register: Department of Provincial

@@ -1,24 +1,22 @@
-"""Step 10: do night-time lights or built-up volume place people better? 25 Nov 2026.
+"""Step 10: do night-time lights or built-up volume place people better?
 
-Percy asked to try night-time lights (Heimdall H17). WorldPop's covariate
-archive has them on this 3" grid, so no VIIRS account is needed, and it has
+WorldPop's covariate archive has night-time lights on this 3" grid, and it has
 GHSL built-up volume as well, which may help where tall buildings hold many
 people per footprint:
-  ntl                 VIIRS night-time lights, gas flares filtered (2020, also
-                      for the 2019 counts since 26 Nov 2026; 2023, the latest
-                      year, for the 2024 model)
+  ntl                 VIIRS night-time lights, gas flares filtered (2020 for
+                      the 2019 counts; 2023, the latest year, for the 2024
+                      model)
   bvol, bvol_per_b    GHSL built-up volume (m3) in the cell, and per building
 
 Each is added to the 17 covariates of step 2 on its own, then both together,
 one change at a time against the same baseline. The tests are those of steps 5
 and 9, with forests fitted with whole provinces held out:
   district -> tambon, province -> tambon, Bangkok -> khwaeng (the years of
-  config.YEARS: 2019 and 2024 since 26 Nov 2026, 2020 and 2024 before)
+  config.YEARS: 2019 and 2024)
 Every set is fitted under N_SEEDS random seeds with the same folds (GroupKFold
 does not shuffle), so the spread across seeds is the forest's own randomness,
-and each set's mean can be set against the baseline's mean and spread. The
-first run (12:13) refitted only the baseline under one extra seed; Heimdall
-(V3, V5) found one draw too weak a yardstick. The district test is also broken
+and each set's mean can be set against the baseline's mean and spread.
+The district test is also broken
 down by quintile of footprint density, to see where any gain comes from.
 
 Output: output/validation/covariate_test.json (each seed, and a summary per test)
@@ -38,7 +36,7 @@ w3 = importlib.import_module("03_weights")
 v = importlib.import_module("05_validate")
 h = importlib.import_module("09_holdout_extra")
 
-# Written before the first run (25 Nov 2026, 11:5x), so the result can be checked against it
+# Written before the first run (25 Nov 2026), so the result can be checked against it
 PREDICTED = {
     "ntl": "district->tambon median APE better by under 1 point; gain in rural tambons, "
            "none or a loss in the densest (lit commerce with few residents)",

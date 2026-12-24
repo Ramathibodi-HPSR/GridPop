@@ -1,0 +1,27 @@
+{
+ "year": 2024,
+ "target": "per_building",
+ "tambons_trained": 7424,
+ "oob_r2": 0.4356,
+ "cv_r2_province_groups": 0.332,
+ "importance": {
+  "barea_21": 0.1087,
+  "bsize": 0.1042,
+  "bcount": 0.0856,
+  "barea": 0.0755,
+  "bcount_5": 0.0729,
+  "barea_5": 0.0682,
+  "road_km_5": 0.0655,
+  "duc_vldr": 0.0554,
+  "ntl": 0.0512,
+  "duc_surb": 0.0462,
+  "d_road_m": 0.0454,
+  "d_major_m": 0.0444,
+  "duc_rc": 0.0415,
+  "major_km_5": 0.0407,
+  "duc_ldr": 0.0381,
+  "duc_sduc": 0.0213,
+  "duc_duc": 0.021,
+  "duc_ucentre": 0.0142
+ }
+}

@@ -1,0 +1,107 @@
+{
+ "V3b_province_to_tambon_2019": {
+  "rf_per_building_province_cv": {
+   "n": 7418,
+   "MAE": 1482.9,
+   "MAPE": 16.74,
+   "RMSE": 3005.2,
+   "pct_RMSE": 33.85,
+   "median_APE": 12.85,
+   "share_APE_over_25": 21.14,
+   "R2": 0.8921,
+   "D": 0.0835
+  },
+  "building_count": {
+   "n": 7418,
+   "MAE": 1739.4,
+   "MAPE": 19.15,
+   "RMSE": 3693.4,
+   "pct_RMSE": 41.6,
+   "median_APE": 14.65,
+   "share_APE_over_25": 25.68,
+   "R2": 0.837,
+   "D": 0.098
+  },
+  "worldpop_2020": {
+   "n": 7418,
+   "MAE": 2887.5,
+   "MAPE": 36.2,
+   "RMSE": 4821.0,
+   "pct_RMSE": 54.3,
+   "median_APE": 29.01,
+   "share_APE_over_25": 56.5,
+   "R2": 0.7223,
+   "D": 0.1626
+  }
+ },
+ "V3c_bangkok_city_to_khwaeng_2019": {
+  "rf_per_building_province_cv": {
+   "n": 162,
+   "MAE": 5926.1,
+   "MAPE": 23.76,
+   "RMSE": 8763.6,
+   "pct_RMSE": 28.55,
+   "median_APE": 19.25,
+   "share_APE_over_25": 38.89,
+   "R2": 0.876,
+   "D": 0.0965
+  },
+  "building_count": {
+   "n": 162,
+   "MAE": 7225.8,
+   "MAPE": 30.07,
+   "RMSE": 10812.4,
+   "pct_RMSE": 35.22,
+   "median_APE": 24.91,
+   "share_APE_over_25": 50.0,
+   "R2": 0.8113,
+   "D": 0.1177
+  },
+  "worldpop_2020": {
+   "n": 162,
+   "MAE": 8565.0,
+   "MAPE": 33.31,
+   "RMSE": 12587.9,
+   "pct_RMSE": 41.01,
+   "median_APE": 24.12,
+   "share_APE_over_25": 48.15,
+   "R2": 0.7442,
+   "D": 0.1395
+  }
+ },
+ "V3d_district_to_tambon_2024": {
+  "rf_per_building_province_cv": {
+   "n": 7424,
+   "MAE": 1105.2,
+   "MAPE": 13.2,
+   "RMSE": 2267.6,
+   "pct_RMSE": 25.71,
+   "median_APE": 9.7,
+   "share_APE_over_25": 13.05,
+   "R2": 0.9379,
+   "D": 0.0627
+  },
+  "building_count": {
+   "n": 7424,
+   "MAE": 1250.2,
+   "MAPE": 14.36,
+   "RMSE": 2665.5,
+   "pct_RMSE": 30.22,
+   "median_APE": 10.58,
+   "share_APE_over_25": 15.17,
+   "R2": 0.9141,
+   "D": 0.0709
+  },
+  "worldpop_r2025a_2025": {
+   "n": 7424,
+   "MAE": 1530.3,
+   "MAPE": 17.14,
+   "RMSE": 3060.1,
+   "pct_RMSE": 34.7,
+   "median_APE": 13.12,
+   "share_APE_over_25": 22.33,
+   "R2": 0.8868,
+   "D": 0.0868
+  }
+ }
+}

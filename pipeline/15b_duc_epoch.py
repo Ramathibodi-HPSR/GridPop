@@ -1,10 +1,10 @@
-"""Step 15b: which epoch are JRC's GHS-DUC shares? 20 Dec 2026.
+"""Step 15b: which epoch are JRC's GHS-DUC shares?
 
 The GHS-DUC table of step 2 (data/gridded_pop/covariates/DUC) carries no epoch. Step 15 recomputes its
 shares from GHS-SMOD and GHS-POP of 2025 and finds them close to JRC's (check_against_jrc in
 output/validation/urbanisation_boundaries.json). This step repeats the recomputation with the 2020
 settlement layer, so the supplement can say the epoch was identified (S1.3, S4) and how much the shares
-move between the two settlement layers (S5). GHS-POP 2020 was not downloaded, so both recomputations
+move between the two settlement layers (S5). Both recomputations
 weight by GHS-POP 2025; the difference comes from the class map only.
 
 Inputs: those of step 15, plus data/gridded_pop/covariates/GHS_SMOD/E2020/GHS_SMOD_E2020_GLOBE_R2023A_54009_1000_V2_0.tif

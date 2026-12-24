@@ -1,8 +1,8 @@
-"""Step 16: does the rule for units without a usable coordinate change the access results? (23 Dec 2026)
+"""Step 16: does the rule for units without a usable coordinate change the access results?
 
 (a) Shares within 1, 2 and 5 km of a class P unit under four rules for the units
     whose registry coordinate is missing or off: at WorldPop 2020's centre of
-    population (PC-Map's rule, used until 23 Dec 2026), left out, at the building
+    population (PC-Map's rule), left out, at the building
     centre of the tambon (step 6), and at the centre of the census-adjusted layer.
 (b) A hidden-location test. The units with a registry coordinate are taken as the
     truth. In each draw the location of 14.1% of them, health centres only, is

@@ -1,0 +1,22 @@
+{
+ "resident_total": 70275744,
+ "census_total": 70275749,
+ "registered_total": 67086560,
+ "factor_range": [
+  0.787,
+  1.569
+ ],
+ "factor_bangkok": 1.4875,
+ "provinces_factor_above_1": 30,
+ "census_municipal_share": 0.5076,
+ "dopa_municipal_office_share": 0.343,
+ "D_resident_vs_worldpop2025": {
+  "province": 0.1025,
+  "district": 0.1439,
+  "tambon": 0.1604,
+  "1km": 0.1939
+ },
+ "gap_total": 3189189,
+ "gap_positive_districts": 337,
+ "gap_sum_positive": 5908194
+}

@@ -1,0 +1,17 @@
+# Packages the 2025 notebooks used
+numpy
+pandas
+geopandas
+rasterio
+shapely
+scipy
+scikit-learn
+matplotlib
+seaborn
+tqdm
+ipython
+openpyxl
+tabulate
+# Bayesian variant in legacy/dasymetric.py (model_pop_bayesian)
+pymc
+arviz

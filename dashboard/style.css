@@ -18,7 +18,7 @@
 
   /* People per 1 km cell: one hue (OKLCH h 22, the accent's), lightness rising 0.355 -> 0.96 in even
      steps (delta L 0.067), chroma low at both ends so the countryside recedes and the cities light up,
-     while the lowest class still stands off empty land. Checked with the dataviz validator (--ordinal):
+     while the lowest class still stands off empty land. Checked with a palette validator:
      monotone, every step >= 0.06 apart, one hue. */
   --d1: #533130; --d2: #713c3b; --d3: #904746; --d4: #af5353; --d5: #ca6363;
   --d6: #e37675; --d7: #f1928f; --d8: #fbafac; --d9: #ffcecb; --d10: #ffedec;
@@ -26,7 +26,7 @@
   /* Compare two: A - B per 1 km cell. Diverging, two hues with a neutral grey midpoint and five equal
      steps per arm: warm (Okabe-Ito orange, OKLCH h 68) = more in A, cool (Okabe-Ito sky blue, h 238) =
      more in B, the hues PC-Map uses. Lightness rises with the size of the difference (0.44 -> 0.86 per
-     arm). Checked with the dataviz validator: each arm passes the ordinal checks on --land (monotone,
+     arm). Checked with a palette validator: each arm passes the ordinal checks on --land (monotone,
      steps >= 0.06 apart, one hue, >= 2:1 at its dark end); the two arms pass CVD and normal-vision
      separation at every step. The grey midpoint ("within 10") sits close to empty land (1.19:1), so a
      change map is background where nothing changes and each arm's first step stands 1.7:1 above it. */

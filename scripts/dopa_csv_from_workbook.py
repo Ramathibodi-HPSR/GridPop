@@ -1,5 +1,5 @@
 """Write a DOPA registered-population CSV (the format of data/gridded_pop/dopa_pop_<year>.csv)
-from HRH's year-end workbook data/pop/grand/pop_<year>.xlsx (read only). 26 Nov 2026.
+from the year-end workbook pop_<year>.xlsx (read only).
 
 The workbooks and the CSVs come from the same DOPA statistics (stat.bora.dopa.go.th): one row
 for the kingdom, each province, each registry office and each tambon under its office (lower
@@ -7,7 +7,7 @@ codes 0 on the total, province and office rows), with males, females, total and 
 (จำนวนบ้าน (หลังคาเรือน)). The CSV keeps the Thai header, a UTF-8 byte-order mark and numbers
 with thousands separators.
 
-Checked on 26 Nov 2026 with --check: for 2020 and 2024 every workbook row equals the CSV's
+Checked with --check: for 2020 and 2024 every workbook row equals the CSV's
 row (11,376 and 11,379 rows); the CSVs hold four more registry-office subtotal rows
 (Thanyaburi, Ko Sichang, Wiang Nong Long, Ko Samui; tambon code 0), which no step reads.
 

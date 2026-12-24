@@ -41,7 +41,7 @@ def load_covariates(settled, year):
     """The 17 covariates of step 2 plus night-time lights for the year (VIIRS
     annual radiance, gas flares and volcanoes filtered, from WorldPop's
     covariate archive; 2023 with the 2024 counts, 2020 with the 2019 counts),
-    missing values set to the median. Percy chose to add the lights on 25 Nov 2026 after step 10 showed
+    missing values set to the median. The lights are in the production model because step 10 showed
     small gains outside Bangkok."""
     cov = pd.read_parquet(INTERIM / "covariates.parquet")
     with rasterio.open(GRID_TIF) as g, rasterio.open(NIGHT_LIGHTS[year]) as src:

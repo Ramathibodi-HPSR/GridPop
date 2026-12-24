@@ -1,11 +1,11 @@
 """Step 7: figures for the paper, from the pipeline's aggregate outputs.
 
 Maps show 30" blocks (about 1 km) or districts, never the 3" cells.
-Palette: dataviz reference slots 1-3 (blue, orange, aqua; all-pairs validated)
+Palette: slots 1-3 (blue, orange, aqua; all-pairs validated)
 and the blue-red diverging pair with a gray midpoint; every series also has its
 own marker, so the figures read in grayscale print.
 
-Output: output/figures/*.png
+Output: output/figures/*.png (300 dpi) and the same figures as vector *.pdf with embedded fonts
 """
 import json
 
@@ -31,7 +31,7 @@ plt.rcParams.update({
     "axes.edgecolor": MUTED, "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED,
     "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 0.6,
     "xtick.major.width": 0.6, "ytick.major.width": 0.6, "axes.grid": True, "grid.color": "#e4e3df",
-    "grid.linewidth": 0.5, "axes.axisbelow": True, "legend.frameon": False, "savefig.dpi": 300,
+    "grid.linewidth": 0.5, "axes.axisbelow": True, "legend.frameon": False, "savefig.dpi": 300, "pdf.fonttype": 42,
 })
 BLOCK = 10
 BKK_BOX = (100.25, 100.95, 13.45, 14.10)  # lon min, lon max, lat min, lat max
@@ -39,6 +39,8 @@ BKK_BOX = (100.25, 100.95, 13.45, 14.10)  # lon min, lon max, lat min, lat max
 
 def save(fig, name):
     fig.savefig(FIG / f"{name}.png", bbox_inches="tight", facecolor="white")
+    fig.savefig(FIG / f"{name}.pdf", bbox_inches="tight", facecolor="white", dpi=600,
+                metadata={"Creator": None, "Producer": None, "CreationDate": None})
     plt.close(fig)
 
 
@@ -70,7 +72,7 @@ def main():
     dist, prov = geo()
     ext = (T.c, T.c + shape[1] * T.a, T.f + shape[0] * T.e, T.f)
 
-    # Figure 1: the 2024 grid (all rights), persons per km2 in 30" blocks, with Bangkok
+    # fig1_map_2024: the 2024 grid (all rights), persons per km2 in 30" blocks, with Bangkok
     g = blocks((a.uc + a.stp + a.other).to_numpy(), cells, shape)
     km2 = (BLOCK * 0.0925) ** 2  # ~0.86 km2 per 30" block at Thai latitudes
     dens = np.where(g > 0, g / km2, np.nan)
@@ -96,7 +98,7 @@ def main():
     cb.outline.set_linewidth(0.4)
     save(fig, "fig1_map_2024")
 
-    # Figure 2: province totals against the 2025 census when present, else against DOPA
+    # fig2_provinces: province totals against the 2025 census when present, else against DOPA
     p24 = pd.read_csv(VAL / "province_2024.csv", dtype={"tambon": str}).set_index("tambon")
     ref = "census" if "census" in p24 else "dopa"
     cols = [c for c in ["nhso", "dopa", "worldpop"] if c in p24 and c != ref]
@@ -112,13 +114,12 @@ def main():
     ax.axvline(0, color=MUTED, lw=0.8)
     ax.set_yticks(y, [names.get(i, i) for i in order], fontsize=6.5)
     ax.set_xlabel(f"Difference from the {'2025 census' if ref == 'census' else 'DOPA count'} (%)")
-    ax.legend(loc="lower right", fontsize=8)
+    ax.legend(loc="upper right", fontsize=8)
     save(fig, "fig2_provinces")
 
-    # Figure 3: hold-out test, district totals spread to tambons (DOPA, early year).
+    # fig3_holdout: hold-out test, district totals spread to tambons (DOPA, early year).
     # Errors are computed from the tambon table, not read from summary.json,
     # whose two-decimal values can round the wrong way at one decimal
-    # (WorldPop's 27.945 is stored as 27.95).
     # Row names as in Table 3 of the paper
     show = [("areal", "Total area"), ("settled_area", "Settled area"), ("worldpop_2020", "WorldPop 2020, rescaled"),
             ("building_area", "Footprint area"), ("building_count", "Building count"),
@@ -147,7 +148,7 @@ def main():
     axes[0].set_yticks(yy, [l for _, l in show], fontsize=8.5)
     save(fig, "fig3_holdout")
 
-    # Figure 4: (a) where the insurance register moves people relative to the civil
+    # fig4_registers_and_residents: (a) where the insurance register moves people relative to the civil
     # register (UC and STP per DOPA resident, against the province); (b) where neither
     # register sees residents (census against the registry layer), by province
     z = pd.read_csv(VAL / "zones_2024.csv", dtype={"Unnamed: 0": str}).rename(columns={"Unnamed: 0": "zone"})
@@ -177,7 +178,7 @@ def main():
         cb.outline.set_linewidth(0.4)
     save(fig, "fig4_registers_and_residents")
 
-    # Figure 5: access curves under each population layer (class P network, 2026)
+    # fig5_access_curves (not in the paper): access curves under each population layer (class P network, 2026)
     c = pd.read_csv(VAL / "access_curves.csv")
     c = c[c.network == "class_P"]
     fig, ax = plt.subplots(figsize=(6.0, 3.2))

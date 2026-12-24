@@ -1,14 +1,14 @@
-"""Step 13: the registry layer for every December from 2013 to 2025 (Percy, 25 Nov 2026).
+"""Step 13: the registry layer for every December from 2013 to 2025.
 
 For each year the paper's method is applied unchanged to that December's NHSO registry
-and DOPA house register (both from the HRH project, written to data/interim/annual/inputs/
-by scripts/nhso_month_from_hrh.py and scripts/dopa_csv_from_workbook.py):
+and DOPA civil register (written to data/interim/annual/inputs/
+by scripts/nhso_month_from_extract.py and scripts/dopa_csv_from_workbook.py):
   1. registry tables by unit and province, and control zones, as in step 1
   2. the production forest (18 covariates, people per building, seed SEED), trained on
      that year's DOPA tambons, as in step 3
   3. UCS, WEL and STP spread within zones and every other right within provinces, as in
      step 4, written as output/annual/gridpop_<year>_all.tif
-  4. the province gap between the registry and the house register: dissimilarity D and
+  4. the province gap between the registry and the civil register: dissimilarity D and
      the mean absolute percentage error of the registry's province totals against the
      register's
   5. the district -> tambon hold-out against that year's register, as in steps 5 and 9:
@@ -26,7 +26,7 @@ Covariates and their years (output/annual/covariate_years.csv):
   roads: OpenStreetMap (PC-Map's extract) for every year; Degree of Urbanisation shares:
     GHSL, the same file for every year.
   night-time lights: the WorldPop VIIRS layer of the nearest year on disk, 2020 for
-    2013-2021 and 2023 for 2022-2025 (no other year is on disk; nothing downloaded).
+    2013-2021 and 2023 for 2022-2025 (the two years of lights the pipeline uses).
 Units are placed by the NHSO facility list of 20 Nov 2026 (config.HOSMAP); a unit missing
 from it (closed before 2026) joins its province's pool, and the count of such registrants
 is reported per year.
@@ -36,7 +36,7 @@ Outputs:
   output/annual/covariate_years.csv     year -> file used for each covariate
   output/annual/gridpop_<year>_all.tif  registry layer, all rights (persons per 3" cell)
   output/annual/fig_annual.png          XXX share, province gap and hold-out errors by year
-  data/interim/annual/tables_<year>.parquet  registry by province and group (for B and checks)
+  data/interim/annual/tables_<year>.parquet  registry by province and group (for checks)
 
 Usage: ../.venv/bin/python 13_annual.py [years]
 """
@@ -200,7 +200,7 @@ def main(years=YEARS):
                             "zones_equal": bool(zp.reindex(zones.index).equals(zones))}
             del w0
 
-        # Province gap: registry (placed) against the house register
+        # Province gap: registry (placed) against the civil register
         dp = dopa.groupby(dopa.tambon.str[:2])["pop"].sum()
         rp = reg_prov.reindex(dp.index).fillna(0)
         ape = (rp - dp).abs() / dp
@@ -273,7 +273,7 @@ def figure():
     axes[1, 0].legend(fontsize=7.5)
     for ax in axes[1]:
         ax.set_xlabel("December of year")
-    # No footer: the paper's caption carries the notes (Heimdall H23, 26 Nov 2026).
+    # No footer: the paper's caption carries the notes.
     fig.tight_layout()
     fig.savefig(OUTA / "fig_annual.png", bbox_inches="tight", facecolor="white")
     plt.close(fig)

@@ -9,7 +9,7 @@ files with --staged (used by the pre-commit hook in .githooks/):
   4. no XLSX containing IP addresses, e-mail addresses, hashed identifiers or lists of sample
      values ("Categorical with N unique values: [...]") such as generated data dictionaries;
   5. no file larger than 50 MB.
-Exit code 1 if any check fails. Adapted from the EOL repository's check of the same name.
+Exit code 1 if any check fails.
 
 Usage: python3 scripts/check_repo_safety.py [--staged]
 """

@@ -1,0 +1,1102 @@
+{
+ "method": {
+  "score": "|log(1+y) - log(1+yhat)|",
+  "nominal": [
+   0.5,
+   0.9
+  ],
+  "folds": 5,
+  "seed": 20261125,
+  "part_b_seeds": [
+   20261125,
+   20261126,
+   20261127,
+   20261128,
+   20261129,
+   20261130,
+   20261131,
+   20261132,
+   20261133,
+   20261134
+  ],
+  "part_b_draws_per_seed": 200,
+  "part_b_km": 2,
+  "network": "class P, 2026, open to the public (as step 6; units without a registry coordinate at the building centre of their tambon)"
+ },
+ "a_tambon_intervals": {
+  "district_to_tambon_2019": {
+   "point_check": {
+    "median_APE": 9.87,
+    "pct_RMSE": 27.05
+   },
+   "production_halfwidth_factor": {
+    "50%": 1.1048,
+    "90%": 1.3325
+   },
+   "production_halfwidth_factor_bangkok": {
+    "50%": 1.1297,
+    "90%": 1.4356
+   },
+   "production_halfwidth_factor_by_density": {
+    "50%": {
+     "q1_sparse": 1.1066,
+     "q2": 1.1005,
+     "q3": 1.0906,
+     "q4": 1.1041,
+     "q5_dense": 1.1276
+    },
+    "90%": {
+     "q1_sparse": 1.3401,
+     "q2": 1.3025,
+     "q3": 1.2715,
+     "q4": 1.3331,
+     "q5_dense": 1.4162
+    }
+   },
+   "50%": {
+    "split": {
+     "coverage": 0.5003,
+     "coverage_bangkok": 0.4259,
+     "n_bangkok": 162,
+     "coverage_by_density": {
+      "q1_sparse": 0.4892,
+      "q2": 0.5165,
+      "q3": 0.5546,
+      "q4": 0.5037,
+      "q5_dense": 0.4373
+     },
+     "coverage_by_fold": {
+      "0": 0.5044,
+      "1": 0.4895,
+      "2": 0.5184,
+      "3": 0.507,
+      "4": 0.4817
+     },
+     "coverage_across_provinces_p10_p50_p90": [
+      0.3304,
+      0.4853,
+      0.6508
+     ],
+     "provinces": 77,
+     "median_halfwidth_factor": 1.1051,
+     "median_halfwidth_factor_bangkok": 1.1051
+    },
+    "split_within_density_quintile": {
+     "coverage": 0.5009,
+     "coverage_bangkok": 0.4815,
+     "n_bangkok": 162,
+     "coverage_by_density": {
+      "q1_sparse": 0.502,
+      "q2": 0.499,
+      "q3": 0.502,
+      "q4": 0.501,
+      "q5_dense": 0.5007
+     },
+     "coverage_by_fold": {
+      "0": 0.5051,
+      "1": 0.4922,
+      "2": 0.5144,
+      "3": 0.5017,
+      "4": 0.4912
+     },
+     "coverage_across_provinces_p10_p50_p90": [
+      0.3548,
+      0.4815,
+      0.6395
+     ],
+     "provinces": 77,
+     "median_halfwidth_factor": 1.1022,
+     "median_halfwidth_factor_bangkok": 1.1273
+    },
+    "cv_plus": {
+     "coverage": 0.5062,
+     "coverage_bangkok": 0.4259,
+     "n_bangkok": 162,
+     "coverage_by_density": {
+      "q1_sparse": 0.4939,
+      "q2": 0.5226,
+      "q3": 0.5593,
+      "q4": 0.5118,
+      "q5_dense": 0.4434
+     },
+     "coverage_by_fold": {
+      "0": 0.5044,
+      "1": 0.499,
+      "2": 0.5312,
+      "3": 0.5123,
+      "4": 0.4837
+     },
+     "coverage_across_provinces_p10_p50_p90": [
+      0.3529,
+      0.4943,
+      0.6509
+     ],
+     "provinces": 77,
+     "median_halfwidth_factor": 1.1059,
+     "median_halfwidth_factor_bangkok": 1.1056
+    }
+   },
+   "90%": {
+    "split": {
+     "coverage": 0.9009,
+     "coverage_bangkok": 0.8272,
+     "n_bangkok": 162,
+     "coverage_by_density": {
+      "q1_sparse": 0.8976,
+      "q2": 0.9218,
+      "q3": 0.9441,
+      "q4": 0.9002,
+      "q5_dense": 0.841
+     },
+     "coverage_by_fold": {
+      "0": 0.901,
+      "1": 0.9119,
+      "2": 0.8887,
+      "3": 0.9155,
+      "4": 0.8874
+     },
+     "coverage_across_provinces_p10_p50_p90": [
+      0.7935,
+      0.9,
+      0.9811
+     ],
+     "provinces": 77,
+     "median_halfwidth_factor": 1.3331,
+     "median_halfwidth_factor_bangkok": 1.3331
+    },
+    "split_within_density_quintile": {
+     "coverage": 0.9,
+     "coverage_bangkok": 0.8951,
+     "n_bangkok": 162,
+     "coverage_by_density": {
+      "q1_sparse": 0.8976,
+      "q2": 0.9016,
+      "q3": 0.903,
+      "q4": 0.8995,
+      "q5_dense": 0.8982
+     },
+     "coverage_by_fold": {
+      "0": 0.9132,
+      "1": 0.9024,
+      "2": 0.8873,
+      "3": 0.9062,
+      "4": 0.8908
+     },
+     "coverage_across_provinces_p10_p50_p90": [
+      0.8092,
+      0.8958,
+      0.9712
+     ],
+     "provinces": 77,
+     "median_halfwidth_factor": 1.3306,
+     "median_halfwidth_factor_bangkok": 1.4084
+    },
+    "cv_plus": {
+     "coverage": 0.9039,
+     "coverage_bangkok": 0.8395,
+     "n_bangkok": 162,
+     "coverage_by_density": {
+      "q1_sparse": 0.8976,
+      "q2": 0.9245,
+      "q3": 0.9474,
+      "q4": 0.9056,
+      "q5_dense": 0.8443
+     },
+     "coverage_by_fold": {
+      "0": 0.9044,
+      "1": 0.9139,
+      "2": 0.8927,
+      "3": 0.9182,
+      "4": 0.8901
+     },
+     "coverage_across_provinces_p10_p50_p90": [
+      0.8023,
+      0.9024,
+      0.9825
+     ],
+     "provinces": 77,
+     "median_halfwidth_factor": 1.3349,
+     "median_halfwidth_factor_bangkok": 1.3347
+    }
+   }
+  },
+  "province_to_tambon_2019": {
+   "point_check": {
+    "median_APE": 12.85,
+    "pct_RMSE": 33.85
+   },
+   "production_halfwidth_factor": {
+    "50%": 1.1383,
+    "90%": 1.4101
+   },
+   "production_halfwidth_factor_bangkok": {
+    "50%": 1.2209,
+    "90%": 1.7786
+   },
+   "production_halfwidth_factor_by_density": {
+    "50%": {
+     "q1_sparse": 1.1477,
+     "q2": 1.1236,
+     "q3": 1.1276,
+     "q4": 1.134,
+     "q5_dense": 1.1664
+    },
+    "90%": {
+     "q1_sparse": 1.471,
+     "q2": 1.3648,
+     "q3": 1.3429,
+     "q4": 1.386,
+     "q5_dense": 1.5542
+    }
+   },
+   "50%": {
+    "split": {
+     "coverage": 0.5008,
+     "coverage_bangkok": 0.3395,
+     "n_bangkok": 162,
+     "coverage_by_density": {
+      "q1_sparse": 0.4737,
+      "q2": 0.5523,
+      "q3": 0.5337,
+      "q4": 0.5111,
+      "q5_dense": 0.4333
+     },
+     "coverage_by_fold": {
+      "0": 0.5397,
+      "1": 0.5051,
+      "2": 0.5211,
+      "3": 0.4764,
+      "4": 0.462
+     },
+     "coverage_across_provinces_p10_p50_p90": [
+      0.3512,
+      0.5,
+      0.6605
+     ],
+     "provinces": 77,
+     "median_halfwidth_factor": 1.1386,
+     "median_halfwidth_factor_bangkok": 1.1407
+    },
+    "split_within_density_quintile": {
+     "coverage": 0.5003,
+     "coverage_bangkok": 0.3827,
+     "n_bangkok": 162,
+     "coverage_by_density": {
+      "q1_sparse": 0.4987,
+      "q2": 0.5017,
+      "q3": 0.5007,
+      "q4": 0.5017,
+      "q5_dense": 0.4987
+     },
+     "coverage_by_fold": {
+      "0": 0.5322,
+      "1": 0.4949,
+      "2": 0.5144,
+      "3": 0.4824,
+      "4": 0.4776
+     },
+     "coverage_across_provinces_p10_p50_p90": [
+      0.3807,
+      0.5026,
+      0.6487
+     ],
+     "provinces": 77,
+     "median_halfwidth_factor": 1.1346,
+     "median_halfwidth_factor_bangkok": 1.1656
+    },
+    "cv_plus": {
+     "coverage": 0.507,
+     "coverage_bangkok": 0.3457,
+     "n_bangkok": 162,
+     "coverage_by_density": {
+      "q1_sparse": 0.4805,
+      "q2": 0.5509,
+      "q3": 0.5398,
+      "q4": 0.5179,
+      "q5_dense": 0.4461
+     },
+     "coverage_by_fold": {
+      "0": 0.5308,
+      "1": 0.5193,
+      "2": 0.5252,
+      "3": 0.4923,
+      "4": 0.4674
+     },
+     "coverage_across_provinces_p10_p50_p90": [
+      0.3697,
+      0.5077,
+      0.6534
+     ],
+     "provinces": 77,
+     "median_halfwidth_factor": 1.1403,
+     "median_halfwidth_factor_bangkok": 1.1398
+    }
+   },
+   "90%": {
+    "split": {
+     "coverage": 0.8998,
+     "coverage_bangkok": 0.7222,
+     "n_bangkok": 162,
+     "coverage_by_density": {
+      "q1_sparse": 0.8733,
+      "q2": 0.9326,
+      "q3": 0.9346,
+      "q4": 0.9184,
+      "q5_dense": 0.8403
+     },
+     "coverage_by_fold": {
+      "0": 0.8922,
+      "1": 0.9275,
+      "2": 0.9148,
+      "3": 0.8962,
+      "4": 0.8684
+     },
+     "coverage_across_provinces_p10_p50_p90": [
+      0.7636,
+      0.9082,
+      0.9828
+     ],
+     "provinces": 77,
+     "median_halfwidth_factor": 1.4094,
+     "median_halfwidth_factor_bangkok": 1.4089
+    },
+    "split_within_density_quintile": {
+     "coverage": 0.8997,
+     "coverage_bangkok": 0.7654,
+     "n_bangkok": 162,
+     "coverage_by_density": {
+      "q1_sparse": 0.8989,
+      "q2": 0.9016,
+      "q3": 0.8989,
+      "q4": 0.9009,
+      "q5_dense": 0.8982
+     },
+     "coverage_by_fold": {
+      "0": 0.899,
+      "1": 0.9159,
+      "2": 0.9108,
+      "3": 0.8922,
+      "4": 0.8806
+     },
+     "coverage_across_provinces_p10_p50_p90": [
+      0.7993,
+      0.9067,
+      0.9724
+     ],
+     "provinces": 77,
+     "median_halfwidth_factor": 1.3889,
+     "median_halfwidth_factor_bangkok": 1.4908
+    },
+    "cv_plus": {
+     "coverage": 0.9031,
+     "coverage_bangkok": 0.7284,
+     "n_bangkok": 162,
+     "coverage_by_density": {
+      "q1_sparse": 0.8747,
+      "q2": 0.9339,
+      "q3": 0.938,
+      "q4": 0.9225,
+      "q5_dense": 0.8464
+     },
+     "coverage_by_fold": {
+      "0": 0.8915,
+      "1": 0.9308,
+      "2": 0.9168,
+      "3": 0.9042,
+      "4": 0.8718
+     },
+     "coverage_across_provinces_p10_p50_p90": [
+      0.7717,
+      0.9167,
+      0.9845
+     ],
+     "provinces": 77,
+     "median_halfwidth_factor": 1.4211,
+     "median_halfwidth_factor_bangkok": 1.412
+    }
+   }
+  },
+  "district_to_tambon_2024": {
+   "point_check": {
+    "median_APE": 9.7,
+    "pct_RMSE": 25.71
+   },
+   "production_halfwidth_factor": {
+    "50%": 1.1011,
+    "90%": 1.3271
+   },
+   "production_halfwidth_factor_bangkok": {
+    "50%": 1.1312,
+    "90%": 1.4027
+   },
+   "production_halfwidth_factor_by_density": {
+    "50%": {
+     "q1_sparse": 1.1058,
+     "q2": 1.0972,
+     "q3": 1.0916,
+     "q4": 1.0999,
+     "q5_dense": 1.1175
+    },
+    "90%": {
+     "q1_sparse": 1.341,
+     "q2": 1.2942,
+     "q3": 1.2644,
+     "q4": 1.315,
+     "q5_dense": 1.4138
+    }
+   },
+   "50%": {
+    "split": {
+     "coverage": 0.4996,
+     "coverage_bangkok": 0.4167,
+     "n_bangkok": 168,
+     "coverage_by_density": {
+      "q1_sparse": 0.4835,
+      "q2": 0.5178,
+      "q3": 0.5512,
+      "q4": 0.5051,
+      "q5_dense": 0.4404
+     },
+     "coverage_by_fold": {
+      "0": 0.5176,
+      "1": 0.498,
+      "2": 0.5053,
+      "3": 0.5285,
+      "4": 0.4491
+     },
+     "coverage_across_provinces_p10_p50_p90": [
+      0.3562,
+      0.4658,
+      0.6355
+     ],
+     "provinces": 77,
+     "median_halfwidth_factor": 1.1017,
+     "median_halfwidth_factor_bangkok": 1.1028
+    },
+    "split_within_density_quintile": {
+     "coverage": 0.5005,
+     "coverage_bangkok": 0.4821,
+     "n_bangkok": 168,
+     "coverage_by_density": {
+      "q1_sparse": 0.4943,
+      "q2": 0.5024,
+      "q3": 0.5034,
+      "q4": 0.503,
+      "q5_dense": 0.4997
+     },
+     "coverage_by_fold": {
+      "0": 0.5122,
+      "1": 0.4953,
+      "2": 0.5086,
+      "3": 0.523,
+      "4": 0.4638
+     },
+     "coverage_across_provinces_p10_p50_p90": [
+      0.369,
+      0.478,
+      0.6259
+     ],
+     "provinces": 77,
+     "median_halfwidth_factor": 1.0994,
+     "median_halfwidth_factor_bangkok": 1.1183
+    },
+    "cv_plus": {
+     "coverage": 0.5071,
+     "coverage_bangkok": 0.4167,
+     "n_bangkok": 168,
+     "coverage_by_density": {
+      "q1_sparse": 0.4902,
+      "q2": 0.5259,
+      "q3": 0.5512,
+      "q4": 0.5138,
+      "q5_dense": 0.4545
+     },
+     "coverage_by_fold": {
+      "0": 0.5217,
+      "1": 0.4946,
+      "2": 0.5266,
+      "3": 0.5332,
+      "4": 0.4598
+     },
+     "coverage_across_provinces_p10_p50_p90": [
+      0.3611,
+      0.4943,
+      0.6545
+     ],
+     "provinces": 77,
+     "median_halfwidth_factor": 1.1036,
+     "median_halfwidth_factor_bangkok": 1.1036
+    }
+   },
+   "90%": {
+    "split": {
+     "coverage": 0.9007,
+     "coverage_bangkok": 0.8512,
+     "n_bangkok": 168,
+     "coverage_by_density": {
+      "q1_sparse": 0.8923,
+      "q2": 0.9219,
+      "q3": 0.9427,
+      "q4": 0.9071,
+      "q5_dense": 0.8397
+     },
+     "coverage_by_fold": {
+      "0": 0.9024,
+      "1": 0.9302,
+      "2": 0.8903,
+      "3": 0.9153,
+      "4": 0.866
+     },
+     "coverage_across_provinces_p10_p50_p90": [
+      0.7763,
+      0.9,
+      0.981
+     ],
+     "provinces": 77,
+     "median_halfwidth_factor": 1.3274,
+     "median_halfwidth_factor_bangkok": 1.3274
+    },
+    "split_within_density_quintile": {
+     "coverage": 0.8994,
+     "coverage_bangkok": 0.9167,
+     "n_bangkok": 168,
+     "coverage_by_density": {
+      "q1_sparse": 0.8956,
+      "q2": 0.899,
+      "q3": 0.9003,
+      "q4": 0.9003,
+      "q5_dense": 0.9017
+     },
+     "coverage_by_fold": {
+      "0": 0.9112,
+      "1": 0.9146,
+      "2": 0.885,
+      "3": 0.9058,
+      "4": 0.8807
+     },
+     "coverage_across_provinces_p10_p50_p90": [
+      0.8026,
+      0.9032,
+      0.969
+     ],
+     "provinces": 77,
+     "median_halfwidth_factor": 1.3131,
+     "median_halfwidth_factor_bangkok": 1.4134
+    },
+    "cv_plus": {
+     "coverage": 0.9034,
+     "coverage_bangkok": 0.8571,
+     "n_bangkok": 168,
+     "coverage_by_density": {
+      "q1_sparse": 0.8963,
+      "q2": 0.9232,
+      "q3": 0.9434,
+      "q4": 0.9098,
+      "q5_dense": 0.8444
+     },
+     "coverage_by_fold": {
+      "0": 0.9045,
+      "1": 0.9322,
+      "2": 0.893,
+      "3": 0.918,
+      "4": 0.87
+     },
+     "coverage_across_provinces_p10_p50_p90": [
+      0.7838,
+      0.9024,
+      0.9819
+     ],
+     "provinces": 77,
+     "median_halfwidth_factor": 1.3306,
+     "median_halfwidth_factor_bangkok": 1.3292
+    }
+   }
+  },
+  "province_to_tambon_2024": {
+   "point_check": {
+    "median_APE": 12.51,
+    "pct_RMSE": 32.24
+   },
+   "production_halfwidth_factor": {
+    "50%": 1.1334,
+    "90%": 1.4032
+   },
+   "production_halfwidth_factor_bangkok": {
+    "50%": 1.1981,
+    "90%": 1.6984
+   },
+   "production_halfwidth_factor_by_density": {
+    "50%": {
+     "q1_sparse": 1.1451,
+     "q2": 1.1215,
+     "q3": 1.1246,
+     "q4": 1.1309,
+     "q5_dense": 1.1536
+    },
+    "90%": {
+     "q1_sparse": 1.4686,
+     "q2": 1.3624,
+     "q3": 1.3438,
+     "q4": 1.3699,
+     "q5_dense": 1.527
+    }
+   },
+   "50%": {
+    "split": {
+     "coverage": 0.5004,
+     "coverage_bangkok": 0.375,
+     "n_bangkok": 168,
+     "coverage_by_density": {
+      "q1_sparse": 0.4694,
+      "q2": 0.5414,
+      "q3": 0.529,
+      "q4": 0.5111,
+      "q5_dense": 0.4512
+     },
+     "coverage_by_fold": {
+      "0": 0.5312,
+      "1": 0.5244,
+      "2": 0.4973,
+      "3": 0.4959,
+      "4": 0.4538
+     },
+     "coverage_across_provinces_p10_p50_p90": [
+      0.3691,
+      0.5,
+      0.6491
+     ],
+     "provinces": 77,
+     "median_halfwidth_factor": 1.1332,
+     "median_halfwidth_factor_bangkok": 1.1358
+    },
+    "split_within_density_quintile": {
+     "coverage": 0.5003,
+     "coverage_bangkok": 0.3988,
+     "n_bangkok": 168,
+     "coverage_by_density": {
+      "q1_sparse": 0.499,
+      "q2": 0.5003,
+      "q3": 0.5007,
+      "q4": 0.501,
+      "q5_dense": 0.5003
+     },
+     "coverage_by_fold": {
+      "0": 0.5318,
+      "1": 0.519,
+      "2": 0.4867,
+      "3": 0.4912,
+      "4": 0.4732
+     },
+     "coverage_across_provinces_p10_p50_p90": [
+      0.3856,
+      0.5063,
+      0.6421
+     ],
+     "provinces": 77,
+     "median_halfwidth_factor": 1.1281,
+     "median_halfwidth_factor_bangkok": 1.1528
+    },
+    "cv_plus": {
+     "coverage": 0.5093,
+     "coverage_bangkok": 0.381,
+     "n_bangkok": 168,
+     "coverage_by_density": {
+      "q1_sparse": 0.4714,
+      "q2": 0.5461,
+      "q3": 0.5411,
+      "q4": 0.5178,
+      "q5_dense": 0.47
+     },
+     "coverage_by_fold": {
+      "0": 0.5346,
+      "1": 0.5339,
+      "2": 0.5047,
+      "3": 0.5061,
+      "4": 0.4678
+     },
+     "coverage_across_provinces_p10_p50_p90": [
+      0.378,
+      0.5161,
+      0.6539
+     ],
+     "provinces": 77,
+     "median_halfwidth_factor": 1.1358,
+     "median_halfwidth_factor_bangkok": 1.1377
+    }
+   },
+   "90%": {
+    "split": {
+     "coverage": 0.9001,
+     "coverage_bangkok": 0.7381,
+     "n_bangkok": 168,
+     "coverage_by_density": {
+      "q1_sparse": 0.866,
+      "q2": 0.9327,
+      "q3": 0.936,
+      "q4": 0.9212,
+      "q5_dense": 0.8444
+     },
+     "coverage_by_fold": {
+      "0": 0.8936,
+      "1": 0.9383,
+      "2": 0.8976,
+      "3": 0.9038,
+      "4": 0.8673
+     },
+     "coverage_across_provinces_p10_p50_p90": [
+      0.773,
+      0.9041,
+      0.9819
+     ],
+     "provinces": 77,
+     "median_halfwidth_factor": 1.4028,
+     "median_halfwidth_factor_bangkok": 1.4008
+    },
+    "split_within_density_quintile": {
+     "coverage": 0.9014,
+     "coverage_bangkok": 0.7679,
+     "n_bangkok": 168,
+     "coverage_by_density": {
+      "q1_sparse": 0.899,
+      "q2": 0.9044,
+      "q3": 0.9023,
+      "q4": 0.9003,
+      "q5_dense": 0.901
+     },
+     "coverage_by_fold": {
+      "0": 0.8977,
+      "1": 0.9295,
+      "2": 0.8996,
+      "3": 0.8984,
+      "4": 0.882
+     },
+     "coverage_across_provinces_p10_p50_p90": [
+      0.8062,
+      0.9057,
+      0.977
+     ],
+     "provinces": 77,
+     "median_halfwidth_factor": 1.3739,
+     "median_halfwidth_factor_bangkok": 1.4813
+    },
+    "cv_plus": {
+     "coverage": 0.9042,
+     "coverage_bangkok": 0.75,
+     "n_bangkok": 168,
+     "coverage_by_density": {
+      "q1_sparse": 0.8667,
+      "q2": 0.936,
+      "q3": 0.938,
+      "q4": 0.9273,
+      "q5_dense": 0.8532
+     },
+     "coverage_by_fold": {
+      "0": 0.897,
+      "1": 0.9404,
+      "2": 0.9056,
+      "3": 0.9065,
+      "4": 0.872
+     },
+     "coverage_across_provinces_p10_p50_p90": [
+      0.7755,
+      0.9103,
+      0.9819
+     ],
+     "provinces": 77,
+     "median_halfwidth_factor": 1.412,
+     "median_halfwidth_factor_bangkok": 1.4071
+    }
+   }
+  }
+ },
+ "b_access_2km": {
+  "point": {
+   "gridpop_all_2024": 62.064,
+   "gridpop_uc_2024": 61.2251,
+   "gridpop_resident_2025": 63.9825
+  },
+  "seed_only": {
+   "gridpop_all_2024": {
+    "min": 62.064,
+    "max": 62.135,
+    "sd": 0.0223,
+    "values": [
+     62.064,
+     62.0863,
+     62.1041,
+     62.1094,
+     62.0636,
+     62.1006,
+     62.0945,
+     62.0779,
+     62.0753,
+     62.135
+    ]
+   },
+   "gridpop_uc_2024": {
+    "min": 61.225,
+    "max": 61.294,
+    "sd": 0.0221,
+    "values": [
+     61.2251,
+     61.2448,
+     61.2652,
+     61.2702,
+     61.2266,
+     61.261,
+     61.255,
+     61.2389,
+     61.2304,
+     61.294
+    ]
+   },
+   "gridpop_resident_2025": {
+    "min": 63.979,
+    "max": 64.047,
+    "sd": 0.0205,
+    "values": [
+     63.9825,
+     64.0034,
+     64.0179,
+     64.0227,
+     63.9791,
+     64.0136,
+     64.0061,
+     63.9924,
+     63.992,
+     64.0467
+    ]
+   }
+  },
+  "seeds_and_placement": {
+   "district_iid": {
+    "gridpop_all_2024": {
+     "median": 62.085,
+     "ci95": [
+      61.978,
+      62.194
+     ],
+     "sd": 0.0552,
+     "n": 2000
+    },
+    "gridpop_uc_2024": {
+     "median": 61.243,
+     "ci95": [
+      61.142,
+      61.348
+     ],
+     "sd": 0.0523,
+     "n": 2000
+    },
+    "gridpop_resident_2025": {
+     "median": 63.999,
+     "ci95": [
+      63.884,
+      64.116
+     ],
+     "sd": 0.0583,
+     "n": 2000
+    }
+   },
+   "province_iid": {
+    "gridpop_all_2024": {
+     "median": 62.087,
+     "ci95": [
+      61.964,
+      62.214
+     ],
+     "sd": 0.0644,
+     "n": 2000
+    },
+    "gridpop_uc_2024": {
+     "median": 61.245,
+     "ci95": [
+      61.125,
+      61.363
+     ],
+     "sd": 0.0615,
+     "n": 2000
+    },
+    "gridpop_resident_2025": {
+     "median": 64.002,
+     "ci95": [
+      63.87,
+      64.135
+     ],
+     "sd": 0.0683,
+     "n": 2000
+    }
+   },
+   "district_within_density_quintile": {
+    "gridpop_all_2024": {
+     "median": 62.043,
+     "ci95": [
+      61.918,
+      62.163
+     ],
+     "sd": 0.0637,
+     "n": 2000
+    },
+    "gridpop_uc_2024": {
+     "median": 61.214,
+     "ci95": [
+      61.092,
+      61.326
+     ],
+     "sd": 0.0599,
+     "n": 2000
+    },
+    "gridpop_resident_2025": {
+     "median": 63.964,
+     "ci95": [
+      63.827,
+      64.093
+     ],
+     "sd": 0.0688,
+     "n": 2000
+    }
+   }
+  },
+  "checks": {
+   "seed0_reproduces_weights_2024_max_rel_diff": 0.0,
+   "point_seed0": {
+    "gridpop_all_2024": 62.064,
+    "gridpop_uc_2024": 61.2251,
+    "gridpop_resident_2025": 63.9825
+   },
+   "access_csv_gridpop": {
+    "gridpop_all_2024": 62.06,
+    "gridpop_uc_2024": 61.23,
+    "gridpop_resident_2025": 63.98
+   }
+  },
+  "gap_split": {
+   "worldpop_2020": {
+    "district_iid": {
+     "total_gap": {
+      "point": 6.078,
+      "ci95": [
+       5.944,
+       6.176
+      ]
+     },
+     "province_totals_part": 1.93,
+     "placement_part": {
+      "point": 4.147,
+      "ci95": [
+       4.014,
+       4.246
+      ]
+     }
+    },
+    "province_iid": {
+     "total_gap": {
+      "point": 6.078,
+      "ci95": [
+       5.925,
+       6.19
+      ]
+     },
+     "province_totals_part": 1.93,
+     "placement_part": {
+      "point": 4.147,
+      "ci95": [
+       3.995,
+       4.26
+      ]
+     }
+    },
+    "district_within_density_quintile": {
+     "total_gap": {
+      "point": 6.078,
+      "ci95": [
+       5.967,
+       6.233
+      ]
+     },
+     "province_totals_part": 1.93,
+     "placement_part": {
+      "point": 4.147,
+      "ci95": [
+       4.037,
+       4.303
+      ]
+     }
+    }
+   },
+   "worldpop_2025": {
+    "district_iid": {
+     "total_gap": {
+      "point": 5.617,
+      "ci95": [
+       5.484,
+       5.716
+      ]
+     },
+     "province_totals_part": 2.64,
+     "placement_part": {
+      "point": 2.977,
+      "ci95": [
+       2.844,
+       3.076
+      ]
+     }
+    },
+    "province_iid": {
+     "total_gap": {
+      "point": 5.617,
+      "ci95": [
+       5.465,
+       5.73
+      ]
+     },
+     "province_totals_part": 2.64,
+     "placement_part": {
+      "point": 2.977,
+      "ci95": [
+       2.825,
+       3.09
+      ]
+     }
+    },
+    "district_within_density_quintile": {
+     "total_gap": {
+      "point": 5.617,
+      "ci95": [
+       5.507,
+       5.773
+      ]
+     },
+     "province_totals_part": 2.64,
+     "placement_part": {
+      "point": 2.977,
+      "ci95": [
+       2.867,
+       3.133
+      ]
+     }
+    }
+   },
+   "census_adjusted_minus_building_counts": {
+    "point": 0.953,
+    "ci95": [
+     0.854,
+     1.086
+    ]
+   }
+  },
+  "fixed_layers_from_access_csv": {
+   "worldpop_2020": 70.06,
+   "worldpop_2020_at_gridpop_province_totals": 66.61,
+   "worldpop_2025": 69.6,
+   "worldpop_2025_at_gridpop_province_totals": 65.21,
+   "worldpop_2020_at_census_province_totals": 68.13,
+   "worldpop_2025_at_census_province_totals": 66.96,
+   "building_count_at_census_province_totals": 63.03,
+   "gridpop_all_2024": 62.06,
+   "gridpop_uc_2024": 61.23,
+   "gridpop_resident_2025": 63.98
+  }
+ },
+ "minutes": 13.2
+}

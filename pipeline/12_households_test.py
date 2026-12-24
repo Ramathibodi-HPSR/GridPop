@@ -1,9 +1,9 @@
-"""Step 12: does the number of houses per tambon place people better? 26 Nov 2026.
+"""Step 12: does the number of houses per tambon place people better?
 
-Percy asked (25 Nov 2026) to add the number of houses per tambon as a
-covariate. Source: DOPA's year-end counts, column จำนวนบ้าน (หลังคาเรือน), in
-HRH's data/pop/grand/pop_<year>.xlsx for the years of config.YEARS (December
-2562 and 2567 since 26 Nov 2026; 2563 and 2567 in the first run). Tambon rows only (province, registry-office and national rows have 0 in
+A test of the number of houses per tambon as a covariate. Source: DOPA's
+year-end counts, column จำนวนบ้าน (หลังคาเรือน), in
+the workbooks pop_<year>.xlsx for the years of config.YEARS (December
+2562 and 2567, that is 2019 and 2024). Tambon rows only (province, registry-office and national rows have 0 in
 the lower codes), summed by tambon code, since a tambon split between a
 district and a municipal registry office appears once per office.
 
@@ -18,7 +18,7 @@ province -> tambon and Bangkok -> khwaeng, both years, forests fitted with
 whole provinces held out, N_SEEDS seeds with the same folds, the district test
 broken down by footprint-density quintile.
 
-Leakage. The houses come from the same table of the house register as the
+Leakage. The houses come from the same table of the civil register as the
 tambon counts that the hold-out test scores against (checked below: the
 workbooks' tambon populations equal dopa_tambon.parquet, tambon for tambon). A
 tambon's houses predict its registered people almost by construction (median
@@ -33,13 +33,13 @@ residents better. What the hold-out can and cannot judge:
 Fair test, run here: a national total spread to provinces by each set's
 production forest (all tambons, as in step 3; N_SEEDS seeds), scored against
 the 2025 census, which counts residents whether or not they are registered,
-beside the house register's own province shares and the houses alone. It
+beside the civil register's own province shares and the houses alone. It
 judges placement between provinces only; production fixes province totals
 from the registry, so it shows whether houses pull the grid toward the
 register or toward residents, not the within-province gain. A within-province
-test needs census counts by district (limitation 8 of draft 3).
+test needs census counts by district, which are not published.
 
-Not adopted into the production model: Percy decides.
+Not adopted into the production model.
 
 Output: output/validation/households_test.json
 """

@@ -6,13 +6,11 @@ Layers per year, each a count per settled cell:
          proportion to the step-3 weights
   stp    STP registrants, the same way
   other  every other right: the province count, spread within the province.
-         Each province is its own unit. Until 25 Nov 2026 Nong Khai (43) and
-         Bueng Kan (38) were merged, because a Bueng Kan hospital still carries
-         Nong Khai's code. Percy dropped the merge: that code only affects UCS
-         and STP registrants, who are placed by the unit's own district, while
-         the other rights carry a correct province code (civil servants, for
-         example, have no main unit, and their province follows the house
-         registration)
+         Each province is its own unit. A Bueng Kan (38) hospital still carries
+         Nong Khai's (43) code, but that only affects UCS and STP registrants,
+         who are placed by the unit's own district; the other rights carry a
+         correct province code (civil servants, for example, have no main unit,
+         and their province follows the house registration)
   dopa   DOPA registered population, spread within each tambon (within the
          district where DOPA counts khwaeng the boundary layer lacks): the
          same method applied to the civil registry, for comparison
@@ -24,7 +22,7 @@ masked or unknown unit join the province pool.
 Outputs:
   data/interim/alloc_<year>.parquet   uc, stp, other, dopa per settled cell
   output/gridpop_<year>_all.tif       all NHSO rights (uc + stp + other)
-  output/gridpop_<year>_uc.tif        UCS + WEL only (for PC-Map)
+  output/gridpop_<year>_uc.tif        UCS + WEL only
   output/dopa_dasy_<year>.tif         DOPA, same weights
   output/04_summary_<year>.json
 """

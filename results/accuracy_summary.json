@@ -1,0 +1,397 @@
+{
+ "worldpop_tha_ppp_2020_UNadj_constrained_total": 69799978,
+ "worldpop_tha_ppp_2020_UNadj_constrained_outside_tambons": 98672,
+ "worldpop_tha_pop_2025_CN_100m_R2025A_v1_total": 71646814,
+ "worldpop_tha_pop_2025_CN_100m_R2025A_v1_outside_tambons": 16122,
+ "V4_2019": {
+  "province": {
+   "nhso_vs_dopa": 0.0127,
+   "nhso_vs_worldpop": 0.1546,
+   "dopa_vs_worldpop": 0.158
+  },
+  "district": {
+   "nhso_vs_dopa": 0.0313,
+   "nhso_vs_worldpop": 0.1651,
+   "dopa_vs_worldpop": 0.1649
+  },
+  "tambon": {
+   "nhso_vs_dopa": 0.0734,
+   "nhso_vs_worldpop": 0.2136,
+   "dopa_vs_worldpop": 0.2241
+  },
+  "1km": {
+   "nhso_vs_dopa": 0.0701,
+   "nhso_vs_worldpop": 0.3647,
+   "dopa_vs_worldpop": 0.3723
+  },
+  "1km_log_corr": {
+   "nhso_vs_dopa": 0.9957,
+   "nhso_vs_worldpop": 0.7141,
+   "dopa_vs_worldpop": 0.7143
+  }
+ },
+ "V2_2019": {
+  "zones": 876,
+  "zone_ratio_p10_p50_p90": [
+   0.644,
+   0.735,
+   0.828
+  ],
+  "share_zones_more_than_10pct_off_province": 17.12,
+  "dopa_pop_in_those_zones_pct": 17.09
+ },
+ "V1_2024": {
+  "nhso": {
+   "n": 77,
+   "MAE": 112041.5,
+   "MAPE": 8.77,
+   "RMSE": 356442.2,
+   "pct_RMSE": 39.05,
+   "median_APE": 5.82,
+   "share_APE_over_25": 9.09,
+   "R2": 0.8822,
+   "D": 0.0686
+  },
+  "nhso_shares": {
+   "n": 77,
+   "MAE": 125254.3,
+   "MAPE": 10.89,
+   "RMSE": 329698.5,
+   "pct_RMSE": 36.12,
+   "median_APE": 9.35,
+   "share_APE_over_25": 7.79,
+   "R2": 0.8992,
+   "D": 0.0686
+  },
+  "dopa": {
+   "n": 77,
+   "MAE": 116771.1,
+   "MAPE": 8.82,
+   "RMSE": 412301.6,
+   "pct_RMSE": 45.18,
+   "median_APE": 6.02,
+   "share_APE_over_25": 7.79,
+   "R2": 0.8424,
+   "D": 0.071
+  },
+  "dopa_shares": {
+   "n": 77,
+   "MAE": 129646.1,
+   "MAPE": 11.09,
+   "RMSE": 377263.1,
+   "pct_RMSE": 41.34,
+   "median_APE": 8.77,
+   "share_APE_over_25": 9.09,
+   "R2": 0.868,
+   "D": 0.071
+  },
+  "worldpop": {
+   "n": 77,
+   "MAE": 186084.0,
+   "MAPE": 19.16,
+   "RMSE": 370303.8,
+   "pct_RMSE": 40.57,
+   "median_APE": 14.96,
+   "share_APE_over_25": 22.08,
+   "R2": 0.8729,
+   "D": 0.1025
+  },
+  "worldpop_shares": {
+   "n": 77,
+   "MAE": 187039.7,
+   "MAPE": 19.69,
+   "RMSE": 350667.1,
+   "pct_RMSE": 38.42,
+   "median_APE": 16.56,
+   "share_APE_over_25": 23.38,
+   "R2": 0.886,
+   "D": 0.1025
+  }
+ },
+ "V4_2024": {
+  "province": {
+   "nhso_vs_dopa": 0.0137,
+   "nhso_vs_worldpop": 0.1598,
+   "dopa_vs_worldpop": 0.1627,
+   "nhso_vs_census": 0.0686,
+   "dopa_vs_census": 0.071,
+   "worldpop_vs_census": 0.1025
+  },
+  "district": {
+   "nhso_vs_dopa": 0.0325,
+   "nhso_vs_worldpop": 0.1842,
+   "dopa_vs_worldpop": 0.1869
+  },
+  "tambon": {
+   "nhso_vs_dopa": 0.0722,
+   "nhso_vs_worldpop": 0.1971,
+   "dopa_vs_worldpop": 0.2073
+  },
+  "1km": {
+   "nhso_vs_dopa": 0.0689,
+   "nhso_vs_worldpop": 0.2254,
+   "dopa_vs_worldpop": 0.234
+  },
+  "1km_log_corr": {
+   "nhso_vs_dopa": 0.9963,
+   "nhso_vs_worldpop": 0.9492,
+   "dopa_vs_worldpop": 0.9479
+  }
+ },
+ "V2_2024": {
+  "zones": 877,
+  "zone_ratio_p10_p50_p90": [
+   0.645,
+   0.73,
+   0.825
+  ],
+  "share_zones_more_than_10pct_off_province": 17.9,
+  "dopa_pop_in_those_zones_pct": 17.75
+ },
+ "V3_2019": {
+  "areal": {
+   "n": 7418,
+   "MAE": 3891.5,
+   "MAPE": 45.63,
+   "RMSE": 7706.2,
+   "pct_RMSE": 86.79,
+   "median_APE": 30.44,
+   "share_APE_over_25": 57.39,
+   "R2": 0.2904,
+   "D": 0.2191
+  },
+  "settled_area": {
+   "n": 7418,
+   "MAE": 2345.0,
+   "MAPE": 25.68,
+   "RMSE": 5170.9,
+   "pct_RMSE": 58.24,
+   "median_APE": 17.82,
+   "share_APE_over_25": 36.65,
+   "R2": 0.6805,
+   "D": 0.1321
+  },
+  "building_count": {
+   "n": 7418,
+   "MAE": 1345.8,
+   "MAPE": 14.98,
+   "RMSE": 3013.0,
+   "pct_RMSE": 33.93,
+   "median_APE": 10.87,
+   "share_APE_over_25": 17.07,
+   "R2": 0.8915,
+   "D": 0.0758
+  },
+  "building_area": {
+   "n": 7418,
+   "MAE": 1498.2,
+   "MAPE": 17.0,
+   "RMSE": 3181.6,
+   "pct_RMSE": 35.83,
+   "median_APE": 12.2,
+   "share_APE_over_25": 20.79,
+   "R2": 0.8791,
+   "D": 0.0844
+  },
+  "rf_density_district_trained": {
+   "n": 7418,
+   "MAE": 1297.7,
+   "MAPE": 15.43,
+   "RMSE": 2575.5,
+   "pct_RMSE": 29.01,
+   "median_APE": 11.27,
+   "share_APE_over_25": 18.17,
+   "R2": 0.9207,
+   "D": 0.0731
+  },
+  "rf_density_province_cv": {
+   "n": 7418,
+   "MAE": 1195.1,
+   "MAPE": 14.17,
+   "RMSE": 2448.8,
+   "pct_RMSE": 27.58,
+   "median_APE": 10.36,
+   "share_APE_over_25": 15.26,
+   "R2": 0.9283,
+   "D": 0.0673
+  },
+  "rf_per_building_district_trained": {
+   "n": 7418,
+   "MAE": 1176.5,
+   "MAPE": 13.95,
+   "RMSE": 2395.7,
+   "pct_RMSE": 26.98,
+   "median_APE": 10.53,
+   "share_APE_over_25": 14.94,
+   "R2": 0.9314,
+   "D": 0.0663
+  },
+  "rf_per_building_province_cv": {
+   "n": 7418,
+   "MAE": 1146.4,
+   "MAPE": 13.45,
+   "RMSE": 2401.6,
+   "pct_RMSE": 27.05,
+   "median_APE": 9.87,
+   "share_APE_over_25": 13.89,
+   "R2": 0.9311,
+   "D": 0.0646
+  },
+  "rf_per_area_district_trained": {
+   "n": 7418,
+   "MAE": 1332.5,
+   "MAPE": 15.62,
+   "RMSE": 2663.9,
+   "pct_RMSE": 30.0,
+   "median_APE": 11.54,
+   "share_APE_over_25": 18.25,
+   "R2": 0.9152,
+   "D": 0.075
+  },
+  "rf_per_area_province_cv": {
+   "n": 7418,
+   "MAE": 1177.9,
+   "MAPE": 13.77,
+   "RMSE": 2458.1,
+   "pct_RMSE": 27.68,
+   "median_APE": 10.01,
+   "share_APE_over_25": 14.56,
+   "R2": 0.9278,
+   "D": 0.0663
+  },
+  "worldpop_2020": {
+   "n": 7418,
+   "MAE": 2691.1,
+   "MAPE": 34.5,
+   "RMSE": 4333.6,
+   "pct_RMSE": 48.81,
+   "median_APE": 27.71,
+   "share_APE_over_25": 54.83,
+   "R2": 0.7756,
+   "D": 0.1516
+  }
+ },
+ "V3_2019_bangkok": {
+  "areal": {
+   "n": 162,
+   "MAE": 8251.9,
+   "MAPE": 34.37,
+   "RMSE": 13411.8,
+   "pct_RMSE": 43.69,
+   "median_APE": 23.56,
+   "share_APE_over_25": 48.15,
+   "R2": 0.7096,
+   "D": 0.1344
+  },
+  "settled_area": {
+   "n": 162,
+   "MAE": 6827.0,
+   "MAPE": 29.4,
+   "RMSE": 10277.6,
+   "pct_RMSE": 33.48,
+   "median_APE": 20.66,
+   "share_APE_over_25": 44.44,
+   "R2": 0.8295,
+   "D": 0.1112
+  },
+  "building_count": {
+   "n": 162,
+   "MAE": 4110.5,
+   "MAPE": 17.8,
+   "RMSE": 6028.0,
+   "pct_RMSE": 19.64,
+   "median_APE": 12.59,
+   "share_APE_over_25": 27.16,
+   "R2": 0.9413,
+   "D": 0.067
+  },
+  "building_area": {
+   "n": 162,
+   "MAE": 4387.1,
+   "MAPE": 20.14,
+   "RMSE": 6503.5,
+   "pct_RMSE": 21.19,
+   "median_APE": 14.1,
+   "share_APE_over_25": 26.54,
+   "R2": 0.9317,
+   "D": 0.0715
+  },
+  "rf_density_district_trained": {
+   "n": 162,
+   "MAE": 3897.0,
+   "MAPE": 17.51,
+   "RMSE": 5576.9,
+   "pct_RMSE": 18.17,
+   "median_APE": 13.94,
+   "share_APE_over_25": 22.22,
+   "R2": 0.9498,
+   "D": 0.0635
+  },
+  "rf_density_province_cv": {
+   "n": 162,
+   "MAE": 3977.4,
+   "MAPE": 17.98,
+   "RMSE": 5802.0,
+   "pct_RMSE": 18.9,
+   "median_APE": 13.3,
+   "share_APE_over_25": 25.31,
+   "R2": 0.9457,
+   "D": 0.0648
+  },
+  "rf_per_building_district_trained": {
+   "n": 162,
+   "MAE": 3560.5,
+   "MAPE": 15.74,
+   "RMSE": 5133.9,
+   "pct_RMSE": 16.72,
+   "median_APE": 13.14,
+   "share_APE_over_25": 17.9,
+   "R2": 0.9574,
+   "D": 0.058
+  },
+  "rf_per_building_province_cv": {
+   "n": 162,
+   "MAE": 3603.9,
+   "MAPE": 16.13,
+   "RMSE": 5277.6,
+   "pct_RMSE": 17.19,
+   "median_APE": 11.65,
+   "share_APE_over_25": 22.84,
+   "R2": 0.955,
+   "D": 0.0587
+  },
+  "rf_per_area_district_trained": {
+   "n": 162,
+   "MAE": 4007.2,
+   "MAPE": 17.63,
+   "RMSE": 5796.6,
+   "pct_RMSE": 18.88,
+   "median_APE": 13.45,
+   "share_APE_over_25": 19.14,
+   "R2": 0.9458,
+   "D": 0.0653
+  },
+  "rf_per_area_province_cv": {
+   "n": 162,
+   "MAE": 3804.1,
+   "MAPE": 17.37,
+   "RMSE": 5573.3,
+   "pct_RMSE": 18.16,
+   "median_APE": 13.28,
+   "share_APE_over_25": 24.07,
+   "R2": 0.9499,
+   "D": 0.062
+  },
+  "worldpop_2020": {
+   "n": 162,
+   "MAE": 6022.2,
+   "MAPE": 25.98,
+   "RMSE": 8835.1,
+   "pct_RMSE": 28.78,
+   "median_APE": 19.71,
+   "share_APE_over_25": 38.27,
+   "R2": 0.874,
+   "D": 0.0981
+  }
+ }
+}

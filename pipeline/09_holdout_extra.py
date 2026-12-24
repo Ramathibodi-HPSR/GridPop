@@ -1,8 +1,7 @@
-"""Step 9: hold-out tests added after review (Heimdall H18, H29), 25 Nov 2026.
+"""Step 9: hold-out tests from province and city totals, and for 2024.
 
 V3b  province totals spread to tambons (the step that places other rights and
-     all of Bangkok), DOPA of the early year (December 2019 since 26 Nov 2026;
-     2020 before), forest fitted with whole provinces held out
+     all of Bangkok), DOPA of the early year (December 2019), forest fitted with whole provinces held out
 V3c  Bangkok's total spread over the whole city to its khwaeng (the same year)
 V3d  district totals spread to tambons with DOPA 2024, against WorldPop
      R2025A 2025, which shares the grid's building footprints
@@ -11,7 +10,7 @@ Each test compares the cross-validated forest (people per building), building
 counts alone and, where it exists, WorldPop rescaled to the same totals.
 
 Output: output/validation/holdout_extra.json, and holdout_extra_tambon.csv (each
-test's tambon predictions and house-register counts, unrounded; since 26 Nov 2026)
+test's tambon predictions and civil-register counts, unrounded)
 """
 import json
 

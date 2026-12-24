@@ -8,7 +8,7 @@ under each population layer:
   gridpop_uc_2024                GridPop, UCS + WEL only (the people the network serves)
   gridpop_resident_2025          GridPop adjusted to the 2025 census
 
-Facility rules follow PC-Map (decisions D1-D3 of 20 Nov 2026): the 2026
+Facility rules follow PC-Map, the team's map of primary care access: the 2026
 registry, units open to the public, class Z left out.
 
 WorldPop and building counts rescaled to GridPop's or the census's province
@@ -16,9 +16,8 @@ totals split the gap into a between-province part and a within-province
 (placement) part.
 
 Units without a usable registry coordinate go to the mean location of the
-buildings in their tambon (placement.py, 23 Dec 2026); until then they sat at
-PC-Map's centre of population on WorldPop 2020 (old results in
-output/xx_access_wp2020centre_20261126/).
+buildings in their tambon (placement.py), not to PC-Map's centre of population
+on WorldPop 2020, which would favour that layer. Step 16 compares the rules.
 
 Output: output/validation/access.csv, access_by_province.csv, access_by_region.csv
 (five regions of the paper) and access_curves.csv (share within each distance, 0.1 to 10 km)
@@ -104,8 +103,8 @@ def main():
             scale = pd.Series(all_pop).groupby(prov).sum() / pd.Series(wval).groupby(wprov).sum()
             layers[wname] = (d_wp, wval, wprov)
             layers[f"{wname}_at_gridpop_province_totals"] = (d_wp, wval * scale.reindex(wprov).fillna(0).to_numpy(), wprov)
-        # The same at census province totals (Heimdall H34): WorldPop's placement, and
-        # building counts alone (no house-register pattern), each scaled to the census
+        # The same at census province totals (WorldPop's placement, and
+        # building counts alone, without the civil register's pattern), each scaled to the census
         census = pd.read_csv(CENSUS_2025, dtype={"province": str}).set_index("province")["pop"]
         for wname, (wlon, wlat, wval, wprov) in wps.items():
             sc = census / pd.Series(wval).groupby(wprov).sum()

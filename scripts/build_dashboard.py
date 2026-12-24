@@ -1,4 +1,4 @@
-"""Build the GridPop dashboard in docs/ from the pipeline outputs (started 25 Nov 2026).
+"""Build the GridPop dashboard in docs/ from the pipeline outputs.
 
   .venv/bin/python scripts/build_dashboard.py
 
@@ -135,7 +135,7 @@ def accuracy_facts():
     for key, col in [("reg", "nhso"), ("dopa", "dopa"), ("wp2025", "worldpop")]:
         er = errors(p[col].to_numpy(), p.census.to_numpy())
         fact(f"census_{key}_mape", float(er["mape"]), src, f"mean |{col} - census| / census x 100")
-    # Registry against the house register: index of dissimilarity
+    # Registry against the civil register: index of dissimilarity
     d = lambda a, b: 0.5 * np.abs(a / a.sum() - b / b.sum()).sum() * 100
     fact("d_reg_dopa_province", float(d(p.nhso, p.dopa)), src, "dissimilarity(nhso, dopa) x 100, provinces")
     t = pd.read_csv(VAL / "tambon_2024.csv", dtype={"tambon": str}).set_index("tambon")
@@ -246,7 +246,7 @@ def province_index(geo, T, shape, codes):
 def build_layers(T, shape, prov_codes, geo):
     out = DOCS / "bundle" / "grid"
     out.mkdir(parents=True, exist_ok=True)
-    # drop layer files of earlier builds that no layer produces now (the early year moved to 2019 on 26 Nov 2026)
+    # drop layer files of earlier builds that no layer produces now
     for old in out.glob("*.u16.gz"):
         if old.name.split(".")[0] not in {L["key"] for L in LAYERS}:
             old.unlink()

@@ -119,7 +119,7 @@ def main():
     for k, col in enumerate(DUC_COLS):
         cov["duc_" + col.split("_")[0].lower()] = shares[gidx, k]
 
-    # Optional GHSL layers, already warped to this grid by 02b_ghsl.py
+    # Optional GHSL layers, used only if present and already on this grid
     ghsl = RAW / "ghsl"
     for name in ["ghsl_built", "ghsl_nres", "ghsl_height"]:
         p = ghsl / f"{name}_3s.tif"

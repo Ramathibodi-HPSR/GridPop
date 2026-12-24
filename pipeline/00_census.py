@@ -5,7 +5,7 @@ Source: National Statistical Office, รายงานสำมะโนปร�
 first printing 2569 (2026), Table 1 "Population by sex, household by type of
 household, region, province and administrative area", PDF pages 140-148.
 Census day 1 April 2025; people are counted where they usually live, whether
-or not they are in a house register. There was no 2020 census (postponed
+or not they are in the civil register. There was no 2020 census (postponed
 for COVID-19). The preliminary report (July 2026) gives the same national
 total but slightly different province counts; this file uses the full report.
 

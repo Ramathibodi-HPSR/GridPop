@@ -12,7 +12,7 @@ own placement is kept.
 
 A two-factor version (separate factors for municipal and non-municipal areas,
 which the census reports) was tried and dropped: DOPA's municipal registry
-offices hold 35% of registrants, against 51% of people in municipal areas in
+offices hold 34% of registrants, against 51% of people in municipal areas in
 the census, because many small municipalities have no registry office of
 their own. The municipal factor then measured that mismatch (up to 5.3), not
 where residents are. The summary keeps both shares for the record.

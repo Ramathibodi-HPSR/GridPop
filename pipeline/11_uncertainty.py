@@ -1,9 +1,9 @@
-"""Step 11: uncertainty intervals (Percy, 25 Nov 2026; limitation 8 of draft 3).
+"""Step 11: uncertainty intervals.
 
 (a) Prediction intervals for tambon counts in the hold-out tests
 
 The tests are those of steps 5 and 9: district totals and province totals
-spread to tambons, with the early (2019) and the 2024 house register, by forests that
+spread to tambons, with the early (2019) and the 2024 civil register, by forests that
 never saw the province they predict (GroupKFold over provinces, 5 folds,
 people per building, the production covariates, seed SEED). GroupKFold does not
 shuffle, so the folds, the forests and the point predictions are those of
@@ -39,7 +39,7 @@ from:
          forests see fewer provinces than production, so it is the
          conservative of the two.
 
-Coverage is the share of held-out tambons whose house-register count lies in
+Coverage is the share of held-out tambons whose civil-register count lies in
 its interval, for nominal 50% and 90% intervals: overall, Bangkok (khwaeng),
 by quintile of footprint density (m2 of buildings per km2 of tambon, as in
 step 10) and by fold; and the spread of coverage across provinces. Tambons are
@@ -66,7 +66,7 @@ split is fixed.
      census factors applied, so every control total and province total is
      kept, and only the split between tambons moves, by errors of the size
      the hold-out test found. Placement within tambons is not perturbed
-     (no count exists to test it; limitation 3).
+     (no count exists to test it).
 
 The interval is the 2.5th to 97.5th percentile of the N_SEEDS x N_DRAWS shares.
 Two sensitivity pools: errors from the province -> tambon test (larger; the
@@ -75,8 +75,8 @@ drawn within the tambon's density quintile (keeps any link between density,
 which goes with nearness to units, and the direction of error). Draws are
 independent between tambons: errors that run together across a district or
 province would widen the interval, so it is a lower bound on placement
-uncertainty, and it says nothing about the house register being the training
-truth (limitation 1) or about the census itself (limitation 2).
+uncertainty, and it says nothing about the civil register being the training
+truth or about the census itself.
 
 References:
   Lei, Jing, Max G'Sell, Alessandro Rinaldo, Ryan J. Tibshirani, and Larry

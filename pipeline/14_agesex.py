@@ -1,4 +1,4 @@
-"""Step 14: age-sex layers of the registry grid, December 2019 and 2024 (Percy, 25 Nov 2026).
+"""Step 14: age-sex layers of the registry grid, December 2019 and 2024. Experimental: not used in the paper and not released.
 
 Baseline method. The NHSO registry gives sex and single year of age for every right, by
 main unit (UCS, WEL, STP) or by province (every other right). Registrants are put in 34
@@ -6,12 +6,12 @@ groups (male and female, 0-4, 5-9, ..., 75-79, 80+) and each group of each contr
 spread with the paper's cell weights (weights_<year>.npy of step 3), exactly as step 4 spreads
 the totals. So within a control zone (unit-placed rights) or a province (other rights) the
 age-sex composition is uniform; a tambon's composition is the mix of its zone's and its
-province's, in the proportions in which the two parts fall in it. The house register's age
+province's, in the proportions in which the two parts fall in it. The civil register's age
 structure is not used anywhere in the allocation: it is the truth the layer is scored against,
 so using it would leak.
 
-Validation, by tambon, against the DOPA age-sex counts of the same December (HRH
-data/pop/grand/../age/pop_<year>.xlsx, read only; tambon codes there have six digits;
+Validation, by tambon, against the DOPA age-sex counts of the same December (workbooks
+pop_<year>.xlsx, read only; tambon codes there have six digits;
 people with no age in the workbook, chiefly non-Thai residents and the central register, are
 left out of the truth):
   D        index of dissimilarity of the 34-group distribution (share of people who would
@@ -24,10 +24,10 @@ GADM-tambon shares; rural: the rest). The tested tambons are those of the hold-o
 (boundary tambons outside the districts where DOPA counts khwaeng the layer lacks).
 
 Benchmarks:
-  district  each tambon gets its district's house-register composition: what the register
+  district  each tambon gets its district's civil-register composition: what the register
             alone gives if only district totals by age and sex are known
-  national  each tambon gets the national house-register composition
-WorldPop age-sex layers are not on disk and were not downloaded.
+  national  each tambon gets the national civil-register composition
+WorldPop's age-sex layers are not compared.
 
 Registrants with an unknown age (age_no < 0) or sex (X) are left out and counted.
 

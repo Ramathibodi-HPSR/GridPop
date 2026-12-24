@@ -6,7 +6,7 @@ V1  province totals: NHSO grid, DOPA and WorldPop against the 2025 census
 V2  unit-anchored registrants (UC + STP) per control zone against DOPA
 V3  hold-out test of the disaggregation: district totals spread to tambons,
     compared with DOPA tambon counts, for several weightings (the early year,
-    December 2019 since 26 Nov 2026; WorldPop's 2020 layers stand in for 2019)
+    December 2019; WorldPop's 2020 layers stand in for 2019)
 V4  dissimilarity between the three populations at province, district,
     tambon and 1 km level
 
@@ -84,8 +84,8 @@ def main():
     area = w3.cell_area(settled, tambons)
     summary = {}
 
-    # WorldPop by tambon and on the grid: 2020 (the file PC-Map uses) for the
-    # early registries (December 2019 since 26 Nov 2026), R2025A 2025 (1 January
+    # WorldPop by tambon and on the grid: 2020 (the file the PC-Map access map uses) for the
+    # early registries (December 2019), R2025A 2025 (1 January
     # 2025) for the December 2024 ones
     wp_files = {EARLY: WORLDPOP_2020, 2024: WORLDPOP_R2025A[2025]}
     wp = {}

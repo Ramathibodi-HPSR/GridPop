@@ -1,0 +1,101 @@
+network,layer,region,pop,within_1km_pct,within_2km_pct,within_5km_pct
+all_types,building_count_at_census_province_totals,Bangkok metropolitan region,15266585,69.28,92.12,99.87
+all_types,building_count_at_census_province_totals,North,12262925,39.19,66.32,94.05
+all_types,building_count_at_census_province_totals,Northeast,19995812,34.04,58.59,96.78
+all_types,building_count_at_census_province_totals,"Other central, eastern and western provinces",13066521,34.68,65.28,96.99
+all_types,building_count_at_census_province_totals,South,9683906,37.31,67.11,96.72
+all_types,gridpop_all_2024,Bangkok metropolitan region,11324049,73.09,93.84,99.93
+all_types,gridpop_all_2024,North,12172976,39.55,65.54,93.52
+all_types,gridpop_all_2024,Northeast,21666164,35.23,59.07,96.82
+all_types,gridpop_all_2024,"Other central, eastern and western provinces",12147862,36.29,65.65,96.68
+all_types,gridpop_all_2024,South,9775509,38.56,67.1,96.66
+all_types,gridpop_resident_2025,Bangkok metropolitan region,15266585,73.95,94.08,99.92
+all_types,gridpop_resident_2025,North,12262925,39.91,66.03,93.74
+all_types,gridpop_resident_2025,Northeast,19995812,35.16,59.0,96.78
+all_types,gridpop_resident_2025,"Other central, eastern and western provinces",13066521,36.8,66.33,96.89
+all_types,gridpop_resident_2025,South,9683906,38.55,67.04,96.58
+all_types,gridpop_uc_2024,Bangkok metropolitan region,6936957,72.7,93.79,99.93
+all_types,gridpop_uc_2024,North,8270205,39.34,65.19,93.56
+all_types,gridpop_uc_2024,Northeast,15790925,35.19,58.97,96.77
+all_types,gridpop_uc_2024,"Other central, eastern and western provinces",8391890,36.31,65.62,96.74
+all_types,gridpop_uc_2024,South,7409412,38.43,66.92,96.6
+all_types,worldpop_2020,Bangkok metropolitan region,20134884,73.27,94.28,99.97
+all_types,worldpop_2020,North,11312285,46.66,73.09,95.78
+all_types,worldpop_2020,Northeast,16260015,41.68,65.72,97.53
+all_types,worldpop_2020,"Other central, eastern and western provinces",12614179,38.83,69.38,98.13
+all_types,worldpop_2020,South,9379943,45.32,74.0,98.03
+all_types,worldpop_2020_at_census_province_totals,Bangkok metropolitan region,15266585,74.92,94.64,99.97
+all_types,worldpop_2020_at_census_province_totals,North,12262925,46.62,73.19,95.77
+all_types,worldpop_2020_at_census_province_totals,Northeast,19995812,41.79,65.87,97.61
+all_types,worldpop_2020_at_census_province_totals,"Other central, eastern and western provinces",13066521,39.31,69.91,98.13
+all_types,worldpop_2020_at_census_province_totals,South,9683906,44.73,73.22,97.97
+all_types,worldpop_2020_at_gridpop_province_totals,Bangkok metropolitan region,11324049,74.0,94.34,99.96
+all_types,worldpop_2020_at_gridpop_province_totals,North,12172976,46.46,72.93,95.67
+all_types,worldpop_2020_at_gridpop_province_totals,Northeast,21666164,41.88,65.95,97.64
+all_types,worldpop_2020_at_gridpop_province_totals,"Other central, eastern and western provinces",12147862,39.4,69.84,98.03
+all_types,worldpop_2020_at_gridpop_province_totals,South,9775509,44.78,73.33,98.01
+all_types,worldpop_2025,Bangkok metropolitan region,21304153,75.15,95.0,99.96
+all_types,worldpop_2025,North,11241023,44.88,69.69,94.73
+all_types,worldpop_2025,Northeast,16521711,40.35,63.55,96.98
+all_types,worldpop_2025,"Other central, eastern and western provinces",13168003,40.92,70.2,97.54
+all_types,worldpop_2025,South,9395802,43.16,70.4,96.73
+all_types,worldpop_2025_at_census_province_totals,Bangkok metropolitan region,15266585,76.01,95.11,99.95
+all_types,worldpop_2025_at_census_province_totals,North,12262925,45.1,70.04,94.78
+all_types,worldpop_2025_at_census_province_totals,Northeast,19995812,40.33,63.61,97.09
+all_types,worldpop_2025_at_census_province_totals,"Other central, eastern and western provinces",13066521,40.86,70.12,97.47
+all_types,worldpop_2025_at_census_province_totals,South,9683906,41.84,69.02,96.58
+all_types,worldpop_2025_at_gridpop_province_totals,Bangkok metropolitan region,11324049,75.22,94.93,99.95
+all_types,worldpop_2025_at_gridpop_province_totals,North,12172976,44.81,69.66,94.61
+all_types,worldpop_2025_at_gridpop_province_totals,Northeast,21666164,40.35,63.62,97.11
+all_types,worldpop_2025_at_gridpop_province_totals,"Other central, eastern and western provinces",12147862,40.35,69.43,97.28
+all_types,worldpop_2025_at_gridpop_province_totals,South,9775509,41.81,69.05,96.66
+class_P,building_count_at_census_province_totals,Bangkok metropolitan region,15266585,52.66,87.12,99.8
+class_P,building_count_at_census_province_totals,North,12262925,28.11,58.08,92.69
+class_P,building_count_at_census_province_totals,Northeast,19995812,26.43,51.16,95.74
+class_P,building_count_at_census_province_totals,"Other central, eastern and western provinces",13066521,27.28,59.54,96.29
+class_P,building_count_at_census_province_totals,South,9683906,28.62,60.55,96.14
+class_P,gridpop_all_2024,Bangkok metropolitan region,11324049,56.81,89.59,99.89
+class_P,gridpop_all_2024,North,12172976,28.52,57.78,92.18
+class_P,gridpop_all_2024,Northeast,21666164,27.35,51.68,95.79
+class_P,gridpop_all_2024,"Other central, eastern and western provinces",12147862,28.56,60.23,96.01
+class_P,gridpop_all_2024,South,9775509,29.73,60.83,96.03
+class_P,gridpop_resident_2025,Bangkok metropolitan region,15266585,57.22,89.76,99.88
+class_P,gridpop_resident_2025,North,12262925,28.56,57.98,92.4
+class_P,gridpop_resident_2025,Northeast,19995812,27.36,51.69,95.77
+class_P,gridpop_resident_2025,"Other central, eastern and western provinces",13066521,28.6,60.71,96.23
+class_P,gridpop_resident_2025,South,9683906,29.67,60.75,95.95
+class_P,gridpop_uc_2024,Bangkok metropolitan region,6936957,56.69,89.58,99.89
+class_P,gridpop_uc_2024,North,8270205,28.29,57.36,92.21
+class_P,gridpop_uc_2024,Northeast,15790925,27.35,51.62,95.74
+class_P,gridpop_uc_2024,"Other central, eastern and western provinces",8391890,28.49,60.15,96.05
+class_P,gridpop_uc_2024,South,7409412,29.69,60.68,95.96
+class_P,worldpop_2020,Bangkok metropolitan region,20134884,57.28,89.87,99.96
+class_P,worldpop_2020,North,11312285,33.6,64.32,94.64
+class_P,worldpop_2020,Northeast,16260015,31.94,57.64,96.66
+class_P,worldpop_2020,"Other central, eastern and western provinces",12614179,30.06,62.73,97.43
+class_P,worldpop_2020,South,9379943,33.63,66.07,97.6
+class_P,worldpop_2020_at_census_province_totals,Bangkok metropolitan region,15266585,58.41,90.38,99.95
+class_P,worldpop_2020_at_census_province_totals,North,12262925,33.38,64.16,94.63
+class_P,worldpop_2020_at_census_province_totals,Northeast,19995812,32.03,57.8,96.77
+class_P,worldpop_2020_at_census_province_totals,"Other central, eastern and western provinces",13066521,30.69,63.52,97.47
+class_P,worldpop_2020_at_census_province_totals,South,9683906,33.55,65.64,97.49
+class_P,worldpop_2020_at_gridpop_province_totals,Bangkok metropolitan region,11324049,57.9,90.1,99.95
+class_P,worldpop_2020_at_gridpop_province_totals,North,12172976,33.51,64.18,94.54
+class_P,worldpop_2020_at_gridpop_province_totals,Northeast,21666164,32.04,57.8,96.78
+class_P,worldpop_2020_at_gridpop_province_totals,"Other central, eastern and western provinces",12147862,31.03,63.59,97.36
+class_P,worldpop_2020_at_gridpop_province_totals,South,9775509,33.59,65.72,97.52
+class_P,worldpop_2025,Bangkok metropolitan region,21304153,57.32,90.42,99.93
+class_P,worldpop_2025,North,11241023,31.74,61.78,93.5
+class_P,worldpop_2025,Northeast,16521711,30.71,55.92,96.05
+class_P,worldpop_2025,"Other central, eastern and western provinces",13168003,31.04,63.93,96.91
+class_P,worldpop_2025,South,9395802,32.32,63.79,96.17
+class_P,worldpop_2025_at_census_province_totals,Bangkok metropolitan region,15266585,57.91,90.63,99.93
+class_P,worldpop_2025_at_census_province_totals,North,12262925,31.68,61.81,93.55
+class_P,worldpop_2025_at_census_province_totals,Northeast,19995812,30.77,55.98,96.16
+class_P,worldpop_2025_at_census_province_totals,"Other central, eastern and western provinces",13066521,31.16,64.05,96.85
+class_P,worldpop_2025_at_census_province_totals,South,9683906,31.8,62.77,95.95
+class_P,worldpop_2025_at_gridpop_province_totals,Bangkok metropolitan region,11324049,57.57,90.52,99.93
+class_P,worldpop_2025_at_gridpop_province_totals,North,12172976,31.73,61.75,93.4
+class_P,worldpop_2025_at_gridpop_province_totals,Northeast,21666164,30.73,55.92,96.18
+class_P,worldpop_2025_at_gridpop_province_totals,"Other central, eastern and western provinces",12147862,31.13,63.56,96.66
+class_P,worldpop_2025_at_gridpop_province_totals,South,9775509,31.83,62.81,96.02

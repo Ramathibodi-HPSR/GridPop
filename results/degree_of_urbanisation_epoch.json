@@ -1,0 +1,16 @@
+{
+ "gadm_units": 5926,
+ "units_compared": 5926,
+ "pop_weights": "GHS-POP R2023A E2025 for both epochs",
+ "jrc_vs_ours_smod2025": {
+  "max_abs_diff_median": 0.014,
+  "share_units_within_0.05": 0.8935
+ },
+ "jrc_vs_ours_smod2020": {
+  "max_abs_diff_median": 0.0409,
+  "share_units_within_0.05": 0.5577
+ },
+ "units_differing_2020_vs_2025_over_0.05": 2186,
+ "share_units_differing_2020_vs_2025_over_0.05": 0.3689,
+ "among_those_jrc_closer_to_2025": 0.9735
+}

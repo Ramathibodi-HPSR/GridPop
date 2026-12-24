@@ -1,14 +1,14 @@
-"""Assemble the Zenodo release of GridPop in release/ (not in git; started 26 Nov 2026).
+"""Assemble the Zenodo release of GridPop in release/ (not in git).
 
   .venv/bin/python scripts/build_release.py
 
 Copies the released grids under plain names, builds the summary tables
 (tambon, district, province; 90% prediction intervals for the
-December 2019 and 2024 tambon counts, recipe from the paper session, 26 Nov
-2026), and writes SHA256SUMS.txt and README.txt. Nothing here is uploaded; Percy orders the upload and publication,
-and Heimdall reviews every file first.
+December 2019 and 2024 tambon counts, from step 11), and
+writes SHA256SUMS.txt and README.txt. Nothing here is uploaded: every file gets a privacy
+review first, and the upload is made by hand.
 
-Released (Percy, 25-26 Nov 2026): the registry layer (every NHSO right) for every
+Released: the registry layer (every NHSO right) for every
 December 2013-2025, the UCS layer for December 2019 and 2024, and the
 census-adjusted layer for 2025. Never the DOPA dasymetric layers.
 """

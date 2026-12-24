@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use GridPop, please cite the data set."
+title: "GridPop: a gridded population of Thailand from the healthcare beneficiary registry, 2013–2025"
+type: dataset
+authors:
+  - family-names: Sitthirat
+    given-names: Peerasit
+    orcid: "https://orcid.org/0000-0002-7984-4745"
+    affiliation: "Mahidol University"
+version: "1.1"
+date-released: "2026-12-20"
+doi: 10.5281/zenodo.25447806
+license: CC-BY-4.0
+url: "https://ramathibodi-hpsr.github.io/GridPop/"
+repository-code: "https://github.com/Ramathibodi-HPSR/GridPop"
+keywords:
+  - gridded population
+  - dasymetric mapping
+  - health insurance registry
+  - universal health coverage
+  - Thailand

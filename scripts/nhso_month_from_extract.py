@@ -1,14 +1,14 @@
-"""Write one month of HRH's NHSO registry file (data/pop/nhso/pop.csv, read only) as
-data/gridded_pop/nhso_pop_<month>.csv, the format the pipeline reads. 26 Nov 2026.
+"""Write one month of the team's NHSO registry extract (pop.csv, read only) as
+data/gridded_pop/nhso_pop_<month>.csv, the format the pipeline reads.
 
-The HRH file holds every December from 2010 to 2025 with the columns month_no, right_code,
+The extract holds every December from 2010 to 2025 with the columns month_no, right_code,
 province_code, hospital_code, sex_code, age_no, m_population. Every field is kept as text
 (right codes such as 005 keep their zeros). Prints only row counts and totals.
 
 Usage:
-  .venv/bin/python scripts/nhso_month_from_hrh.py 201912
-  .venv/bin/python scripts/nhso_month_from_hrh.py --check 202412 data/gridded_pop/nhso_pop_2024.csv
-  .venv/bin/python scripts/nhso_month_from_hrh.py --outdir data/interim/annual/inputs 201312 201412 ...
+  .venv/bin/python scripts/nhso_month_from_extract.py 201912
+  .venv/bin/python scripts/nhso_month_from_extract.py --check 202412 data/gridded_pop/nhso_pop_2024.csv
+  .venv/bin/python scripts/nhso_month_from_extract.py --outdir data/interim/annual/inputs 201312 201412 ...
     (several months in one pass over the file; used for the annual grids of step 13)
 """
 import os

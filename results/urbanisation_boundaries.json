@@ -1,0 +1,1785 @@
+{
+ "predicted_before_run": {
+  "gadm_ours": "within the seed spread of base on every test (about 0.2 points of median APE): the recomputation stands in for JRC's file",
+  "ocha_ours": "district->tambon and province->tambon median APE better by under 0.4 points; Bangkok khwaeng better by 0.5 to 1.5 points, since GADM gives each khet one value"
+ },
+ "check_against_jrc": {
+  "gadm_units": 5926,
+  "gadm_units_with_population": 5926,
+  "max_abs_diff_median": 0.014,
+  "max_abs_diff_mean": 0.0229,
+  "share_units_within_0.01": 0.3839,
+  "share_units_within_0.05": 0.8935,
+  "ocha_tambons": 7429,
+  "ocha_tambons_without_population": 0,
+  "settled_cells_missing": {
+   "gadm_ours": 0.00261,
+   "ocha_ours": 0.0,
+   "base": 0.00261
+  }
+ },
+ "n_seeds": 5,
+ "seeds": [
+  20261125,
+  20261126,
+  20261127,
+  20261128,
+  20261129
+ ],
+ "smod": "GHS_SMOD_E2025_GLOBE_R2023A_54009_1000_V2_0.tif",
+ "pop": [
+  "GHS_POP_E2025_GLOBE_R2023A_54009_1000_V1_0_R7_C28.tif",
+  "GHS_POP_E2025_GLOBE_R2023A_54009_1000_V1_0_R7_C29.tif",
+  "GHS_POP_E2025_GLOBE_R2023A_54009_1000_V1_0_R8_C28.tif",
+  "GHS_POP_E2025_GLOBE_R2023A_54009_1000_V1_0_R8_C29.tif",
+  "GHS_POP_E2025_GLOBE_R2023A_54009_1000_V1_0_R9_C28.tif",
+  "GHS_POP_E2025_GLOBE_R2023A_54009_1000_V1_0_R9_C29.tif"
+ ],
+ "split": 5,
+ "district_to_tambon_2019": {
+  "base": {
+   "20261125": {
+    "n": 7418,
+    "MAE": 1146.4,
+    "MAPE": 13.45,
+    "RMSE": 2401.6,
+    "pct_RMSE": 27.05,
+    "median_APE": 9.87,
+    "share_APE_over_25": 13.89,
+    "R2": 0.9311,
+    "D": 0.0646
+   },
+   "20261126": {
+    "n": 7418,
+    "MAE": 1146.8,
+    "MAPE": 13.46,
+    "RMSE": 2400.1,
+    "pct_RMSE": 27.03,
+    "median_APE": 9.84,
+    "share_APE_over_25": 13.76,
+    "R2": 0.9312,
+    "D": 0.0646
+   },
+   "20261127": {
+    "n": 7418,
+    "MAE": 1146.8,
+    "MAPE": 13.46,
+    "RMSE": 2400.2,
+    "pct_RMSE": 27.03,
+    "median_APE": 9.89,
+    "share_APE_over_25": 13.79,
+    "R2": 0.9312,
+    "D": 0.0646
+   },
+   "20261128": {
+    "n": 7418,
+    "MAE": 1146.9,
+    "MAPE": 13.46,
+    "RMSE": 2402.2,
+    "pct_RMSE": 27.05,
+    "median_APE": 9.86,
+    "share_APE_over_25": 13.86,
+    "R2": 0.9311,
+    "D": 0.0646
+   },
+   "20261129": {
+    "n": 7418,
+    "MAE": 1146.8,
+    "MAPE": 13.47,
+    "RMSE": 2398.4,
+    "pct_RMSE": 27.01,
+    "median_APE": 9.88,
+    "share_APE_over_25": 13.79,
+    "R2": 0.9313,
+    "D": 0.0646
+   }
+  },
+  "gadm_ours": {
+   "20261125": {
+    "n": 7418,
+    "MAE": 1148.6,
+    "MAPE": 13.48,
+    "RMSE": 2405.4,
+    "pct_RMSE": 27.09,
+    "median_APE": 9.89,
+    "share_APE_over_25": 13.84,
+    "R2": 0.9309,
+    "D": 0.0647
+   },
+   "20261126": {
+    "n": 7418,
+    "MAE": 1146.8,
+    "MAPE": 13.46,
+    "RMSE": 2401.0,
+    "pct_RMSE": 27.04,
+    "median_APE": 9.83,
+    "share_APE_over_25": 13.79,
+    "R2": 0.9311,
+    "D": 0.0646
+   },
+   "20261127": {
+    "n": 7418,
+    "MAE": 1147.6,
+    "MAPE": 13.46,
+    "RMSE": 2402.4,
+    "pct_RMSE": 27.06,
+    "median_APE": 9.92,
+    "share_APE_over_25": 13.9,
+    "R2": 0.931,
+    "D": 0.0646
+   },
+   "20261128": {
+    "n": 7418,
+    "MAE": 1148.0,
+    "MAPE": 13.47,
+    "RMSE": 2404.3,
+    "pct_RMSE": 27.08,
+    "median_APE": 9.88,
+    "share_APE_over_25": 13.82,
+    "R2": 0.9309,
+    "D": 0.0646
+   },
+   "20261129": {
+    "n": 7418,
+    "MAE": 1146.6,
+    "MAPE": 13.47,
+    "RMSE": 2397.4,
+    "pct_RMSE": 27.0,
+    "median_APE": 9.88,
+    "share_APE_over_25": 13.98,
+    "R2": 0.9313,
+    "D": 0.0646
+   }
+  },
+  "ocha_ours": {
+   "20261125": {
+    "n": 7418,
+    "MAE": 1144.3,
+    "MAPE": 13.45,
+    "RMSE": 2370.3,
+    "pct_RMSE": 26.69,
+    "median_APE": 9.99,
+    "share_APE_over_25": 13.62,
+    "R2": 0.9329,
+    "D": 0.0644
+   },
+   "20261126": {
+    "n": 7418,
+    "MAE": 1143.6,
+    "MAPE": 13.45,
+    "RMSE": 2365.3,
+    "pct_RMSE": 26.64,
+    "median_APE": 9.93,
+    "share_APE_over_25": 13.74,
+    "R2": 0.9332,
+    "D": 0.0644
+   },
+   "20261127": {
+    "n": 7418,
+    "MAE": 1144.7,
+    "MAPE": 13.45,
+    "RMSE": 2373.9,
+    "pct_RMSE": 26.74,
+    "median_APE": 9.94,
+    "share_APE_over_25": 13.55,
+    "R2": 0.9327,
+    "D": 0.0645
+   },
+   "20261128": {
+    "n": 7418,
+    "MAE": 1145.2,
+    "MAPE": 13.46,
+    "RMSE": 2370.7,
+    "pct_RMSE": 26.7,
+    "median_APE": 9.96,
+    "share_APE_over_25": 13.76,
+    "R2": 0.9328,
+    "D": 0.0645
+   },
+   "20261129": {
+    "n": 7418,
+    "MAE": 1145.1,
+    "MAPE": 13.46,
+    "RMSE": 2371.9,
+    "pct_RMSE": 26.71,
+    "median_APE": 9.92,
+    "share_APE_over_25": 13.75,
+    "R2": 0.9328,
+    "D": 0.0645
+   }
+  }
+ },
+ "province_to_tambon_2019": {
+  "base": {
+   "20261125": {
+    "n": 7418,
+    "MAE": 1482.9,
+    "MAPE": 16.74,
+    "RMSE": 3005.2,
+    "pct_RMSE": 33.85,
+    "median_APE": 12.85,
+    "share_APE_over_25": 21.14,
+    "R2": 0.8921,
+    "D": 0.0835
+   },
+   "20261126": {
+    "n": 7418,
+    "MAE": 1485.0,
+    "MAPE": 16.75,
+    "RMSE": 3007.4,
+    "pct_RMSE": 33.87,
+    "median_APE": 12.89,
+    "share_APE_over_25": 21.25,
+    "R2": 0.8919,
+    "D": 0.0836
+   },
+   "20261127": {
+    "n": 7418,
+    "MAE": 1484.5,
+    "MAPE": 16.74,
+    "RMSE": 3005.9,
+    "pct_RMSE": 33.85,
+    "median_APE": 12.85,
+    "share_APE_over_25": 21.12,
+    "R2": 0.892,
+    "D": 0.0836
+   },
+   "20261128": {
+    "n": 7418,
+    "MAE": 1485.0,
+    "MAPE": 16.74,
+    "RMSE": 3012.0,
+    "pct_RMSE": 33.92,
+    "median_APE": 12.91,
+    "share_APE_over_25": 21.25,
+    "R2": 0.8916,
+    "D": 0.0836
+   },
+   "20261129": {
+    "n": 7418,
+    "MAE": 1482.6,
+    "MAPE": 16.74,
+    "RMSE": 3004.2,
+    "pct_RMSE": 33.83,
+    "median_APE": 12.88,
+    "share_APE_over_25": 21.25,
+    "R2": 0.8922,
+    "D": 0.0835
+   }
+  },
+  "gadm_ours": {
+   "20261125": {
+    "n": 7418,
+    "MAE": 1486.4,
+    "MAPE": 16.77,
+    "RMSE": 3010.7,
+    "pct_RMSE": 33.91,
+    "median_APE": 12.92,
+    "share_APE_over_25": 21.06,
+    "R2": 0.8917,
+    "D": 0.0837
+   },
+   "20261126": {
+    "n": 7418,
+    "MAE": 1481.8,
+    "MAPE": 16.71,
+    "RMSE": 3006.5,
+    "pct_RMSE": 33.86,
+    "median_APE": 12.87,
+    "share_APE_over_25": 21.08,
+    "R2": 0.892,
+    "D": 0.0834
+   },
+   "20261127": {
+    "n": 7418,
+    "MAE": 1485.0,
+    "MAPE": 16.74,
+    "RMSE": 3012.5,
+    "pct_RMSE": 33.93,
+    "median_APE": 12.91,
+    "share_APE_over_25": 21.16,
+    "R2": 0.8916,
+    "D": 0.0836
+   },
+   "20261128": {
+    "n": 7418,
+    "MAE": 1485.5,
+    "MAPE": 16.75,
+    "RMSE": 3015.3,
+    "pct_RMSE": 33.96,
+    "median_APE": 12.93,
+    "share_APE_over_25": 21.27,
+    "R2": 0.8914,
+    "D": 0.0836
+   },
+   "20261129": {
+    "n": 7418,
+    "MAE": 1484.4,
+    "MAPE": 16.75,
+    "RMSE": 3008.9,
+    "pct_RMSE": 33.89,
+    "median_APE": 12.88,
+    "share_APE_over_25": 21.21,
+    "R2": 0.8918,
+    "D": 0.0836
+   }
+  },
+  "ocha_ours": {
+   "20261125": {
+    "n": 7418,
+    "MAE": 1475.2,
+    "MAPE": 16.66,
+    "RMSE": 2971.4,
+    "pct_RMSE": 33.47,
+    "median_APE": 12.74,
+    "share_APE_over_25": 21.06,
+    "R2": 0.8945,
+    "D": 0.0831
+   },
+   "20261126": {
+    "n": 7418,
+    "MAE": 1473.8,
+    "MAPE": 16.65,
+    "RMSE": 2963.3,
+    "pct_RMSE": 33.37,
+    "median_APE": 12.76,
+    "share_APE_over_25": 21.04,
+    "R2": 0.8951,
+    "D": 0.083
+   },
+   "20261127": {
+    "n": 7418,
+    "MAE": 1474.1,
+    "MAPE": 16.66,
+    "RMSE": 2970.9,
+    "pct_RMSE": 33.46,
+    "median_APE": 12.77,
+    "share_APE_over_25": 21.07,
+    "R2": 0.8945,
+    "D": 0.083
+   },
+   "20261128": {
+    "n": 7418,
+    "MAE": 1476.0,
+    "MAPE": 16.66,
+    "RMSE": 2968.9,
+    "pct_RMSE": 33.44,
+    "median_APE": 12.73,
+    "share_APE_over_25": 21.19,
+    "R2": 0.8947,
+    "D": 0.0831
+   },
+   "20261129": {
+    "n": 7418,
+    "MAE": 1476.7,
+    "MAPE": 16.67,
+    "RMSE": 2974.4,
+    "pct_RMSE": 33.5,
+    "median_APE": 12.77,
+    "share_APE_over_25": 21.3,
+    "R2": 0.8943,
+    "D": 0.0832
+   }
+  }
+ },
+ "bangkok_city_to_khwaeng_2019": {
+  "base": {
+   "20261125": {
+    "n": 162,
+    "MAE": 5926.1,
+    "MAPE": 23.76,
+    "RMSE": 8763.6,
+    "pct_RMSE": 28.55,
+    "median_APE": 19.25,
+    "share_APE_over_25": 38.89,
+    "R2": 0.876,
+    "D": 0.0965
+   },
+   "20261126": {
+    "n": 162,
+    "MAE": 5929.0,
+    "MAPE": 23.75,
+    "RMSE": 8789.1,
+    "pct_RMSE": 28.63,
+    "median_APE": 19.3,
+    "share_APE_over_25": 38.89,
+    "R2": 0.8753,
+    "D": 0.0966
+   },
+   "20261127": {
+    "n": 162,
+    "MAE": 5897.7,
+    "MAPE": 23.61,
+    "RMSE": 8732.4,
+    "pct_RMSE": 28.45,
+    "median_APE": 19.01,
+    "share_APE_over_25": 38.89,
+    "R2": 0.8769,
+    "D": 0.0961
+   },
+   "20261128": {
+    "n": 162,
+    "MAE": 5943.3,
+    "MAPE": 23.78,
+    "RMSE": 8811.3,
+    "pct_RMSE": 28.7,
+    "median_APE": 19.15,
+    "share_APE_over_25": 38.89,
+    "R2": 0.8747,
+    "D": 0.0968
+   },
+   "20261129": {
+    "n": 162,
+    "MAE": 5891.2,
+    "MAPE": 23.56,
+    "RMSE": 8740.5,
+    "pct_RMSE": 28.47,
+    "median_APE": 18.88,
+    "share_APE_over_25": 37.65,
+    "R2": 0.8767,
+    "D": 0.096
+   }
+  },
+  "gadm_ours": {
+   "20261125": {
+    "n": 162,
+    "MAE": 5900.7,
+    "MAPE": 23.64,
+    "RMSE": 8733.4,
+    "pct_RMSE": 28.45,
+    "median_APE": 19.08,
+    "share_APE_over_25": 38.27,
+    "R2": 0.8769,
+    "D": 0.0961
+   },
+   "20261126": {
+    "n": 162,
+    "MAE": 5936.4,
+    "MAPE": 23.77,
+    "RMSE": 8796.5,
+    "pct_RMSE": 28.66,
+    "median_APE": 19.22,
+    "share_APE_over_25": 38.89,
+    "R2": 0.8751,
+    "D": 0.0967
+   },
+   "20261127": {
+    "n": 162,
+    "MAE": 5931.2,
+    "MAPE": 23.73,
+    "RMSE": 8797.3,
+    "pct_RMSE": 28.66,
+    "median_APE": 19.17,
+    "share_APE_over_25": 38.89,
+    "R2": 0.8751,
+    "D": 0.0966
+   },
+   "20261128": {
+    "n": 162,
+    "MAE": 5937.0,
+    "MAPE": 23.79,
+    "RMSE": 8807.4,
+    "pct_RMSE": 28.69,
+    "median_APE": 19.22,
+    "share_APE_over_25": 38.27,
+    "R2": 0.8748,
+    "D": 0.0967
+   },
+   "20261129": {
+    "n": 162,
+    "MAE": 5963.3,
+    "MAPE": 23.94,
+    "RMSE": 8838.2,
+    "pct_RMSE": 28.79,
+    "median_APE": 19.63,
+    "share_APE_over_25": 38.89,
+    "R2": 0.8739,
+    "D": 0.0971
+   }
+  },
+  "ocha_ours": {
+   "20261125": {
+    "n": 162,
+    "MAE": 5927.3,
+    "MAPE": 24.0,
+    "RMSE": 8779.5,
+    "pct_RMSE": 28.6,
+    "median_APE": 20.19,
+    "share_APE_over_25": 39.51,
+    "R2": 0.8756,
+    "D": 0.0965
+   },
+   "20261126": {
+    "n": 162,
+    "MAE": 5950.9,
+    "MAPE": 24.06,
+    "RMSE": 8809.8,
+    "pct_RMSE": 28.7,
+    "median_APE": 20.58,
+    "share_APE_over_25": 39.51,
+    "R2": 0.8747,
+    "D": 0.0969
+   },
+   "20261127": {
+    "n": 162,
+    "MAE": 5923.4,
+    "MAPE": 23.97,
+    "RMSE": 8785.6,
+    "pct_RMSE": 28.62,
+    "median_APE": 19.97,
+    "share_APE_over_25": 40.74,
+    "R2": 0.8754,
+    "D": 0.0965
+   },
+   "20261128": {
+    "n": 162,
+    "MAE": 5922.9,
+    "MAPE": 23.95,
+    "RMSE": 8770.8,
+    "pct_RMSE": 28.57,
+    "median_APE": 20.22,
+    "share_APE_over_25": 40.74,
+    "R2": 0.8758,
+    "D": 0.0965
+   },
+   "20261129": {
+    "n": 162,
+    "MAE": 5960.3,
+    "MAPE": 24.15,
+    "RMSE": 8838.6,
+    "pct_RMSE": 28.79,
+    "median_APE": 20.51,
+    "share_APE_over_25": 40.12,
+    "R2": 0.8739,
+    "D": 0.0971
+   }
+  }
+ },
+ "importance_2019": {
+  "base": {
+   "oob_r2": 0.456,
+   "urbanisation_total": 0.2332
+  },
+  "gadm_ours": {
+   "oob_r2": 0.4558,
+   "urbanisation_total": 0.2318
+  },
+  "ocha_ours": {
+   "oob_r2": 0.4561,
+   "urbanisation_total": 0.175
+  }
+ },
+ "district_to_tambon_2024": {
+  "base": {
+   "20261125": {
+    "n": 7424,
+    "MAE": 1105.2,
+    "MAPE": 13.2,
+    "RMSE": 2267.6,
+    "pct_RMSE": 25.71,
+    "median_APE": 9.7,
+    "share_APE_over_25": 13.05,
+    "R2": 0.9379,
+    "D": 0.0627
+   },
+   "20261126": {
+    "n": 7424,
+    "MAE": 1105.6,
+    "MAPE": 13.21,
+    "RMSE": 2268.0,
+    "pct_RMSE": 25.72,
+    "median_APE": 9.73,
+    "share_APE_over_25": 13.07,
+    "R2": 0.9378,
+    "D": 0.0627
+   },
+   "20261127": {
+    "n": 7424,
+    "MAE": 1103.6,
+    "MAPE": 13.2,
+    "RMSE": 2262.6,
+    "pct_RMSE": 25.66,
+    "median_APE": 9.71,
+    "share_APE_over_25": 13.05,
+    "R2": 0.9381,
+    "D": 0.0626
+   },
+   "20261128": {
+    "n": 7424,
+    "MAE": 1106.2,
+    "MAPE": 13.21,
+    "RMSE": 2270.2,
+    "pct_RMSE": 25.74,
+    "median_APE": 9.72,
+    "share_APE_over_25": 13.05,
+    "R2": 0.9377,
+    "D": 0.0627
+   },
+   "20261129": {
+    "n": 7424,
+    "MAE": 1104.4,
+    "MAPE": 13.19,
+    "RMSE": 2266.1,
+    "pct_RMSE": 25.7,
+    "median_APE": 9.67,
+    "share_APE_over_25": 13.09,
+    "R2": 0.9379,
+    "D": 0.0626
+   }
+  },
+  "gadm_ours": {
+   "20261125": {
+    "n": 7424,
+    "MAE": 1106.2,
+    "MAPE": 13.21,
+    "RMSE": 2271.2,
+    "pct_RMSE": 25.75,
+    "median_APE": 9.66,
+    "share_APE_over_25": 13.07,
+    "R2": 0.9377,
+    "D": 0.0627
+   },
+   "20261126": {
+    "n": 7424,
+    "MAE": 1105.8,
+    "MAPE": 13.21,
+    "RMSE": 2269.1,
+    "pct_RMSE": 25.73,
+    "median_APE": 9.68,
+    "share_APE_over_25": 13.12,
+    "R2": 0.9378,
+    "D": 0.0627
+   },
+   "20261127": {
+    "n": 7424,
+    "MAE": 1106.2,
+    "MAPE": 13.21,
+    "RMSE": 2271.0,
+    "pct_RMSE": 25.75,
+    "median_APE": 9.65,
+    "share_APE_over_25": 13.12,
+    "R2": 0.9377,
+    "D": 0.0627
+   },
+   "20261128": {
+    "n": 7424,
+    "MAE": 1106.0,
+    "MAPE": 13.2,
+    "RMSE": 2271.6,
+    "pct_RMSE": 25.76,
+    "median_APE": 9.67,
+    "share_APE_over_25": 13.11,
+    "R2": 0.9376,
+    "D": 0.0627
+   },
+   "20261129": {
+    "n": 7424,
+    "MAE": 1107.3,
+    "MAPE": 13.22,
+    "RMSE": 2273.4,
+    "pct_RMSE": 25.78,
+    "median_APE": 9.69,
+    "share_APE_over_25": 13.12,
+    "R2": 0.9375,
+    "D": 0.0628
+   }
+  },
+  "ocha_ours": {
+   "20261125": {
+    "n": 7424,
+    "MAE": 1104.1,
+    "MAPE": 13.18,
+    "RMSE": 2242.4,
+    "pct_RMSE": 25.43,
+    "median_APE": 9.6,
+    "share_APE_over_25": 12.96,
+    "R2": 0.9392,
+    "D": 0.0626
+   },
+   "20261126": {
+    "n": 7424,
+    "MAE": 1104.0,
+    "MAPE": 13.19,
+    "RMSE": 2238.2,
+    "pct_RMSE": 25.38,
+    "median_APE": 9.63,
+    "share_APE_over_25": 13.04,
+    "R2": 0.9395,
+    "D": 0.0626
+   },
+   "20261127": {
+    "n": 7424,
+    "MAE": 1103.9,
+    "MAPE": 13.19,
+    "RMSE": 2235.8,
+    "pct_RMSE": 25.35,
+    "median_APE": 9.61,
+    "share_APE_over_25": 13.03,
+    "R2": 0.9396,
+    "D": 0.0626
+   },
+   "20261128": {
+    "n": 7424,
+    "MAE": 1102.9,
+    "MAPE": 13.18,
+    "RMSE": 2239.3,
+    "pct_RMSE": 25.39,
+    "median_APE": 9.61,
+    "share_APE_over_25": 12.89,
+    "R2": 0.9394,
+    "D": 0.0625
+   },
+   "20261129": {
+    "n": 7424,
+    "MAE": 1105.1,
+    "MAPE": 13.2,
+    "RMSE": 2239.3,
+    "pct_RMSE": 25.39,
+    "median_APE": 9.6,
+    "share_APE_over_25": 12.97,
+    "R2": 0.9394,
+    "D": 0.0627
+   }
+  }
+ },
+ "province_to_tambon_2024": {
+  "base": {
+   "20261125": {
+    "n": 7424,
+    "MAE": 1423.3,
+    "MAPE": 16.39,
+    "RMSE": 2843.3,
+    "pct_RMSE": 32.24,
+    "median_APE": 12.51,
+    "share_APE_over_25": 20.37,
+    "R2": 0.9023,
+    "D": 0.0807
+   },
+   "20261126": {
+    "n": 7424,
+    "MAE": 1422.8,
+    "MAPE": 16.38,
+    "RMSE": 2843.6,
+    "pct_RMSE": 32.24,
+    "median_APE": 12.5,
+    "share_APE_over_25": 20.29,
+    "R2": 0.9023,
+    "D": 0.0807
+   },
+   "20261127": {
+    "n": 7424,
+    "MAE": 1421.0,
+    "MAPE": 16.37,
+    "RMSE": 2835.7,
+    "pct_RMSE": 32.15,
+    "median_APE": 12.47,
+    "share_APE_over_25": 20.34,
+    "R2": 0.9028,
+    "D": 0.0806
+   },
+   "20261128": {
+    "n": 7424,
+    "MAE": 1425.0,
+    "MAPE": 16.39,
+    "RMSE": 2849.8,
+    "pct_RMSE": 32.31,
+    "median_APE": 12.44,
+    "share_APE_over_25": 20.35,
+    "R2": 0.9018,
+    "D": 0.0808
+   },
+   "20261129": {
+    "n": 7424,
+    "MAE": 1420.2,
+    "MAPE": 16.36,
+    "RMSE": 2836.2,
+    "pct_RMSE": 32.16,
+    "median_APE": 12.49,
+    "share_APE_over_25": 20.34,
+    "R2": 0.9028,
+    "D": 0.0805
+   }
+  },
+  "gadm_ours": {
+   "20261125": {
+    "n": 7424,
+    "MAE": 1423.3,
+    "MAPE": 16.39,
+    "RMSE": 2846.3,
+    "pct_RMSE": 32.27,
+    "median_APE": 12.53,
+    "share_APE_over_25": 20.33,
+    "R2": 0.9021,
+    "D": 0.0807
+   },
+   "20261126": {
+    "n": 7424,
+    "MAE": 1422.9,
+    "MAPE": 16.38,
+    "RMSE": 2842.6,
+    "pct_RMSE": 32.23,
+    "median_APE": 12.53,
+    "share_APE_over_25": 20.34,
+    "R2": 0.9023,
+    "D": 0.0807
+   },
+   "20261127": {
+    "n": 7424,
+    "MAE": 1423.1,
+    "MAPE": 16.38,
+    "RMSE": 2844.4,
+    "pct_RMSE": 32.25,
+    "median_APE": 12.49,
+    "share_APE_over_25": 20.49,
+    "R2": 0.9022,
+    "D": 0.0807
+   },
+   "20261128": {
+    "n": 7424,
+    "MAE": 1424.6,
+    "MAPE": 16.39,
+    "RMSE": 2851.1,
+    "pct_RMSE": 32.33,
+    "median_APE": 12.44,
+    "share_APE_over_25": 20.45,
+    "R2": 0.9017,
+    "D": 0.0808
+   },
+   "20261129": {
+    "n": 7424,
+    "MAE": 1422.8,
+    "MAPE": 16.37,
+    "RMSE": 2849.5,
+    "pct_RMSE": 32.31,
+    "median_APE": 12.4,
+    "share_APE_over_25": 20.34,
+    "R2": 0.9019,
+    "D": 0.0807
+   }
+  },
+  "ocha_ours": {
+   "20261125": {
+    "n": 7424,
+    "MAE": 1413.1,
+    "MAPE": 16.29,
+    "RMSE": 2799.4,
+    "pct_RMSE": 31.74,
+    "median_APE": 12.47,
+    "share_APE_over_25": 20.45,
+    "R2": 0.9053,
+    "D": 0.0801
+   },
+   "20261126": {
+    "n": 7424,
+    "MAE": 1411.8,
+    "MAPE": 16.29,
+    "RMSE": 2794.4,
+    "pct_RMSE": 31.69,
+    "median_APE": 12.41,
+    "share_APE_over_25": 20.35,
+    "R2": 0.9056,
+    "D": 0.08
+   },
+   "20261127": {
+    "n": 7424,
+    "MAE": 1413.4,
+    "MAPE": 16.3,
+    "RMSE": 2794.6,
+    "pct_RMSE": 31.69,
+    "median_APE": 12.45,
+    "share_APE_over_25": 20.38,
+    "R2": 0.9056,
+    "D": 0.0801
+   },
+   "20261128": {
+    "n": 7424,
+    "MAE": 1413.9,
+    "MAPE": 16.29,
+    "RMSE": 2802.9,
+    "pct_RMSE": 31.78,
+    "median_APE": 12.46,
+    "share_APE_over_25": 20.35,
+    "R2": 0.905,
+    "D": 0.0802
+   },
+   "20261129": {
+    "n": 7424,
+    "MAE": 1413.7,
+    "MAPE": 16.3,
+    "RMSE": 2799.2,
+    "pct_RMSE": 31.74,
+    "median_APE": 12.47,
+    "share_APE_over_25": 20.45,
+    "R2": 0.9053,
+    "D": 0.0802
+   }
+  }
+ },
+ "bangkok_city_to_khwaeng_2024": {
+  "base": {
+   "20261125": {
+    "n": 168,
+    "MAE": 5457.4,
+    "MAPE": 22.73,
+    "RMSE": 8061.1,
+    "pct_RMSE": 27.22,
+    "median_APE": 17.49,
+    "share_APE_over_25": 36.31,
+    "R2": 0.8902,
+    "D": 0.0921
+   },
+   "20261126": {
+    "n": 168,
+    "MAE": 5475.4,
+    "MAPE": 22.84,
+    "RMSE": 8096.9,
+    "pct_RMSE": 27.34,
+    "median_APE": 17.6,
+    "share_APE_over_25": 37.5,
+    "R2": 0.8892,
+    "D": 0.0924
+   },
+   "20261127": {
+    "n": 168,
+    "MAE": 5428.1,
+    "MAPE": 22.62,
+    "RMSE": 8007.7,
+    "pct_RMSE": 27.04,
+    "median_APE": 17.24,
+    "share_APE_over_25": 35.71,
+    "R2": 0.8916,
+    "D": 0.0916
+   },
+   "20261128": {
+    "n": 168,
+    "MAE": 5522.4,
+    "MAPE": 23.09,
+    "RMSE": 8135.8,
+    "pct_RMSE": 27.47,
+    "median_APE": 17.93,
+    "share_APE_over_25": 37.5,
+    "R2": 0.8881,
+    "D": 0.0932
+   },
+   "20261129": {
+    "n": 168,
+    "MAE": 5442.8,
+    "MAPE": 22.64,
+    "RMSE": 8034.0,
+    "pct_RMSE": 27.13,
+    "median_APE": 17.4,
+    "share_APE_over_25": 36.31,
+    "R2": 0.8909,
+    "D": 0.0919
+   }
+  },
+  "gadm_ours": {
+   "20261125": {
+    "n": 168,
+    "MAE": 5451.0,
+    "MAPE": 22.71,
+    "RMSE": 8053.1,
+    "pct_RMSE": 27.19,
+    "median_APE": 18.04,
+    "share_APE_over_25": 35.71,
+    "R2": 0.8904,
+    "D": 0.092
+   },
+   "20261126": {
+    "n": 168,
+    "MAE": 5480.2,
+    "MAPE": 22.92,
+    "RMSE": 8071.7,
+    "pct_RMSE": 27.26,
+    "median_APE": 17.58,
+    "share_APE_over_25": 36.31,
+    "R2": 0.8899,
+    "D": 0.0925
+   },
+   "20261127": {
+    "n": 168,
+    "MAE": 5418.4,
+    "MAPE": 22.57,
+    "RMSE": 8002.4,
+    "pct_RMSE": 27.02,
+    "median_APE": 17.2,
+    "share_APE_over_25": 35.12,
+    "R2": 0.8918,
+    "D": 0.0915
+   },
+   "20261128": {
+    "n": 168,
+    "MAE": 5520.7,
+    "MAPE": 23.12,
+    "RMSE": 8146.6,
+    "pct_RMSE": 27.51,
+    "median_APE": 17.84,
+    "share_APE_over_25": 37.5,
+    "R2": 0.8878,
+    "D": 0.0932
+   },
+   "20261129": {
+    "n": 168,
+    "MAE": 5466.4,
+    "MAPE": 22.77,
+    "RMSE": 8075.3,
+    "pct_RMSE": 27.27,
+    "median_APE": 17.45,
+    "share_APE_over_25": 36.9,
+    "R2": 0.8898,
+    "D": 0.0923
+   }
+  },
+  "ocha_ours": {
+   "20261125": {
+    "n": 168,
+    "MAE": 5345.1,
+    "MAPE": 22.81,
+    "RMSE": 7898.0,
+    "pct_RMSE": 26.67,
+    "median_APE": 18.48,
+    "share_APE_over_25": 36.9,
+    "R2": 0.8946,
+    "D": 0.0902
+   },
+   "20261126": {
+    "n": 168,
+    "MAE": 5316.9,
+    "MAPE": 22.59,
+    "RMSE": 7877.9,
+    "pct_RMSE": 26.6,
+    "median_APE": 18.56,
+    "share_APE_over_25": 36.31,
+    "R2": 0.8951,
+    "D": 0.0898
+   },
+   "20261127": {
+    "n": 168,
+    "MAE": 5324.4,
+    "MAPE": 22.71,
+    "RMSE": 7876.2,
+    "pct_RMSE": 26.6,
+    "median_APE": 18.37,
+    "share_APE_over_25": 36.9,
+    "R2": 0.8952,
+    "D": 0.0899
+   },
+   "20261128": {
+    "n": 168,
+    "MAE": 5371.7,
+    "MAPE": 22.91,
+    "RMSE": 7933.4,
+    "pct_RMSE": 26.79,
+    "median_APE": 18.77,
+    "share_APE_over_25": 36.9,
+    "R2": 0.8936,
+    "D": 0.0907
+   },
+   "20261129": {
+    "n": 168,
+    "MAE": 5324.3,
+    "MAPE": 22.62,
+    "RMSE": 7889.2,
+    "pct_RMSE": 26.64,
+    "median_APE": 18.67,
+    "share_APE_over_25": 36.9,
+    "R2": 0.8948,
+    "D": 0.0899
+   }
+  }
+ },
+ "importance_2024": {
+  "base": {
+   "oob_r2": 0.4356,
+   "urbanisation_total": 0.2377
+  },
+  "gadm_ours": {
+   "oob_r2": 0.4345,
+   "urbanisation_total": 0.2354
+  },
+  "ocha_ours": {
+   "oob_r2": 0.4387,
+   "urbanisation_total": 0.1807
+  }
+ },
+ "summary": {
+  "district_to_tambon_2019": {
+   "base": {
+    "median_APE": {
+     "mean": 9.868,
+     "sd": 0.019,
+     "min": 9.84,
+     "max": 9.89,
+     "change_from_base": 0.0
+    },
+    "pct_RMSE": {
+     "mean": 27.034,
+     "sd": 0.017,
+     "min": 27.01,
+     "max": 27.05,
+     "change_from_base": 0.0
+    },
+    "MAPE": {
+     "mean": 13.46,
+     "sd": 0.007,
+     "min": 13.45,
+     "max": 13.47,
+     "change_from_base": 0.0
+    },
+    "R2": {
+     "mean": 0.931,
+     "sd": 0.0,
+     "min": 0.931,
+     "max": 0.931,
+     "change_from_base": 0.0
+    },
+    "D": {
+     "mean": 0.065,
+     "sd": 0.0,
+     "min": 0.065,
+     "max": 0.065,
+     "change_from_base": 0.0
+    }
+   },
+   "gadm_ours": {
+    "median_APE": {
+     "mean": 9.88,
+     "sd": 0.032,
+     "min": 9.83,
+     "max": 9.92,
+     "change_from_base": 0.012
+    },
+    "pct_RMSE": {
+     "mean": 27.054,
+     "sd": 0.036,
+     "min": 27.0,
+     "max": 27.09,
+     "change_from_base": 0.02
+    },
+    "MAPE": {
+     "mean": 13.468,
+     "sd": 0.008,
+     "min": 13.46,
+     "max": 13.48,
+     "change_from_base": 0.008
+    },
+    "R2": {
+     "mean": 0.931,
+     "sd": 0.0,
+     "min": 0.931,
+     "max": 0.931,
+     "change_from_base": -0.0
+    },
+    "D": {
+     "mean": 0.065,
+     "sd": 0.0,
+     "min": 0.065,
+     "max": 0.065,
+     "change_from_base": 0.0
+    }
+   },
+   "ocha_ours": {
+    "median_APE": {
+     "mean": 9.948,
+     "sd": 0.028,
+     "min": 9.92,
+     "max": 9.99,
+     "change_from_base": 0.08
+    },
+    "pct_RMSE": {
+     "mean": 26.696,
+     "sd": 0.036,
+     "min": 26.64,
+     "max": 26.74,
+     "change_from_base": -0.338
+    },
+    "MAPE": {
+     "mean": 13.454,
+     "sd": 0.005,
+     "min": 13.45,
+     "max": 13.46,
+     "change_from_base": -0.006
+    },
+    "R2": {
+     "mean": 0.933,
+     "sd": 0.0,
+     "min": 0.933,
+     "max": 0.933,
+     "change_from_base": 0.002
+    },
+    "D": {
+     "mean": 0.064,
+     "sd": 0.0,
+     "min": 0.064,
+     "max": 0.065,
+     "change_from_base": -0.0
+    }
+   }
+  },
+  "province_to_tambon_2019": {
+   "base": {
+    "median_APE": {
+     "mean": 12.876,
+     "sd": 0.026,
+     "min": 12.85,
+     "max": 12.91,
+     "change_from_base": 0.0
+    },
+    "pct_RMSE": {
+     "mean": 33.864,
+     "sd": 0.034,
+     "min": 33.83,
+     "max": 33.92,
+     "change_from_base": 0.0
+    },
+    "MAPE": {
+     "mean": 16.742,
+     "sd": 0.004,
+     "min": 16.74,
+     "max": 16.75,
+     "change_from_base": 0.0
+    },
+    "R2": {
+     "mean": 0.892,
+     "sd": 0.0,
+     "min": 0.892,
+     "max": 0.892,
+     "change_from_base": 0.0
+    },
+    "D": {
+     "mean": 0.084,
+     "sd": 0.0,
+     "min": 0.084,
+     "max": 0.084,
+     "change_from_base": 0.0
+    }
+   },
+   "gadm_ours": {
+    "median_APE": {
+     "mean": 12.902,
+     "sd": 0.026,
+     "min": 12.87,
+     "max": 12.93,
+     "change_from_base": 0.026
+    },
+    "pct_RMSE": {
+     "mean": 33.91,
+     "sd": 0.038,
+     "min": 33.86,
+     "max": 33.96,
+     "change_from_base": 0.046
+    },
+    "MAPE": {
+     "mean": 16.744,
+     "sd": 0.022,
+     "min": 16.71,
+     "max": 16.77,
+     "change_from_base": 0.002
+    },
+    "R2": {
+     "mean": 0.892,
+     "sd": 0.0,
+     "min": 0.891,
+     "max": 0.892,
+     "change_from_base": -0.0
+    },
+    "D": {
+     "mean": 0.084,
+     "sd": 0.0,
+     "min": 0.083,
+     "max": 0.084,
+     "change_from_base": 0.0
+    }
+   },
+   "ocha_ours": {
+    "median_APE": {
+     "mean": 12.754,
+     "sd": 0.018,
+     "min": 12.73,
+     "max": 12.77,
+     "change_from_base": -0.122
+    },
+    "pct_RMSE": {
+     "mean": 33.448,
+     "sd": 0.049,
+     "min": 33.37,
+     "max": 33.5,
+     "change_from_base": -0.416
+    },
+    "MAPE": {
+     "mean": 16.66,
+     "sd": 0.007,
+     "min": 16.65,
+     "max": 16.67,
+     "change_from_base": -0.082
+    },
+    "R2": {
+     "mean": 0.895,
+     "sd": 0.0,
+     "min": 0.894,
+     "max": 0.895,
+     "change_from_base": 0.003
+    },
+    "D": {
+     "mean": 0.083,
+     "sd": 0.0,
+     "min": 0.083,
+     "max": 0.083,
+     "change_from_base": -0.0
+    }
+   }
+  },
+  "bangkok_city_to_khwaeng_2019": {
+   "base": {
+    "median_APE": {
+     "mean": 19.118,
+     "sd": 0.173,
+     "min": 18.88,
+     "max": 19.3,
+     "change_from_base": 0.0
+    },
+    "pct_RMSE": {
+     "mean": 28.56,
+     "sd": 0.106,
+     "min": 28.45,
+     "max": 28.7,
+     "change_from_base": 0.0
+    },
+    "MAPE": {
+     "mean": 23.692,
+     "sd": 0.1,
+     "min": 23.56,
+     "max": 23.78,
+     "change_from_base": 0.0
+    },
+    "R2": {
+     "mean": 0.876,
+     "sd": 0.001,
+     "min": 0.875,
+     "max": 0.877,
+     "change_from_base": 0.0
+    },
+    "D": {
+     "mean": 0.096,
+     "sd": 0.0,
+     "min": 0.096,
+     "max": 0.097,
+     "change_from_base": 0.0
+    }
+   },
+   "gadm_ours": {
+    "median_APE": {
+     "mean": 19.264,
+     "sd": 0.212,
+     "min": 19.08,
+     "max": 19.63,
+     "change_from_base": 0.146
+    },
+    "pct_RMSE": {
+     "mean": 28.65,
+     "sd": 0.124,
+     "min": 28.45,
+     "max": 28.79,
+     "change_from_base": 0.09
+    },
+    "MAPE": {
+     "mean": 23.774,
+     "sd": 0.109,
+     "min": 23.64,
+     "max": 23.94,
+     "change_from_base": 0.082
+    },
+    "R2": {
+     "mean": 0.875,
+     "sd": 0.001,
+     "min": 0.874,
+     "max": 0.877,
+     "change_from_base": -0.001
+    },
+    "D": {
+     "mean": 0.097,
+     "sd": 0.0,
+     "min": 0.096,
+     "max": 0.097,
+     "change_from_base": 0.0
+    }
+   },
+   "ocha_ours": {
+    "median_APE": {
+     "mean": 20.294,
+     "sd": 0.25,
+     "min": 19.97,
+     "max": 20.58,
+     "change_from_base": 1.176
+    },
+    "pct_RMSE": {
+     "mean": 28.656,
+     "sd": 0.089,
+     "min": 28.57,
+     "max": 28.79,
+     "change_from_base": 0.096
+    },
+    "MAPE": {
+     "mean": 24.026,
+     "sd": 0.081,
+     "min": 23.95,
+     "max": 24.15,
+     "change_from_base": 0.334
+    },
+    "R2": {
+     "mean": 0.875,
+     "sd": 0.001,
+     "min": 0.874,
+     "max": 0.876,
+     "change_from_base": -0.001
+    },
+    "D": {
+     "mean": 0.097,
+     "sd": 0.0,
+     "min": 0.097,
+     "max": 0.097,
+     "change_from_base": 0.0
+    }
+   }
+  },
+  "district_to_tambon_2024": {
+   "base": {
+    "median_APE": {
+     "mean": 9.706,
+     "sd": 0.023,
+     "min": 9.67,
+     "max": 9.73,
+     "change_from_base": 0.0
+    },
+    "pct_RMSE": {
+     "mean": 25.706,
+     "sd": 0.03,
+     "min": 25.66,
+     "max": 25.74,
+     "change_from_base": 0.0
+    },
+    "MAPE": {
+     "mean": 13.202,
+     "sd": 0.008,
+     "min": 13.19,
+     "max": 13.21,
+     "change_from_base": 0.0
+    },
+    "R2": {
+     "mean": 0.938,
+     "sd": 0.0,
+     "min": 0.938,
+     "max": 0.938,
+     "change_from_base": 0.0
+    },
+    "D": {
+     "mean": 0.063,
+     "sd": 0.0,
+     "min": 0.063,
+     "max": 0.063,
+     "change_from_base": 0.0
+    }
+   },
+   "gadm_ours": {
+    "median_APE": {
+     "mean": 9.67,
+     "sd": 0.016,
+     "min": 9.65,
+     "max": 9.69,
+     "change_from_base": -0.036
+    },
+    "pct_RMSE": {
+     "mean": 25.754,
+     "sd": 0.018,
+     "min": 25.73,
+     "max": 25.78,
+     "change_from_base": 0.048
+    },
+    "MAPE": {
+     "mean": 13.21,
+     "sd": 0.007,
+     "min": 13.2,
+     "max": 13.22,
+     "change_from_base": 0.008
+    },
+    "R2": {
+     "mean": 0.938,
+     "sd": 0.0,
+     "min": 0.938,
+     "max": 0.938,
+     "change_from_base": -0.0
+    },
+    "D": {
+     "mean": 0.063,
+     "sd": 0.0,
+     "min": 0.063,
+     "max": 0.063,
+     "change_from_base": 0.0
+    }
+   },
+   "ocha_ours": {
+    "median_APE": {
+     "mean": 9.61,
+     "sd": 0.012,
+     "min": 9.6,
+     "max": 9.63,
+     "change_from_base": -0.096
+    },
+    "pct_RMSE": {
+     "mean": 25.388,
+     "sd": 0.029,
+     "min": 25.35,
+     "max": 25.43,
+     "change_from_base": -0.318
+    },
+    "MAPE": {
+     "mean": 13.188,
+     "sd": 0.008,
+     "min": 13.18,
+     "max": 13.2,
+     "change_from_base": -0.014
+    },
+    "R2": {
+     "mean": 0.939,
+     "sd": 0.0,
+     "min": 0.939,
+     "max": 0.94,
+     "change_from_base": 0.002
+    },
+    "D": {
+     "mean": 0.063,
+     "sd": 0.0,
+     "min": 0.062,
+     "max": 0.063,
+     "change_from_base": -0.0
+    }
+   }
+  },
+  "province_to_tambon_2024": {
+   "base": {
+    "median_APE": {
+     "mean": 12.482,
+     "sd": 0.028,
+     "min": 12.44,
+     "max": 12.51,
+     "change_from_base": 0.0
+    },
+    "pct_RMSE": {
+     "mean": 32.22,
+     "sd": 0.066,
+     "min": 32.15,
+     "max": 32.31,
+     "change_from_base": 0.0
+    },
+    "MAPE": {
+     "mean": 16.378,
+     "sd": 0.013,
+     "min": 16.36,
+     "max": 16.39,
+     "change_from_base": 0.0
+    },
+    "R2": {
+     "mean": 0.902,
+     "sd": 0.0,
+     "min": 0.902,
+     "max": 0.903,
+     "change_from_base": 0.0
+    },
+    "D": {
+     "mean": 0.081,
+     "sd": 0.0,
+     "min": 0.081,
+     "max": 0.081,
+     "change_from_base": 0.0
+    }
+   },
+   "gadm_ours": {
+    "median_APE": {
+     "mean": 12.478,
+     "sd": 0.057,
+     "min": 12.4,
+     "max": 12.53,
+     "change_from_base": -0.004
+    },
+    "pct_RMSE": {
+     "mean": 32.278,
+     "sd": 0.041,
+     "min": 32.23,
+     "max": 32.33,
+     "change_from_base": 0.058
+    },
+    "MAPE": {
+     "mean": 16.382,
+     "sd": 0.008,
+     "min": 16.37,
+     "max": 16.39,
+     "change_from_base": 0.004
+    },
+    "R2": {
+     "mean": 0.902,
+     "sd": 0.0,
+     "min": 0.902,
+     "max": 0.902,
+     "change_from_base": -0.0
+    },
+    "D": {
+     "mean": 0.081,
+     "sd": 0.0,
+     "min": 0.081,
+     "max": 0.081,
+     "change_from_base": 0.0
+    }
+   },
+   "ocha_ours": {
+    "median_APE": {
+     "mean": 12.452,
+     "sd": 0.025,
+     "min": 12.41,
+     "max": 12.47,
+     "change_from_base": -0.03
+    },
+    "pct_RMSE": {
+     "mean": 31.728,
+     "sd": 0.038,
+     "min": 31.69,
+     "max": 31.78,
+     "change_from_base": -0.492
+    },
+    "MAPE": {
+     "mean": 16.294,
+     "sd": 0.005,
+     "min": 16.29,
+     "max": 16.3,
+     "change_from_base": -0.084
+    },
+    "R2": {
+     "mean": 0.905,
+     "sd": 0.0,
+     "min": 0.905,
+     "max": 0.906,
+     "change_from_base": 0.003
+    },
+    "D": {
+     "mean": 0.08,
+     "sd": 0.0,
+     "min": 0.08,
+     "max": 0.08,
+     "change_from_base": -0.001
+    }
+   }
+  },
+  "bangkok_city_to_khwaeng_2024": {
+   "base": {
+    "median_APE": {
+     "mean": 17.532,
+     "sd": 0.259,
+     "min": 17.24,
+     "max": 17.93,
+     "change_from_base": 0.0
+    },
+    "pct_RMSE": {
+     "mean": 27.24,
+     "sd": 0.17,
+     "min": 27.04,
+     "max": 27.47,
+     "change_from_base": 0.0
+    },
+    "MAPE": {
+     "mean": 22.784,
+     "sd": 0.192,
+     "min": 22.62,
+     "max": 23.09,
+     "change_from_base": 0.0
+    },
+    "R2": {
+     "mean": 0.89,
+     "sd": 0.001,
+     "min": 0.888,
+     "max": 0.892,
+     "change_from_base": 0.0
+    },
+    "D": {
+     "mean": 0.092,
+     "sd": 0.001,
+     "min": 0.092,
+     "max": 0.093,
+     "change_from_base": 0.0
+    }
+   },
+   "gadm_ours": {
+    "median_APE": {
+     "mean": 17.622,
+     "sd": 0.329,
+     "min": 17.2,
+     "max": 18.04,
+     "change_from_base": 0.09
+    },
+    "pct_RMSE": {
+     "mean": 27.25,
+     "sd": 0.176,
+     "min": 27.02,
+     "max": 27.51,
+     "change_from_base": 0.01
+    },
+    "MAPE": {
+     "mean": 22.818,
+     "sd": 0.21,
+     "min": 22.57,
+     "max": 23.12,
+     "change_from_base": 0.034
+    },
+    "R2": {
+     "mean": 0.89,
+     "sd": 0.001,
+     "min": 0.888,
+     "max": 0.892,
+     "change_from_base": -0.0
+    },
+    "D": {
+     "mean": 0.092,
+     "sd": 0.001,
+     "min": 0.091,
+     "max": 0.093,
+     "change_from_base": 0.0
+    }
+   },
+   "ocha_ours": {
+    "median_APE": {
+     "mean": 18.57,
+     "sd": 0.157,
+     "min": 18.37,
+     "max": 18.77,
+     "change_from_base": 1.038
+    },
+    "pct_RMSE": {
+     "mean": 26.66,
+     "sd": 0.078,
+     "min": 26.6,
+     "max": 26.79,
+     "change_from_base": -0.58
+    },
+    "MAPE": {
+     "mean": 22.728,
+     "sd": 0.133,
+     "min": 22.59,
+     "max": 22.91,
+     "change_from_base": -0.056
+    },
+    "R2": {
+     "mean": 0.895,
+     "sd": 0.001,
+     "min": 0.894,
+     "max": 0.895,
+     "change_from_base": 0.005
+    },
+    "D": {
+     "mean": 0.09,
+     "sd": 0.0,
+     "min": 0.09,
+     "max": 0.091,
+     "change_from_base": -0.002
+    }
+   }
+  }
+ }
+}

@@ -1,9 +1,9 @@
-"""Check the GridPop dashboard in docs/ against its sources (started 25 Nov 2026).
+"""Check the GridPop dashboard in docs/ against its sources.
 
   .venv/bin/python scripts/check_dashboard.py               every check (needs output/)
   .venv/bin/python scripts/check_dashboard.py --bundle-only checks that need only docs/ (for CI)
 
-The checks, after scripts/check_deck.mjs (Dionysus decks):
+The checks:
   1. every fact in docs/bundle/facts.json is recomputed here, independently of the
      build, from its source file in output/ (unrounded tables), and matches;
   2. where the pipeline's own summaries hold the same figure rounded to 2 decimals
@@ -207,7 +207,7 @@ ALLOWED = [
     r"\b(19|20)\d\d\b(–((19|20)\d\d|\d\d)\b)?",
     rf"\b\d{{1,2}} ({MONTHS})\b",
     r"\b(100|90) m\b", r"\b[125] km\b", r"\b(3|30) arc-seconds\b",
-    r"\bnearest 10\b", r"\b[Ff]ewer than 10\b", r"\b4\.0\b", r"\bv0\.1\b", r"10\.5281/zenodo(\.\d+)?",
+    r"\bnearest 10\b", r"\b[Ff]ewer than 10\b", r"\b4\.0\b", r"\bData version 1\.1\b", r"10\.5281/zenodo(\.\d+)?",
     r"\bR2025A\b", r"\bGlobal2\b",
 ]
 
@@ -473,7 +473,7 @@ def check_files():
         for word in ("nhso_pop", "gridded_pop", "data/interim", "/Users/"):
             if word in t:
                 fail(f"docs/{f} mentions {word!r}")
-    # Privacy guard (Heimdall L2, 25 Nov 2026): STP, the other-rights pool and the people left
+    # Privacy guard: STP, the other-rights pool and the people left
     # unplaced must never appear on their own, or a small count falls out by subtraction
     banned = {"stp", "other", "unplaced", "moved_to_province_pool"}
 
@@ -495,8 +495,8 @@ def check_files():
     if hit:
         fail(f"docs/bundle/provinces.csv has columns {hit}")
     if not BUNDLE_ONLY:
-        # the UCS and registry totals before placement: with the placed totals they would give
-        # the unplaced breakdown, whose "other" part is a single-digit group
+        # the UCS and registry totals before placement: they must not appear, because
+        # they would give the unplaced breakdown
         # (every number on the page is a fact, check 3, so the facts are what to search)
         whole = {round(x) for x in facts.values() if isinstance(x, (int, float)) and float(x).is_integer()}
         for y in (2019, 2024):

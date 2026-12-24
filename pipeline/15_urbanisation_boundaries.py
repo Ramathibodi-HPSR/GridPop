@@ -1,7 +1,6 @@
-"""Step 15: do the urbanisation shares place people better on OCHA tambons? 20 Dec 2026.
+"""Step 15: do the urbanisation shares place people better on OCHA tambons?
 
-Reviewer comment (team comments on draft 4.1, item 29; Percy's choice 29c on
-20 Dec 2026): the seven Degree of Urbanisation shares of step 2 come from JRC's
+A sensitivity test; the production grid keeps JRC's shares. The seven Degree of Urbanisation shares of step 2 come from JRC's
 GHS-DUC R2023A table, which JRC publishes only for GADM 4.1 units (GHSL Data
 Package 2023, pp. 62 and 73). GADM has 5,924 tambons against OCHA's 7,429, so
 about a third of OCHA tambons share their value with a neighbour, and 168 of
@@ -20,7 +19,7 @@ Three covariate sets, each with night-time lights as in production (step 3):
 The tests, seeds and folds are those of step 10 (district -> tambon,
 province -> tambon, Bangkok -> khwaeng; 2019 and 2024; 5 seeds).
 
-Inputs (downloaded 20 Dec 2026 with Percy's yes, not in git):
+Inputs (from JRC, not in git):
   data/gridded_pop/covariates/GHS_SMOD/E2025/GHS_SMOD_E2025_GLOBE_R2023A_54009_1000_V2_0.tif
   data/gridded_pop/covariates/GHS_POP_E2025/tif/GHS_POP_E2025_GLOBE_R2023A_54009_1000_V1_0_R{7-9}_C{28-29}.tif
 Output: output/validation/urbanisation_boundaries.json,

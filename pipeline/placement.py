@@ -1,4 +1,4 @@
-"""Where a facility without a usable coordinate goes (23 Dec 2026).
+"""Where a facility without a usable coordinate goes.
 
 PC-Map's facility list (scripts/v2/11_facilities.py) keeps a registry coordinate
 only if it lies within 2 km of the unit's registered tambon. Units that fail in

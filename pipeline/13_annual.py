@@ -264,7 +264,7 @@ def figure():
     ax.plot(yr, s.province_MAPE_pct, color=f7.ORANGE, marker="s", ms=4, lw=1.8, ls="--", label="Mean abs. difference")
     f7.panel(ax, "b", "Registry against civil register, provinces")
     ax.set_ylim(0, None)
-    ax.legend(fontsize=8, loc="lower right")
+    ax.legend(loc="lower center")
     for ax, sc, title in [(axes[1, 0], "median_APE", ("c", "Hold-out median error", "Median absolute error (%)")), (axes[1, 1], "pct_RMSE", ("d", "Hold-out root mean square error", "RMSE (% of mean)"))]:
         for name, col, m, ls, lab in [("forest", f7.GREEN, "o", "-", "Random forest"), ("building_count", f7.PURPLE, "^", "-.", "Building count"),
                                       ("total_area", f7.GRAY, "s", ":", "Total area")]:
@@ -272,13 +272,15 @@ def figure():
         f7.panel(ax, *title[:2])
         ax.set_ylabel(title[2])
         ax.set_ylim(0, None)
-    axes[1, 0].legend(fontsize=8, loc="center", bbox_to_anchor=(0.5, 0.66))
     axes[0, 0].set_ylabel("Share of registrants (%)")
     axes[0, 1].set_ylabel("Difference (%)")
     for ax in axes[1]:
         ax.set_xlabel("December of year")
     # No footer: the paper's caption carries the notes.
     fig.tight_layout()
+    # one legend for (c) and (d), centred under the figure
+    fig.legend(*axes[1, 0].get_legend_handles_labels(), loc="upper center", bbox_to_anchor=(0.5, 0.025), ncol=3,
+               columnspacing=2.5)
     f7.fit(fig)
     fig.savefig(OUTA / "fig_annual.png", bbox_inches="tight", pad_inches=f7.PAD, facecolor="white")
     plt.close(fig)

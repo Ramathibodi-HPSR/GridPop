@@ -251,31 +251,36 @@ def figure():
     f7 = importlib.import_module("07_figures")  # the paper figures' palette and style
     import matplotlib.pyplot as plt
     s = pd.read_csv(SUMMARY).sort_values("year")
-    fig, axes = plt.subplots(2, 2, figsize=(6.6, 5.0), sharex=True)
+    fig, axes = plt.subplots(2, 2, figsize=(6.6, 5.2), sharex=True)
     yr = s.year
     for ax in axes.ravel():
         ax.set_xticks(range(2013, 2026, 2))
     ax = axes[0, 0]
-    ax.plot(yr, s.xxx_pct, color=f7.INK, marker="o", ms=3.5, lw=1.4)
+    ax.plot(yr, s.xxx_pct, color=f7.INK, marker="o", ms=4, lw=1.8)
     ax.axhline(0.8, color=f7.GRAY, lw=0.8, ls=":")
-    ax.set_title("(a) Registrants with no right assigned (%)", fontsize=9.5, loc="left")
+    f7.panel(ax, "a", "Registrants with no right assigned")
     ax = axes[0, 1]
-    ax.plot(yr, s.province_D_pct, color=f7.BLUE, marker="o", ms=3.5, lw=1.6, label="Dissimilarity D")
-    ax.plot(yr, s.province_MAPE_pct, color=f7.ORANGE, marker="s", ms=3.5, lw=1.6, ls="--", label="Mean abs. difference")
-    ax.set_title("(b) Registry against civil register, provinces (%)", fontsize=9.5, loc="left")
-    ax.legend(fontsize=7.5)
-    for ax, sc, title in [(axes[1, 0], "median_APE", "(c) Hold-out median error (%)"), (axes[1, 1], "pct_RMSE", "(d) Hold-out RMSE (% of mean)")]:
-        for name, col, m, ls, lab in [("forest", f7.BLUE, "o", "-", "Random forest"), ("building_count", f7.AQUA, "^", "-.", "Building count"),
+    ax.plot(yr, s.province_D_pct, color=f7.GREEN, marker="o", ms=4, lw=1.8, label="Dissimilarity D")
+    ax.plot(yr, s.province_MAPE_pct, color=f7.ORANGE, marker="s", ms=4, lw=1.8, ls="--", label="Mean abs. difference")
+    f7.panel(ax, "b", "Registry against civil register, provinces")
+    ax.set_ylim(0, None)
+    ax.legend(fontsize=8, loc="lower right")
+    for ax, sc, title in [(axes[1, 0], "median_APE", ("c", "Hold-out median error", "Median absolute error (%)")), (axes[1, 1], "pct_RMSE", ("d", "Hold-out root mean square error", "RMSE (% of mean)"))]:
+        for name, col, m, ls, lab in [("forest", f7.GREEN, "o", "-", "Random forest"), ("building_count", f7.PURPLE, "^", "-.", "Building count"),
                                       ("total_area", f7.GRAY, "s", ":", "Total area")]:
-            ax.plot(yr, s[f"{name}_{sc}"], color=col, marker=m, ms=3.5, lw=1.6, ls=ls, label=lab)
-        ax.set_title(title, fontsize=9.5, loc="left")
+            ax.plot(yr, s[f"{name}_{sc}"], color=col, marker=m, ms=4, lw=1.8, ls=ls, label=lab)
+        f7.panel(ax, *title[:2])
+        ax.set_ylabel(title[2])
         ax.set_ylim(0, None)
-    axes[1, 0].legend(fontsize=7.5)
+    axes[1, 0].legend(fontsize=8, loc="center", bbox_to_anchor=(0.5, 0.66))
+    axes[0, 0].set_ylabel("Share of registrants (%)")
+    axes[0, 1].set_ylabel("Difference (%)")
     for ax in axes[1]:
         ax.set_xlabel("December of year")
     # No footer: the paper's caption carries the notes.
     fig.tight_layout()
-    fig.savefig(OUTA / "fig_annual.png", bbox_inches="tight", facecolor="white")
+    f7.fit(fig)
+    fig.savefig(OUTA / "fig_annual.png", bbox_inches="tight", pad_inches=f7.PAD, facecolor="white")
     plt.close(fig)
 
 
